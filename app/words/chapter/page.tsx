@@ -86,7 +86,7 @@ function ChapterWordsContent() {
           </Link>
           <div className="flex flex-wrap gap-2">
             <Link
-              href={`/learn?level=${level}&chapter=${currentChapter.chapter}`}
+              href={`/learn/${level.toLowerCase()}/chapter/${currentChapter.chapter}`}
               className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
             >
               Kanji

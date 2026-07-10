@@ -3,171 +3,109 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
-import {
-  getKanjiByLevel,
-  jlptLevels,
-  type JLPTLevel,
-  type Kanji,
-} from "../data/kanjiData";
+import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import { levelThemes } from "../data/levelThemes";
-import {
-  wordLevels,
-  wordsByLevel,
-  type LevelWord,
-  type WordLevel,
-} from "../data/levelWords";
+import { wordsByLevel, type LevelWord, type WordLevel } from "../data/levelWords";
 
-type Mode =
-  | "meaning"
-  | "onyomi"
-  | "kunyomi"
-  | "word"
-  | "word-reading"
-  | "word-meaning"
-  | "n1-reading"
-  | "n1-meaning";
+type Mode = "word-reading" | "word-meaning" | "kanji-meaning";
 
-const modes: { value: Mode; label: string }[] = [
-  { value: "meaning", label: "Meaning" },
-  { value: "onyomi", label: "Onyomi" },
-  { value: "kunyomi", label: "Kunyomi" },
-  { value: "word", label: "Vocabulary" },
-  { value: "word-reading", label: "Word Readings" },
-  { value: "word-meaning", label: "Word Meanings" },
+type KanjiQuestion = {
+  kanji: string;
+  chapter: number;
+  meaning: string;
+  meaningMM: string;
+  words: LevelWord[];
+};
+
+const modes: { value: Mode; label: string; prompt: string }[] = [
+  {
+    value: "word-reading",
+    label: "Word Reading",
+    prompt: "Type the hiragana reading.",
+  },
+  {
+    value: "word-meaning",
+    label: "Word Meaning",
+    prompt: "Type one English or Myanmar meaning.",
+  },
+  {
+    value: "kanji-meaning",
+    label: "Kanji Meaning",
+    prompt: "Type the kanji meaning.",
+  },
 ];
 
 function normalize(value: string) {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-function meaningMatches(answer: string, word: LevelWord) {
-  const value = normalize(answer);
-
-  if (!value || word.meanings.length === 0) {
-    return false;
-  }
-
-  return word.meanings.some((meaning) => {
-    const normalizedMeaning = normalize(meaning);
-    return normalizedMeaning === value || normalizedMeaning.includes(value);
-  });
+function splitMeanings(value: string) {
+  return value
+    .split(/[,\u3001/]/)
+    .map(normalize)
+    .filter(Boolean);
 }
 
-function isKanjiCorrect(answer: string, kanji: Kanji, mode: Mode) {
+function getSelectedLevel(level?: string | null): WordLevel {
+  if (level && jlptLevels.includes(level as JLPTLevel)) {
+    return level as WordLevel;
+  }
+
+  return "N5";
+}
+
+function getInitialMode(value: string | null): Mode {
+  if (value === "word-meaning" || value === "kanji-meaning") {
+    return value;
+  }
+
+  return "word-reading";
+}
+
+function getKanjiQuestions(words: LevelWord[]) {
+  const groups = new Map<string, KanjiQuestion>();
+  const hasChapters = words.some((word) => word.chapter);
+
+  words.forEach((word, index) => {
+    const kanji = word.sourceKanji ?? word.word[0];
+    const chapter = hasChapters ? word.chapter ?? 1 : Math.floor(index / 20) + 1;
+
+    if (!groups.has(kanji)) {
+      groups.set(kanji, {
+        kanji,
+        chapter,
+        meaning: word.sourceKanjiMeaning ?? "",
+        meaningMM: word.sourceKanjiMeaningMM ?? "",
+        words: [],
+      });
+    }
+
+    const group = groups.get(kanji);
+    if (group && group.words.length < 4) {
+      group.words.push(word);
+    }
+  });
+
+  return Array.from(groups.values());
+}
+
+function meaningMatches(answer: string, meanings: string[]) {
   const value = normalize(answer);
 
   if (!value) {
     return false;
   }
 
-  if (mode === "meaning") {
-    return kanji.meaning
-      .split(",")
-      .map(normalize)
-      .some((item) => item === value);
-  }
-
-  if (mode === "word") {
-    return kanji.examples.some(
-      (example) =>
-        normalize(example.word) === value ||
-        normalize(example.reading) === value ||
-        normalize(example.meaning) === value,
-    );
-  }
-
-  if (mode === "onyomi" || mode === "kunyomi") {
-    return kanji[mode].map(normalize).some((item) => item === value);
-  }
-
-  return false;
-}
-
-function expectedKanjiAnswer(kanji: Kanji, mode: Mode) {
-  if (mode === "meaning") {
-    return kanji.meaning;
-  }
-
-  if (mode === "word") {
-    return kanji.examples
-      .map((example) => `${example.word} (${example.reading}) - ${example.meaning}`)
-      .join("; ");
-  }
-
-  if (mode === "onyomi" || mode === "kunyomi") {
-    return kanji[mode].length ? kanji[mode].join(", ") : "none";
-  }
-
-  return "";
-}
-
-function questionText(mode: Mode) {
-  if (mode === "meaning") {
-    return "Type the meaning.";
-  }
-
-  if (mode === "word") {
-    return "Type one example word, reading, or meaning.";
-  }
-
-  if (mode === "word-reading" || mode === "n1-reading") {
-    return "Type the hiragana reading.";
-  }
-
-  if (mode === "word-meaning" || mode === "n1-meaning") {
-    return "Type one meaning.";
-  }
-
-  return `Type one ${mode} reading.`;
-}
-
-function getInitialMode(mode: string | null): Mode {
-  if (mode === "n1-reading") {
-    return "word-reading";
-  }
-
-  if (mode === "n1-meaning") {
-    return "word-meaning";
-  }
-
-  return modes.some((item) => item.value === mode) ? (mode as Mode) : "meaning";
-}
-
-function WordQuizCard({
-  word,
-  cardClassName,
-}: {
-  word: LevelWord;
-  cardClassName: string;
-}) {
-  return (
-    <div className={`flex h-56 items-center justify-center rounded-lg p-4 text-center text-5xl font-black leading-tight ${cardClassName}`}>
-      {word.word}
-    </div>
-  );
-}
-
-function KanjiQuizCard({
-  kanji,
-  cardClassName,
-}: {
-  kanji: Kanji;
-  cardClassName: string;
-}) {
-  return (
-    <div className={`flex h-56 items-center justify-center rounded-lg font-serif text-9xl ${cardClassName}`}>
-      {kanji.kanji}
-    </div>
-  );
+  return meanings
+    .flatMap((meaning) => [normalize(meaning), ...splitMeanings(meaning)])
+    .filter(Boolean)
+    .some((meaning) => meaning === value);
 }
 
 function QuizContent() {
   const searchParams = useSearchParams();
-  const initialLevel = searchParams.get("level");
-  const [level, setLevel] = useState<JLPTLevel | "ALL">(
-    initialLevel && jlptLevels.includes(initialLevel as JLPTLevel)
-      ? (initialLevel as JLPTLevel)
-      : "ALL",
+  const [level, setLevel] = useState<WordLevel>(
+    getSelectedLevel(searchParams.get("level")),
   );
   const [mode, setMode] = useState<Mode>(getInitialMode(searchParams.get("mode")));
   const [index, setIndex] = useState(0);
@@ -175,31 +113,35 @@ function QuizContent() {
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
-  const kanjiItems = useMemo(() => getKanjiByLevel(level), [level]);
-  const wordLevel: WordLevel =
-    level !== "ALL" && wordLevels.includes(level as WordLevel)
-      ? (level as WordLevel)
-      : "N5";
-  const wordItems = wordsByLevel[wordLevel];
-  const activeLevel =
-    level !== "ALL" && jlptLevels.includes(level as JLPTLevel)
-      ? (level as JLPTLevel)
-      : wordLevel;
-  const theme = levelThemes[activeLevel];
-  const isWordMode =
-    mode === "word-reading" ||
-    mode === "word-meaning" ||
-    mode === "n1-reading" ||
-    mode === "n1-meaning";
-  const currentKanji = kanjiItems[index % kanjiItems.length];
-  const currentWord = wordItems[index % wordItems.length];
-  const totalCards = isWordMode ? wordItems.length : kanjiItems.length;
-  const correct =
-    mode === "word-reading" || mode === "n1-reading"
-      ? normalize(answer) === normalize(currentWord.reading)
-      : mode === "word-meaning" || mode === "n1-meaning"
-        ? meaningMatches(answer, currentWord)
-        : isKanjiCorrect(answer, currentKanji, mode);
+  const theme = levelThemes[level];
+  const wordItems = wordsByLevel[level];
+  const kanjiItems = useMemo(() => getKanjiQuestions(wordItems), [wordItems]);
+  const isWordMode = mode === "word-reading" || mode === "word-meaning";
+  const total = isWordMode ? wordItems.length : kanjiItems.length;
+  const safeIndex = total > 0 ? index % total : 0;
+  const currentWord = wordItems[safeIndex];
+  const currentKanji = kanjiItems[safeIndex];
+  const currentMode = modes.find((item) => item.value === mode) ?? modes[0];
+
+  const correct = useMemo(() => {
+    if (!answer.trim()) {
+      return false;
+    }
+
+    if (mode === "word-reading" && currentWord) {
+      return normalize(answer) === normalize(currentWord.reading);
+    }
+
+    if (mode === "word-meaning" && currentWord) {
+      return meaningMatches(answer, [currentWord.meaning, ...currentWord.meanings]);
+    }
+
+    if (mode === "kanji-meaning" && currentKanji) {
+      return meaningMatches(answer, [currentKanji.meaning, currentKanji.meaningMM]);
+    }
+
+    return false;
+  }, [answer, currentKanji, currentWord, mode]);
 
   function reset(nextLevel = level, nextMode = mode) {
     setLevel(nextLevel);
@@ -210,8 +152,24 @@ function QuizContent() {
     setScore({ correct: 0, total: 0 });
   }
 
-  function check() {
-    if (checked) {
+  function expectedAnswer() {
+    if (mode === "word-reading" && currentWord) {
+      return currentWord.reading;
+    }
+
+    if (mode === "word-meaning" && currentWord) {
+      return currentWord.meaning;
+    }
+
+    if (mode === "kanji-meaning" && currentKanji) {
+      return [currentKanji.meaning, currentKanji.meaningMM].filter(Boolean).join(" / ");
+    }
+
+    return "";
+  }
+
+  function checkAnswer() {
+    if (!answer.trim() || checked || total === 0) {
       return;
     }
 
@@ -222,159 +180,223 @@ function QuizContent() {
     }));
   }
 
-  function next() {
-    setIndex((value) => (value + 1) % totalCards);
+  function nextQuestion() {
+    if (total === 0) {
+      return;
+    }
+
+    setIndex((value) => (value + 1) % total);
     setAnswer("");
     setChecked(false);
   }
 
+  const cardText = isWordMode ? currentWord?.word : currentKanji?.kanji;
+  const cardSubText =
+    mode === "word-reading"
+      ? "Reading quiz"
+      : mode === "word-meaning"
+        ? "Meaning quiz"
+        : `Chapter ${currentKanji?.chapter ?? 1}`;
+
   return (
     <main className={`min-h-screen ${theme.page}`}>
-      <div className="mx-auto max-w-5xl px-6 py-8">
-        <nav className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/learn" className="font-bold text-stone-950">
-            Back to Learn
+      <div className="mx-auto max-w-5xl px-5 py-6 md:px-8">
+        <nav className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/70 bg-white/85 px-4 py-3 shadow-sm backdrop-blur">
+          <Link href="/" className="text-lg font-black text-stone-950">
+            Kanji Sakura
           </Link>
-          <div className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-stone-800 shadow-sm">
-            Score {score.correct}/{score.total}
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/learn?level=${level}`}
+              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
+            >
+              Learn
+            </Link>
+            <Link
+              href={`/practice?level=${level}`}
+              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
+            >
+              Practice
+            </Link>
+            <Link
+              href={`/words?level=${level}`}
+              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
+            >
+              Words
+            </Link>
           </div>
         </nav>
 
-        <header className="mt-8">
-          <p className={`text-sm font-bold uppercase tracking-wide ${theme.accentText}`}>
-            Quiz
-          </p>
-          <h1 className={`mt-2 text-4xl font-black md:text-5xl ${theme.text}`}>
-            Test Your Kanji
-          </h1>
+        <header className="py-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+                JLPT Test
+              </p>
+              <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
+                {level} Quiz
+              </h1>
+            </div>
+            <div className={`rounded-xl px-4 py-3 text-lg font-black ${theme.badge}`}>
+              Score {score.correct}/{score.total}
+            </div>
+          </div>
         </header>
 
-        <section className="mt-6 grid gap-3 md:grid-cols-[1fr_1fr]">
-          <div className="flex flex-wrap gap-2">
-            {(["ALL", ...jlptLevels] as (JLPTLevel | "ALL")[]).map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => reset(item, mode)}
-                className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
-                  level === item
-                    ? levelThemes[item === "ALL" ? activeLevel : (item as JLPTLevel)].primaryButton
-                    : "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100"
-                }`}
-              >
-                {item === "ALL" ? "All" : item}
-              </button>
-            ))}
-          </div>
+        <section className={`rounded-2xl border p-4 ${theme.panel}`}>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className="text-sm font-black uppercase text-stone-500">
+                Level
+              </label>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {jlptLevels.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={level === item}
+                    onClick={() => reset(item as WordLevel, mode)}
+                    className={`rounded-lg px-4 py-2 text-sm font-black transition ${
+                      level === item
+                        ? levelThemes[item].primaryButton
+                        : levelThemes[item].outlineButton
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          <div className="flex flex-wrap gap-2 md:justify-end">
-            {modes.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => reset(level, item.value)}
-                className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
-                  mode === item.value
-                    ? "bg-stone-950 text-white"
-                    : "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+            <div>
+              <label className="text-sm font-black uppercase text-stone-500">
+                Quiz type
+              </label>
+              <div className="mt-2 flex flex-wrap gap-2 md:justify-end">
+                {modes.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={mode === item.value}
+                    onClick={() => reset(level, item.value)}
+                    className={`rounded-lg px-4 py-2 text-sm font-black transition ${
+                      mode === item.value
+                        ? theme.primaryButton
+                        : theme.outlineButton
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className={`mt-8 rounded-lg border p-6 ${theme.panel}`}>
-          <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-            {isWordMode ? (
-              <WordQuizCard word={currentWord} cardClassName={theme.soft} />
-            ) : (
-              <KanjiQuizCard kanji={currentKanji} cardClassName={theme.soft} />
-            )}
+        <section className="mx-auto mt-8 max-w-4xl">
+          <div className="flex min-h-[360px] flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center shadow-[0_22px_70px_rgba(15,23,42,0.14)]">
+            <div className="text-sm font-black uppercase tracking-wide text-stone-400">
+              {level} / {cardSubText} / {safeIndex + 1} of {total}
+            </div>
+            <div className="mt-8 font-sans text-7xl font-black leading-tight text-black md:text-9xl">
+              {cardText}
+            </div>
+            <div className={`mt-8 rounded-full px-4 py-2 text-sm font-black ${theme.badge}`}>
+              {currentMode.prompt}
+            </div>
+          </div>
 
-            <div className="flex flex-col justify-center">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-md px-2.5 py-1 text-sm font-bold ${theme.badge}`}>
-                  {isWordMode ? `${wordLevel} Words` : currentKanji.level}
-                </span>
-                <span className="text-sm text-stone-500">
-                  Card {index + 1} of {totalCards}
-                </span>
-              </div>
-
-              <h2 className={`mt-4 text-2xl font-black ${theme.text}`}>
-                {questionText(mode)}
-              </h2>
-              <p className="mt-2 text-stone-600">
-                {isWordMode
-                  ? `Reading: ${currentWord.reading}`
-                  : currentKanji.hint}
-              </p>
-
-              <input
-                value={answer}
-                onChange={(event) => {
-                  setAnswer(event.target.value);
-                  setChecked(false);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    check();
+          <div className={`mt-6 rounded-2xl border p-5 ${theme.panel}`}>
+            <label
+              htmlFor="quiz-answer"
+              className="block text-sm font-black uppercase text-stone-500"
+            >
+              Your answer
+            </label>
+            <input
+              id="quiz-answer"
+              value={answer}
+              disabled={checked}
+              autoComplete="off"
+              onChange={(event) => {
+                setAnswer(event.target.value);
+                setChecked(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  if (checked) {
+                    nextQuestion();
+                  } else {
+                    checkAnswer();
                   }
-                }}
-                className={`mt-5 w-full rounded-lg border border-stone-300 px-4 py-3 text-lg text-stone-950 outline-none transition ${theme.focus}`}
-                placeholder={
-                  mode === "word-reading" || mode === "n1-reading"
-                    ? "Type the hiragana reading"
-                    : "Type your answer"
                 }
-              />
+              }}
+              className={`mt-2 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none disabled:bg-stone-100 ${theme.focus}`}
+              placeholder={
+                mode === "word-reading"
+                  ? "Type hiragana"
+                  : "Type English or Myanmar meaning"
+              }
+            />
 
-              {checked ? (
-                <div
-                  className={`mt-4 rounded-lg px-4 py-3 text-sm font-semibold ${
-                    correct
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-amber-50 text-amber-800"
-                  }`}
-                >
-                  {correct
-                    ? "Correct."
-                    : `Answer: ${
-                        mode === "word-reading" || mode === "n1-reading"
-                          ? currentWord.reading
-                          : mode === "word-meaning" || mode === "n1-meaning"
-                            ? currentWord.meaning
-                            : expectedKanjiAnswer(currentKanji, mode)
-                      }`}
-                </div>
-              ) : null}
+            {checked ? (
+              <div
+                className={`mt-4 rounded-xl border px-4 py-3 font-black ${
+                  correct
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-amber-200 bg-amber-50 text-amber-900"
+                }`}
+              >
+                {correct ? "Correct" : `Answer: ${expectedAnswer()}`}
+              </div>
+            ) : null}
 
-              <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 grid grid-cols-2 gap-4">
+              {!checked ? (
                 <button
                   type="button"
-                  onClick={check}
-                  className={`rounded-lg px-5 py-3 font-bold transition ${theme.primaryButton}`}
+                  disabled={!answer.trim()}
+                  onClick={checkAnswer}
+                  className={`rounded-xl px-5 py-4 text-lg font-black transition disabled:cursor-not-allowed disabled:opacity-50 ${theme.primaryButton}`}
                 >
                   Check
                 </button>
+              ) : (
                 <button
                   type="button"
-                  onClick={next}
-                  className={`rounded-lg border px-5 py-3 font-bold transition ${theme.outlineButton}`}
+                  onClick={nextQuestion}
+                  className={`rounded-xl px-5 py-4 text-lg font-black transition ${theme.primaryButton}`}
                 >
                   Next
                 </button>
-                {isWordMode ? (
-                  <Link
-                    href={`/words/${currentWord.slug}`}
-                    className={`rounded-lg border px-5 py-3 font-bold transition ${theme.outlineButton}`}
-                  >
-                    Detail
-                  </Link>
-                ) : null}
-              </div>
+              )}
+              <button
+                type="button"
+                onClick={nextQuestion}
+                className={`rounded-xl border px-5 py-4 text-lg font-black transition ${theme.outlineButton}`}
+              >
+                Skip
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {currentWord && isWordMode ? (
+                <Link
+                  href={`/words/${currentWord.slug}`}
+                  className={`rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
+                >
+                  Word Detail
+                </Link>
+              ) : null}
+              {currentKanji && !isWordMode ? (
+                <Link
+                  href={`/learn/${level.toLowerCase()}/chapter/${currentKanji.chapter}`}
+                  className={`rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
+                >
+                  Chapter Detail
+                </Link>
+              ) : null}
             </div>
           </div>
         </section>
@@ -388,10 +410,8 @@ export default function QuizPage() {
     <Suspense
       fallback={
         <main className={`min-h-screen ${levelThemes.N5.page}`}>
-          <div className="mx-auto max-w-5xl px-6 py-8">
-            <div className={`rounded-lg border p-6 ${levelThemes.N5.panel}`}>
-              Loading quiz...
-            </div>
+          <div className="mx-auto max-w-5xl px-5 py-6">
+            <p className="font-bold text-stone-700">Loading quiz...</p>
           </div>
         </main>
       }

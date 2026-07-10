@@ -55,8 +55,8 @@ function WordsContent() {
 
   return (
     <main className={`min-h-screen ${theme.page}`}>
-      <div className="mx-auto max-w-7xl px-5 py-6 md:px-8">
-        <nav className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/70 bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
+      <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
+        <nav className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/70 bg-white/85 px-4 py-3 shadow-sm backdrop-blur">
           <Link href="/" className="text-lg font-black text-stone-950">
             Kanji Sakura
           </Link>
@@ -127,58 +127,55 @@ function WordsContent() {
             ))}
           </section>
         ) : (
-          <section className="grid gap-6 lg:grid-cols-[320px_1fr]">
-            <aside className={`h-fit rounded-lg border p-4 ${theme.panel}`}>
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
-                    Contents
-                  </p>
-                  <h2 className={`text-2xl font-black ${theme.text}`}>
-                    {selectedLevel}
-                  </h2>
-                </div>
+          <section className={`rounded-lg border p-5 shadow-sm ${theme.panel}`}>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+                  Table of contents
+                </p>
+                <h2 className={`mt-1 text-3xl font-black ${theme.text}`}>
+                  {selectedLevel} Word Chapters
+                </h2>
+                <p className="mt-2 text-stone-600">
+                  Chapter を選んで、単語の一歩を始めよう。
+                </p>
+              </div>
+              <Link
+                href="/words"
+                className={`rounded-lg border px-4 py-2 text-sm font-black ${theme.outlineButton}`}
+              >
+                Change Level
+              </Link>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              {chapters.map((chapter) => (
                 <Link
-                  href="/words"
-                  className={`rounded-lg border px-3 py-2 text-xs font-black ${theme.outlineButton}`}
+                  key={chapter.chapter}
+                  href={`/words/chapter?level=${selectedLevel}&chapter=${chapter.chapter}`}
+                  className="group rounded-lg border border-stone-200 bg-white/88 p-4 text-stone-900 shadow-sm transition hover:-translate-y-1 hover:border-stone-400 hover:bg-white hover:shadow-md"
                 >
-                  Change
-                </Link>
-              </div>
-
-              <div className="mt-4 grid gap-2">
-                {chapters.map((chapter) => (
-                  <Link
-                    key={chapter.chapter}
-                    href={`/words/chapter?level=${selectedLevel}&chapter=${chapter.chapter}`}
-                    className="rounded-lg border border-stone-200 bg-white/85 px-4 py-3 text-stone-800 transition hover:bg-white"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-black">{chapter.label}</span>
-                      <span className="text-xs font-bold opacity-80">
-                        {chapter.words.length} words
-                      </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-xs font-black uppercase tracking-wide text-stone-500">
+                        Chapter
+                      </div>
+                      <div className="mt-1 text-3xl font-black">
+                        {chapter.chapter}
+                      </div>
                     </div>
-                  </Link>
-                ))}
-              </div>
-            </aside>
-
-            <section className={`rounded-lg border p-5 ${theme.panel}`}>
-              <div className="flex min-h-[420px] items-center justify-center text-center">
-                <div className="max-w-xl">
-                  <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
-                    日本のことわざ
-                  </p>
-                  <h2 className={`mt-2 text-4xl font-black ${theme.text}`}>
-                    千里の道も一歩から
-                  </h2>
-                  <p className="mt-4 text-lg leading-8 text-stone-600">
-                    Chapter を選んで、単語の一歩を始めよう。
-                  </p>
-                </div>
-              </div>
-            </section>
+                    <span className={`rounded-md px-2 py-1 text-xs font-black ${theme.badge}`}>
+                      Open
+                    </span>
+                  </div>
+                  <div className="mt-4 border-t border-stone-200 pt-3">
+                    <div className="text-sm font-black">
+                      {chapter.words.length} words
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </section>
         )}
       </div>

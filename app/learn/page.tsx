@@ -12,6 +12,23 @@ import {
   type WordLevel,
 } from "../data/levelWords";
 
+type KanjiWordGroup = {
+  kanji: string;
+  meaning: string;
+  meaningMM: string;
+  onyomi: string;
+  kunyomi: string;
+  sourceChapter?: number;
+  words: LevelWord[];
+};
+
+type ChapterGroup = {
+  chapter: number;
+  label: string;
+  groups: KanjiWordGroup[];
+  wordCount: number;
+};
+
 function getSelectedLevel(level?: string): JLPTLevel | "ALL" {
   if (level && jlptLevels.includes(level as JLPTLevel)) {
     return level as JLPTLevel;
@@ -34,18 +51,7 @@ function getSelectedChapter(chapter?: string) {
 }
 
 function getKanjiWordGroups(words: LevelWord[]) {
-  const groups = new Map<
-    string,
-    {
-      kanji: string;
-      meaning: string;
-      meaningMM: string;
-      onyomi: string;
-      kunyomi: string;
-      chapter?: number;
-      words: LevelWord[];
-    }
-  >();
+  const groups = new Map<string, KanjiWordGroup>();
 
   for (const word of words) {
     const kanji = word.sourceKanji ?? word.word[0];
@@ -57,14 +63,14 @@ function getKanjiWordGroups(words: LevelWord[]) {
         meaningMM: word.sourceKanjiMeaningMM ?? "",
         onyomi: word.sourceKanjiOnyomi ?? "",
         kunyomi: word.sourceKanjiKunyomi ?? "",
-        chapter: word.chapter,
+        sourceChapter: word.chapter,
         words: [],
       });
     }
 
     const group = groups.get(kanji);
 
-    if (group && group.words.length < 4) {
+    if (group && group.words.length < 6) {
       group.words.push(word);
     }
   }
@@ -72,29 +78,35 @@ function getKanjiWordGroups(words: LevelWord[]) {
   return Array.from(groups.values());
 }
 
-function getChapterGroups(words: LevelWord[]) {
+function getChapterGroups(words: LevelWord[]): ChapterGroup[] {
   const kanjiGroups = getKanjiWordGroups(words);
-  const chapterGroups = new Map<
-    string,
-    {
-      chapter?: number;
-      label: string;
-      groups: ReturnType<typeof getKanjiWordGroups>;
+  const hasOriginalChapters = kanjiGroups.some((group) => group.sourceChapter);
+  const chapterGroups = new Map<number, ChapterGroup>();
+
+  kanjiGroups.forEach((group, index) => {
+    const chapter = hasOriginalChapters
+      ? group.sourceChapter ?? 1
+      : Math.floor(index / 20) + 1;
+
+    if (!chapterGroups.has(chapter)) {
+      chapterGroups.set(chapter, {
+        chapter,
+        label: `Chapter ${chapter}`,
+        groups: [],
+        wordCount: 0,
+      });
     }
-  >();
 
-  for (const group of kanjiGroups) {
-    const key = group.chapter ? String(group.chapter) : "word-bank";
-    const label = group.chapter ? `Chapter ${group.chapter}` : "Kanji Words";
-
-    if (!chapterGroups.has(key)) {
-      chapterGroups.set(key, { chapter: group.chapter, label, groups: [] });
+    const chapterGroup = chapterGroups.get(chapter);
+    if (chapterGroup) {
+      chapterGroup.groups.push(group);
+      chapterGroup.wordCount += group.words.length;
     }
+  });
 
-    chapterGroups.get(key)?.groups.push(group);
-  }
-
-  return Array.from(chapterGroups.values());
+  return Array.from(chapterGroups.values()).sort(
+    (left, right) => left.chapter - right.chapter,
+  );
 }
 
 function LearnContent() {
@@ -108,272 +120,259 @@ function LearnContent() {
   const wordItems = isWordLevel(selectedLevel)
     ? wordsByLevel[selectedLevel]
     : [];
-  const wordSectionTitle =
-    selectedLevel === "ALL"
-      ? "JLPT Kanji Words Bank"
-      : `${selectedLevel} Kanji Words Bank`;
   const chapterGroups = getChapterGroups(wordItems);
-  const hasChapters = chapterGroups.some((chapter) => chapter.chapter);
-  const visibleChapterGroups =
-    selectedChapter && hasChapters
-      ? chapterGroups.filter((chapter) => chapter.chapter === selectedChapter)
-      : chapterGroups;
+  const currentChapter =
+    selectedChapter === null
+      ? null
+      : chapterGroups.find((chapter) => chapter.chapter === selectedChapter) ??
+        null;
   const quizLevel = isWordLevel(selectedLevel) ? selectedLevel : "N5";
 
   return (
     <main className={`min-h-screen ${theme.page}`}>
-      <div className="mx-auto max-w-6xl px-6 py-8">
-        <nav className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="font-bold text-stone-950">
-            Kanji Library
+      <div className="mx-auto max-w-7xl px-5 py-6 md:px-8">
+        <nav className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/70 bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
+          <Link href="/" className="text-lg font-black text-stone-950">
+            Kanji Sakura
           </Link>
           <div className="flex flex-wrap gap-2">
             <Link
-              href="/learn"
-              className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-100"
+              href="/"
+              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
             >
-              Levels
+              Home
             </Link>
             <Link
               href={isWordLevel(selectedLevel) ? `/words?level=${selectedLevel}` : "/words"}
-              className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-100"
+              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
             >
               Words
             </Link>
             <Link
               href={`/practice?level=${quizLevel}`}
-              className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-100"
+              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
             >
               Practice
             </Link>
             <Link
-              href="/search"
-              className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-100"
-            >
-              Search
-            </Link>
-            <Link
               href={`/quiz?mode=word-reading&level=${quizLevel}`}
-              className={`rounded-lg px-4 py-2 text-sm font-bold transition ${theme.primaryButton}`}
+              className={`rounded-lg px-3 py-2 text-sm font-bold transition ${theme.primaryButton}`}
             >
               Quiz
             </Link>
           </div>
         </nav>
 
-        <header className="mt-8">
-          <p className={`text-sm font-bold uppercase tracking-wide ${theme.accentText}`}>
-            Learn
+        <header className="py-8">
+          <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+            Study book
           </p>
-          <h1 className={`mt-2 text-4xl font-black md:text-5xl ${theme.text}`}>
-            {selectedLevel === "ALL" ? "Choose JLPT Level" : `${selectedLevel} Kanji`}
-          </h1>
-          <p className="mt-3 max-w-2xl text-stone-600">
+          <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
             {selectedLevel === "ALL"
-              ? "Select one level to study kanji by chapter with English and Myanmar meanings."
-              : levelDescriptions[selectedLevel]}
+              ? "Choose your JLPT book"
+              : `${selectedLevel} Kanji Book`}
+          </h1>
+          <p className="mt-4 max-w-3xl text-lg leading-8 text-stone-600">
+            {selectedLevel === "ALL"
+              ? "Select one level first. After that, choose one chapter from the table of contents."
+              : "Choose a chapter from the table of contents. Only the selected chapter will open."}
           </p>
         </header>
 
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Link
-            href="/learn"
-            className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
-              selectedLevel === "ALL"
-                ? theme.primaryButton
-                : "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100"
-            }`}
-          >
-            Choose Level
-          </Link>
-          {jlptLevels.map((level) => (
-            <Link
-              key={level}
-              href={`/learn?level=${level}`}
-              className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
-                selectedLevel === level
-                  ? levelThemes[level].primaryButton
-                  : "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100"
-              }`}
-            >
-              {level}
-            </Link>
-          ))}
-        </div>
-
         {selectedLevel === "ALL" ? (
-          <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {jlptLevels.map((level) => (
               <Link
                 key={level}
                 href={`/learn?level=${level}`}
-                className={`rounded-lg border p-5 transition hover:shadow-md ${levelThemes[level].panel} ${levelThemes[level].hoverBorder}`}
+                className={`rounded-lg border p-5 transition hover:-translate-y-1 hover:shadow-md ${levelThemes[level].panel} ${levelThemes[level].hoverBorder}`}
               >
-                <div className={`text-3xl font-black ${levelThemes[level].text}`}>
+                <div className={`text-4xl font-black ${levelThemes[level].text}`}>
                   {level}
                 </div>
                 <div className={`mt-2 text-sm font-bold ${levelThemes[level].accentText}`}>
                   {wordsByLevel[level].length} words
                 </div>
-                <p className="mt-3 text-sm leading-6 text-stone-600">
+                <p className="mt-4 text-sm leading-6 text-stone-600">
                   {levelDescriptions[level]}
                 </p>
+                <div
+                  className={`mt-5 rounded-lg px-3 py-2 text-center text-sm font-black ${levelThemes[level].primaryButton}`}
+                >
+                  Open Book
+                </div>
               </Link>
             ))}
           </section>
-        ) : null}
-
-        {wordItems.length ? (
-          <section className={`mt-8 rounded-lg border p-5 ${theme.panel}`}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className={`text-2xl font-black ${theme.text}`}>
-                  {wordSectionTitle}
-                </h2>
-                <p className="mt-1 text-stone-600">
-                  {wordItems.length} Kanji Master words collected by main
-                  kanji, with readings, English meanings, Myanmar meanings, and
-                  detail pages.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
+        ) : (
+          <section className="grid gap-6 lg:grid-cols-[320px_1fr]">
+            <aside className={`h-fit rounded-lg border p-4 ${theme.panel}`}>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+                    Contents
+                  </p>
+                  <h2 className={`text-2xl font-black ${theme.text}`}>
+                    {selectedLevel}
+                  </h2>
+                </div>
                 <Link
-                  href={isWordLevel(selectedLevel) ? `/words?level=${selectedLevel}` : "/words"}
-                  className={`rounded-lg border px-4 py-2 text-sm font-bold transition ${theme.outlineButton}`}
+                  href="/learn"
+                  className={`rounded-lg border px-3 py-2 text-xs font-black ${theme.outlineButton}`}
                 >
-                  Browse Words
-                </Link>
-                <Link
-                  href={`/quiz?mode=word-reading&level=${quizLevel}`}
-                  className={`rounded-lg px-4 py-2 text-sm font-bold transition ${theme.primaryButton}`}
-                >
-                  Open Quiz
+                  Change
                 </Link>
               </div>
-            </div>
 
-            {hasChapters && isWordLevel(selectedLevel) ? (
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Link
-                  href={`/learn?level=${selectedLevel}`}
-                  className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
-                    selectedChapter ? theme.outlineButton : theme.primaryButton
-                  }`}
-                >
-                  All chapters
-                </Link>
-                {chapterGroups
-                  .filter((chapter) => chapter.chapter)
-                  .map((chapter) => (
-                    <Link
-                      key={chapter.label}
-                      href={`/learn?level=${selectedLevel}&chapter=${chapter.chapter}`}
-                      className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
-                        selectedChapter === chapter.chapter
-                          ? theme.primaryButton
-                          : theme.outlineButton
-                      }`}
-                    >
-                      {chapter.label}
-                    </Link>
-                  ))}
-              </div>
-            ) : null}
-
-            <div className="mt-5 space-y-6">
-              {visibleChapterGroups.map((chapter) => (
-                <section key={chapter.label}>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className={`text-xl font-black ${theme.text}`}>
-                      {chapter.label}
-                    </h3>
-                    <span className="text-sm font-bold text-stone-500">
+              <div className="mt-4 grid gap-2">
+                {chapterGroups.map((chapter) => (
+                  <Link
+                    key={chapter.chapter}
+                    href={`/learn?level=${selectedLevel}&chapter=${chapter.chapter}`}
+                    className={`rounded-lg border px-4 py-3 transition ${
+                      selectedChapter === chapter.chapter
+                        ? theme.primaryButton
+                        : "border-stone-200 bg-white/85 text-stone-800 hover:bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-black">{chapter.label}</span>
+                      <span className="text-xs font-bold opacity-80">
+                        {chapter.wordCount} words
+                      </span>
+                    </div>
+                    <div className="mt-1 text-xs font-bold opacity-75">
                       {chapter.groups.length} kanji groups
-                    </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </aside>
+
+            <section className={`rounded-lg border p-5 ${theme.panel}`}>
+              {currentChapter ? (
+                <>
+                  <div className="flex flex-wrap items-end justify-between gap-3 border-b border-stone-200/80 pb-4">
+                    <div>
+                      <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+                        {selectedLevel} selected chapter
+                      </p>
+                      <h2 className={`mt-1 text-3xl font-black ${theme.text}`}>
+                        {currentChapter.label}
+                      </h2>
+                      <p className="mt-2 text-stone-600">
+                        {currentChapter.wordCount} words in this chapter.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href={`/words?level=${selectedLevel}`}
+                        className={`rounded-lg border px-4 py-2 text-sm font-black ${theme.outlineButton}`}
+                      >
+                        Word Bank
+                      </Link>
+                      <Link
+                        href={`/quiz?mode=word-reading&level=${selectedLevel}`}
+                        className={`rounded-lg px-4 py-2 text-sm font-black ${theme.primaryButton}`}
+                      >
+                        Quiz
+                      </Link>
+                    </div>
                   </div>
 
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {chapter.groups.map((group) => (
+                  <div className="mt-5 grid gap-4 xl:grid-cols-2">
+                    {currentChapter.groups.map((group) => (
                       <article
-                        key={`${group.kanji}-${group.chapter ?? "word-bank"}`}
-                        className={`rounded-lg border p-4 ${theme.soft}`}
+                        key={`${group.kanji}-${currentChapter.chapter}`}
+                        className={`rounded-lg border border-white/80 bg-white/78 p-4 shadow-sm ${theme.hoverBorder}`}
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-3">
-                            <div className="font-serif text-5xl font-black text-stone-950">
-                              {group.kanji}
-                            </div>
-                            <div>
-                              <div className="grid gap-1 text-sm">
-                                <div>
-                                  <span className="font-black text-stone-500">音: </span>
-                                  <span className="font-bold text-stone-800">
-                                    {group.onyomi || "none"}
-                                  </span>
-                                </div>
-                                <div>
-                                  <span className="font-black text-stone-500">訓: </span>
-                                  <span className="font-bold text-stone-800">
-                                    {group.kunyomi || "none"}
-                                  </span>
-                                </div>
-                                <div className="mt-2">
-                                  <div className="text-xs font-black uppercase tracking-wide text-stone-500">
-                                    English
-                                  </div>
-                                  <div className="font-bold text-stone-800">
-                                    {group.meaning || "Kanji words"}
-                                  </div>
-                                </div>
-                                {group.meaningMM ? (
-                                  <div>
-                                    <div className="text-xs font-black uppercase tracking-wide text-stone-500">
-                                      Myanmar
-                                    </div>
-                                    <div className="font-semibold text-stone-700">
-                                      {group.meaningMM}
-                                    </div>
-                                  </div>
-                                ) : null}
-                              </div>
-                            </div>
+                        <div className="flex items-start gap-4">
+                          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-stone-950 font-serif text-5xl font-black text-white">
+                            {group.kanji}
                           </div>
-                          {group.chapter ? (
-                            <span className={`rounded-md px-2 py-1 text-xs font-bold ${theme.badge}`}>
-                              ch.{group.chapter}
-                            </span>
-                          ) : null}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap gap-2">
+                              <span className={`rounded-md px-2 py-1 text-xs font-black ${theme.badge}`}>
+                                {selectedLevel}
+                              </span>
+                              <span className="rounded-md bg-stone-100 px-2 py-1 text-xs font-black text-stone-600">
+                                {currentChapter.label}
+                              </span>
+                            </div>
+                            <p className="mt-3 text-lg font-black text-stone-950">
+                              {group.meaning || "Kanji words"}
+                            </p>
+                            {group.meaningMM ? (
+                              <p className="mt-1 font-semibold leading-7 text-stone-700">
+                                {group.meaningMM}
+                              </p>
+                            ) : null}
+                          </div>
                         </div>
 
-                        <div className="mt-4 grid gap-2">
-                          {group.words.map((word) => (
-                            <Link
-                              key={word.slug}
-                              href={`/words/${word.slug}`}
-                              className="rounded-md bg-white/70 px-3 py-2 transition hover:bg-white"
-                            >
-                              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <span className="font-black text-stone-950">
-                                  {word.word}
-                                </span>
-                                <span className={`text-sm font-bold ${theme.accentText}`}>
-                                  {word.reading || "reading"}
-                                </span>
-                              </div>
-                              <p className="mt-1 text-xs leading-5 text-stone-600">
-                                {word.meaning}
-                              </p>
-                            </Link>
-                          ))}
+                        <div className="mt-4 grid gap-2 rounded-lg bg-stone-50 p-3 text-sm">
+                          <div>
+                            <span className="font-black text-stone-500">On: </span>
+                            <span className="font-bold text-stone-900">
+                              {group.onyomi || "none"}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-black text-stone-500">Kun: </span>
+                            <span className="font-bold text-stone-900">
+                              {group.kunyomi || "none"}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="mt-4">
+                          <h3 className="text-sm font-black uppercase tracking-wide text-stone-500">
+                            Main Words
+                          </h3>
+                          <div className="mt-2 grid gap-2">
+                            {group.words.map((word) => (
+                              <Link
+                                key={word.slug}
+                                href={`/words/${word.slug}`}
+                                className="rounded-lg border border-stone-200 bg-white px-3 py-2 transition hover:border-stone-400"
+                              >
+                                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                  <span className="text-lg font-black text-stone-950">
+                                    {word.word}
+                                  </span>
+                                  <span className={`text-sm font-bold ${theme.accentText}`}>
+                                    {word.reading || "reading"}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-sm leading-6 text-stone-600">
+                                  {word.meaning}
+                                </p>
+                              </Link>
+                            ))}
+                          </div>
                         </div>
                       </article>
                     ))}
                   </div>
-                </section>
-              ))}
-            </div>
+                </>
+              ) : (
+                <div className="flex min-h-[420px] items-center justify-center text-center">
+                  <div className="max-w-xl">
+                    <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+                      日本のことわざ
+                    </p>
+                    <h2 className={`mt-2 text-4xl font-black ${theme.text}`}>
+                      継続は力なり
+                    </h2>
+                    <p className="mt-4 text-lg leading-8 text-stone-600">
+                      Chapter を選んで、今日の一歩を始めよう。
+                    </p>
+                  </div>
+                </div>
+              )}
+            </section>
           </section>
-        ) : null}
+        )}
       </div>
     </main>
   );

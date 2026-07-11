@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SiteHeader from "../components/SiteHeader";
 import {
   getKanjiByLevel,
   jlptLevels,
@@ -17,38 +18,7 @@ export default function SummaryPage() {
 
   return (
     <main className="min-h-screen bg-[#fffaf2] text-stone-950">
-      <header className="border-b border-rose-200/80 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-xl font-black text-rose-800"
-          >
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100"
-            >
-              🌸
-            </span>
-            <span>Kanji Sakura</span>
-          </Link>
-
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/words"
-              className="rounded-xl border border-rose-200 bg-white px-4 py-2 text-sm font-bold text-stone-800 transition hover:bg-rose-50"
-            >
-              Browse Words
-            </Link>
-
-            <Link
-              href="/quiz?mode=word-reading&level=N5"
-              className="rounded-xl bg-rose-800 px-4 py-2 text-sm font-bold text-white transition hover:bg-rose-700"
-            >
-              Start Quiz
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
         <section className="relative overflow-hidden rounded-3xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">

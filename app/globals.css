@@ -8,6 +8,15 @@
   --sakura-border: #fecdd3;
 }
 
+:root[data-theme="dark"] {
+  --background: #0f172a;
+  --foreground: #f8fafc;
+  --sakura-primary: #fda4af;
+  --sakura-light: #1e293b;
+  --sakura-border: #475569;
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -43,6 +52,60 @@ body {
     "Noto Sans Myanmar",
     Arial,
     sans-serif;
+}
+
+.nav-link {
+  border-radius: 0.5rem;
+  border: 1px solid #e7e5e4;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: #292524;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.nav-link:hover {
+  background: #fafaf9;
+}
+
+:root[data-theme="dark"] main {
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(203, 213, 225, 0.2),
+      transparent 28rem
+    ),
+    radial-gradient(
+      circle at top right,
+      rgba(251, 207, 232, 0.13),
+      transparent 30rem
+    ),
+    linear-gradient(135deg, #293241 0%, #334155 48%, #475569 100%) !important;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .nav-link {
+  border-color: #475569;
+  background: rgba(30, 41, 59, 0.86);
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .nav-link:hover {
+  background: #334155;
+}
+
+:root[data-theme="dark"] main > div {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  color-scheme: dark;
 }
 
 button,

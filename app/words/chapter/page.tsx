@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import SiteHeader from "../../components/SiteHeader";
 import { levelThemes } from "../../data/levelThemes";
 import {
   wordLevels,
@@ -76,31 +77,15 @@ function ChapterWordsContent() {
 
   return (
     <main className={`min-h-screen ${theme.page}`}>
+      <SiteHeader level={level} />
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
-        <nav className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/70 bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
+        <header className="py-8">
           <Link
             href={`/words?level=${level}`}
-            className={`rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
+            className={`inline-flex rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
           >
             Back to Chapters
           </Link>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/learn/${level.toLowerCase()}/chapter/${currentChapter.chapter}`}
-              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
-            >
-              Kanji
-            </Link>
-            <Link
-              href={`/quiz?mode=word-reading&level=${level}`}
-              className={`rounded-lg px-3 py-2 text-sm font-bold transition ${theme.primaryButton}`}
-            >
-              Quiz
-            </Link>
-          </div>
-        </nav>
-
-        <header className="py-8">
           <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
             {level} word chapter
           </p>

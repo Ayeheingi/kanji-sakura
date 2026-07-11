@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
+import SiteHeader from "../components/SiteHeader";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import { levelThemes } from "../data/levelThemes";
 import { wordsByLevel, type LevelWord, type WordLevel } from "../data/levelWords";
@@ -200,33 +201,8 @@ function QuizContent() {
 
   return (
     <main className={`min-h-screen ${theme.page}`}>
+      <SiteHeader level={level} />
       <div className="mx-auto max-w-5xl px-5 py-6 md:px-8">
-        <nav className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/70 bg-white/85 px-4 py-3 shadow-sm backdrop-blur">
-          <Link href="/" className="text-lg font-black text-stone-950">
-            Kanji Sakura
-          </Link>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/learn?level=${level}`}
-              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
-            >
-              Learn
-            </Link>
-            <Link
-              href={`/practice?level=${level}`}
-              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
-            >
-              Practice
-            </Link>
-            <Link
-              href={`/words?level=${level}`}
-              className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-800 transition hover:bg-stone-50"
-            >
-              Words
-            </Link>
-          </div>
-        </nav>
-
         <header className="py-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>

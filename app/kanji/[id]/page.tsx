@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import SiteHeader from "@/app/components/SiteHeader";
 import { kanjiData } from "@/app/data/kanjiData";
 import { levelThemes } from "@/app/data/levelThemes";
 import { allLevelWords } from "@/app/data/levelWords";
@@ -34,18 +35,16 @@ export default async function KanjiDetailPage({ params }: Props) {
 
   return (
     <main className={`min-h-screen ${theme.page}`}>
+      <SiteHeader level={kanji.level} />
       <div className="mx-auto max-w-4xl px-6 py-8">
-        <nav className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/learn" className="font-bold text-stone-950">
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/learn?level=${kanji.level}`}
+            className={`rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
+          >
             Back to Learn
           </Link>
-          <Link
-            href={`/quiz?level=${kanji.level}`}
-            className={`rounded-lg px-4 py-2 text-sm font-bold transition ${theme.primaryButton}`}
-          >
-            Quiz {kanji.level}
-          </Link>
-        </nav>
+        </div>
 
         <section className={`mt-8 rounded-lg border p-6 ${theme.panel}`}>
           <div className="grid gap-6 md:grid-cols-[220px_1fr]">

@@ -2,359 +2,396 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import SiteHeader from "../components/SiteHeader";
+import Text, { ChapterOptions, useText } from "../components/Text";
 import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
+import { kanjiHref, kanjiList } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
-import { wordsByLevel, type LevelWord, type WordLevel } from "../data/levelWords";
+import { wordsByLevel, type WordLevel } from "../data/levelWords";
+import {
+  countMistakes,
+  kanjiKey,
+  saveResult,
+  useProgress,
+  wordKey,
+  type Progress,
+  type QuizMode,
+} from "../data/progress";
+import type { UiKey } from "../data/uiText";
 
-type Mode = "word-reading" | "word-meaning" | "kanji-meaning";
-
-type KanjiQuestion = {
-  kanji: string;
-  chapter: number;
-  meaning: string;
-  meaningMM: string;
-  words: LevelWord[];
+type Settings = {
+  level: WordLevel;
+  mode: QuizMode;
+  chapter: number; // 0 = all chapters
+  shuffled: boolean;
+  mistakesOnly: boolean;
 };
 
-const modes: { value: Mode; label: string; prompt: string }[] = [
-  {
-    value: "word-reading",
-    label: "Word Reading",
-    prompt: "Type the hiragana reading.",
-  },
-  {
-    value: "word-meaning",
-    label: "Word Meaning",
-    prompt: "Type one English or Myanmar meaning.",
-  },
-  {
-    value: "kanji-meaning",
-    label: "Kanji Meaning",
-    prompt: "Type the kanji meaning.",
-  },
+type Question = {
+  key: string;
+  text: string;
+  chapter: number;
+  answer: string;
+  href: string;
+  isCorrect: (answer: string) => boolean;
+};
+
+const modes: { value: QuizMode; label: UiKey }[] = [
+  { value: "word-reading", label: "modeReading" },
+  { value: "word-meaning", label: "modeMeaning" },
+  { value: "kanji-meaning", label: "modeKanji" },
 ];
 
-function getSelectedLevel(level?: string | null): WordLevel {
-  if (level && jlptLevels.includes(level as JLPTLevel)) {
-    return level as WordLevel;
+function getQuestions({ level, mode }: Settings): Question[] {
+  if (mode === "kanji-meaning") {
+    return kanjiList
+      .filter((item) => item.level === level)
+      .map((item) => ({
+        key: kanjiKey(item.kanji),
+        text: item.kanji,
+        chapter: item.chapter,
+        answer: [item.meaning, item.meaningMM].filter(Boolean).join(" / "),
+        href: kanjiHref(item),
+        isCorrect: (answer) =>
+          meaningMatches(answer, [item.meaning, item.meaningMM]),
+      }));
   }
 
-  return "N5";
+  return wordsByLevel[level].map((word) => ({
+    key: wordKey(mode, word),
+    text: word.word,
+    chapter: word.chapter ?? 1,
+    answer: mode === "word-reading" ? word.reading : word.meaning,
+    href: `/words/${word.slug}`,
+    isCorrect: (answer) =>
+      mode === "word-reading"
+        ? readingMatches(answer, word.reading)
+        : meaningMatches(answer, word.meanings),
+  }));
 }
 
-function getInitialMode(value: string | null): Mode {
-  if (value === "word-meaning" || value === "kanji-meaning") {
-    return value;
+function shuffle<T>(items: T[]) {
+  const result = [...items];
+
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
   }
 
-  return "word-reading";
+  return result;
 }
 
-function getKanjiQuestions(words: LevelWord[]) {
-  const groups = new Map<string, KanjiQuestion>();
-  const hasChapters = words.some((word) => word.chapter);
-
-  words.forEach((word, index) => {
-    const kanji = word.sourceKanji ?? word.word[0];
-    const chapter = hasChapters ? word.chapter ?? 1 : Math.floor(index / 20) + 1;
-
-    if (!groups.has(kanji)) {
-      groups.set(kanji, {
-        kanji,
-        chapter,
-        meaning: word.sourceKanjiMeaning ?? "",
-        meaningMM: word.sourceKanjiMeaningMM ?? "",
-        words: [],
-      });
-    }
-
-    const group = groups.get(kanji);
-    if (group && group.words.length < 4) {
-      group.words.push(word);
-    }
-  });
-
-  return Array.from(groups.values());
-}
-
-function QuizContent() {
-  const searchParams = useSearchParams();
-  const [level, setLevel] = useState<WordLevel>(
-    getSelectedLevel(searchParams.get("level")),
+function buildRound(settings: Settings, progress: Progress) {
+  const questions = getQuestions(settings).filter((question) =>
+    settings.mistakesOnly
+      ? progress[question.key] === false
+      : settings.chapter === 0 || question.chapter === settings.chapter,
   );
-  const [mode, setMode] = useState<Mode>(getInitialMode(searchParams.get("mode")));
+
+  return settings.shuffled ? shuffle(questions) : questions;
+}
+
+function getSettings(params: URLSearchParams): Settings {
+  const level = params.get("level");
+  const mode = params.get("mode");
+
+  return {
+    level: jlptLevels.includes(level as JLPTLevel) ? (level as WordLevel) : "N5",
+    mode: modes.find((item) => item.value === mode)?.value ?? "word-reading",
+    chapter: 0,
+    shuffled: true,
+    mistakesOnly: params.get("review") === "1",
+  };
+}
+
+function Choices<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label}>
+      <p className="text-sm font-black text-stone-500">{label}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={option.value === value}
+            onClick={() => onChange(option.value)}
+            className={`rounded-lg px-4 py-2 text-sm font-black transition ${
+              option.value === value
+                ? "bg-rose-700 text-white hover:bg-rose-800"
+                : "bg-rose-50 text-stone-950 hover:bg-rose-100"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function QuizContent({ initial }: { initial: Settings }) {
+  const text = useText();
+  const progress = useProgress();
+  const [settings, setSettings] = useState(initial);
+  const [round, setRound] = useState(() => buildRound(initial, progress));
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
-  const [score, setScore] = useState({ correct: 0, total: 0 });
+  const [score, setScore] = useState({ right: 0, total: 0 });
 
+  const { level, mode } = settings;
   const theme = levelThemes[level];
-  const wordItems = wordsByLevel[level];
-  const kanjiItems = useMemo(() => getKanjiQuestions(wordItems), [wordItems]);
-  const isWordMode = mode === "word-reading" || mode === "word-meaning";
-  const total = isWordMode ? wordItems.length : kanjiItems.length;
-  const safeIndex = total > 0 ? index % total : 0;
-  const currentWord = wordItems[safeIndex];
-  const currentKanji = kanjiItems[safeIndex];
-  const currentMode = modes.find((item) => item.value === mode) ?? modes[0];
+  const question = round[index];
+  const correct = question?.isCorrect(answer) ?? false;
+  const mistakes = countMistakes(progress, level, mode);
 
-  const correct = useMemo(() => {
-    if (!answer.trim()) {
-      return false;
-    }
-
-    if (mode === "word-reading" && currentWord) {
-      return readingMatches(answer, currentWord.reading);
-    }
-
-    if (mode === "word-meaning" && currentWord) {
-      return meaningMatches(answer, [currentWord.meaning, ...currentWord.meanings]);
-    }
-
-    if (mode === "kanji-meaning" && currentKanji) {
-      return meaningMatches(answer, [currentKanji.meaning, currentKanji.meaningMM]);
-    }
-
-    return false;
-  }, [answer, currentKanji, currentWord, mode]);
-
-  function reset(nextLevel = level, nextMode = mode) {
-    setLevel(nextLevel);
-    setMode(nextMode);
+  function start(changes: Partial<Settings> = {}) {
+    const next = { ...settings, ...changes };
+    setSettings(next);
+    setRound(buildRound(next, progress));
     setIndex(0);
     setAnswer("");
     setChecked(false);
-    setScore({ correct: 0, total: 0 });
-  }
-
-  function expectedAnswer() {
-    if (mode === "word-reading" && currentWord) {
-      return currentWord.reading;
-    }
-
-    if (mode === "word-meaning" && currentWord) {
-      return currentWord.meaning;
-    }
-
-    if (mode === "kanji-meaning" && currentKanji) {
-      return [currentKanji.meaning, currentKanji.meaningMM].filter(Boolean).join(" / ");
-    }
-
-    return "";
+    setScore({ right: 0, total: 0 });
   }
 
   function checkAnswer() {
-    if (!answer.trim() || checked || total === 0) {
+    if (!question || !answer.trim() || checked) {
       return;
     }
 
     setChecked(true);
     setScore((value) => ({
-      correct: value.correct + (correct ? 1 : 0),
+      right: value.right + (correct ? 1 : 0),
       total: value.total + 1,
     }));
+    saveResult(question.key, correct);
   }
 
   function nextQuestion() {
-    if (total === 0) {
-      return;
-    }
-
-    setIndex((value) => (value + 1) % total);
+    setIndex((value) => value + 1);
     setAnswer("");
     setChecked(false);
   }
 
-  const cardText = isWordMode ? currentWord?.word : currentKanji?.kanji;
-  const cardSubText =
-    mode === "word-reading"
-      ? "Reading quiz"
-      : mode === "word-meaning"
-        ? "Meaning quiz"
-        : `Chapter ${currentKanji?.chapter ?? 1}`;
-
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={level} />
-      <div className="mx-auto max-w-5xl px-5 py-6 md:px-8">
-        <header className="py-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className={`text-sm font-black ${theme.accentText}`}>
-                JLPT Test
-              </p>
-              <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
-                {level} Quiz
-              </h1>
-            </div>
-            <div className={`rounded-xl px-4 py-3 text-lg font-black ${theme.badge}`}>
-              Score {score.correct}/{score.total}
-            </div>
+      <div className="mx-auto max-w-4xl px-5 py-6 md:px-8">
+        <header className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <h1 className={`text-3xl font-black md:text-5xl ${theme.text}`}>
+            {text("quizTitle", { level })}
+          </h1>
+          <div className={`rounded-xl px-4 py-2 font-black ${theme.badge}`}>
+            {text("score", score)}
           </div>
         </header>
 
-        <section className={`rounded-2xl border p-4 ${theme.panel}`}>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="text-sm font-black text-stone-500">
-                Level
-              </label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {jlptLevels.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-pressed={level === item}
-                    onClick={() => reset(item as WordLevel, mode)}
-                    className={`rounded-lg px-4 py-2 text-sm font-black transition ${
-                      level === item
-                        ? levelThemes[item].primaryButton
-                        : levelThemes[item].outlineButton
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-black text-stone-500">
-                Quiz type
-              </label>
-              <div className="mt-2 flex flex-wrap gap-2 md:justify-end">
-                {modes.map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    aria-pressed={mode === item.value}
-                    onClick={() => reset(level, item.value)}
-                    className={`rounded-lg px-4 py-2 text-sm font-black transition ${
-                      mode === item.value
-                        ? theme.primaryButton
-                        : theme.outlineButton
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto mt-8 max-w-4xl">
-          <div className="flex min-h-[360px] flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center">
-            <div className="text-sm font-black text-stone-400">
-              {level} / {cardSubText} / {safeIndex + 1} of {total}
-            </div>
-            <div className="mt-8 font-sans text-7xl font-black leading-tight text-stone-950 md:text-9xl">
-              {cardText}
-            </div>
-            <div className={`mt-8 rounded-full px-4 py-2 text-sm font-black ${theme.badge}`}>
-              {currentMode.prompt}
-            </div>
-          </div>
-
-          <div className={`mt-6 rounded-2xl border p-5 ${theme.panel}`}>
-            <label
-              htmlFor="quiz-answer"
-              className="block text-sm font-black text-stone-500"
-            >
-              Your answer
-            </label>
-            <input
-              id="quiz-answer"
-              value={answer}
-              readOnly={checked}
-              autoComplete="off"
-              onChange={(event) => {
-                setAnswer(event.target.value);
-                setChecked(false);
-              }}
-              onKeyDown={(event) => {
-                if (isSubmitKey(event)) {
-                  event.preventDefault();
-                  if (checked) {
-                    nextQuestion();
-                  } else {
-                    checkAnswer();
-                  }
-                }
-              }}
-              className={`mt-2 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none read-only:bg-stone-100 ${theme.focus}`}
-              placeholder={
-                mode === "word-reading"
-                  ? "Type hiragana"
-                  : "Type English or Myanmar meaning"
+        <details className={`rounded-2xl border p-4 ${theme.panel}`}>
+          <summary className="cursor-pointer font-black text-stone-950">
+            {level} / {text(modes.find((item) => item.value === mode)!.label)} /{" "}
+            {settings.mistakesOnly
+              ? text("mistakesOnly", { n: mistakes })
+              : settings.chapter
+                ? text("chapterN", { n: settings.chapter })
+                : text("allChapters")}
+          </summary>
+          <div className="mt-4 grid gap-5 md:grid-cols-2">
+            <Choices
+              label={text("chooseLevel")}
+              options={jlptLevels.map((item) => ({ value: item, label: item }))}
+              value={level}
+              onChange={(value) =>
+                start({ level: value, chapter: 0, mistakesOnly: false })
               }
             />
-
-            {checked ? (
-              <div
-                className={`mt-4 rounded-xl border px-4 py-3 font-black ${
-                  correct
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                    : "border-amber-200 bg-amber-50 text-amber-900"
-                }`}
-              >
-                {correct ? "Correct" : `Answer: ${expectedAnswer()}`}
-              </div>
+            <Choices
+              label={text("quizType")}
+              options={modes.map((item) => ({
+                value: item.value,
+                label: text(item.label),
+              }))}
+              value={mode}
+              onChange={(value) => start({ mode: value, mistakesOnly: false })}
+            />
+            <Choices
+              label={text("questions")}
+              options={[
+                { value: "all", label: text("allQuestions") },
+                {
+                  value: "mistakes",
+                  label: text("mistakesOnly", { n: mistakes }),
+                },
+              ]}
+              value={settings.mistakesOnly ? "mistakes" : "all"}
+              onChange={(value) => start({ mistakesOnly: value === "mistakes" })}
+            />
+            <Choices
+              label={text("order")}
+              options={[
+                { value: "shuffled", label: text("shuffled") },
+                { value: "order", label: text("inOrder") },
+              ]}
+              value={settings.shuffled ? "shuffled" : "order"}
+              onChange={(value) => start({ shuffled: value === "shuffled" })}
+            />
+            {!settings.mistakesOnly ? (
+              <label className="block text-sm font-black text-stone-500 md:col-span-2">
+                {text("chooseChapter")}
+                <select
+                  value={settings.chapter}
+                  onChange={(event) =>
+                    start({ chapter: Number(event.target.value) })
+                  }
+                  className="mt-2 w-full rounded-xl border border-rose-200 bg-white px-4 py-3 text-base font-black text-stone-950"
+                >
+                  <ChapterOptions level={level} />
+                </select>
+              </label>
             ) : null}
+          </div>
+        </details>
 
-            <div className="mt-5 grid grid-cols-2 gap-4">
-              {!checked ? (
+        {question ? (
+          <section className="mt-6">
+            <div className="flex min-h-56 flex-col items-center justify-center rounded-3xl bg-white px-6 py-8 text-center">
+              <p className="text-sm font-black text-stone-500">
+                {text("nOfTotal", { n: index + 1, total: round.length })}
+              </p>
+              <p className="mt-5 text-6xl font-black leading-tight text-stone-950 md:text-8xl">
+                {question.text}
+              </p>
+            </div>
+
+            <div className={`mt-4 rounded-2xl border p-5 ${theme.panel}`}>
+              <label
+                htmlFor="quiz-answer"
+                className="block text-sm font-black text-stone-500"
+              >
+                {text(mode === "word-reading" ? "typeReading" : "typeMeaning")}
+              </label>
+              <input
+                id="quiz-answer"
+                value={answer}
+                readOnly={checked}
+                autoComplete="off"
+                autoCapitalize="none"
+                onChange={(event) => setAnswer(event.target.value)}
+                onKeyDown={(event) => {
+                  if (isSubmitKey(event)) {
+                    event.preventDefault();
+                    if (checked) {
+                      nextQuestion();
+                    } else {
+                      checkAnswer();
+                    }
+                  }
+                }}
+                className={`mt-2 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none read-only:bg-stone-100 ${theme.focus}`}
+                placeholder={text("yourAnswer")}
+              />
+
+              <div aria-live="polite">
+                {checked ? (
+                  <p
+                    className={`mt-4 rounded-xl border px-4 py-3 font-black leading-8 ${
+                      correct
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-amber-200 bg-amber-50 text-amber-900"
+                    }`}
+                  >
+                    {correct
+                      ? text("correct")
+                      : text("answerIs", { answer: question.answer })}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  disabled={!answer.trim()}
-                  onClick={checkAnswer}
-                  className={`rounded-xl px-5 py-4 text-lg font-black transition disabled:cursor-not-allowed disabled:opacity-50 ${theme.primaryButton}`}
+                  disabled={!checked && !answer.trim()}
+                  onClick={checked ? nextQuestion : checkAnswer}
+                  className={`rounded-xl px-5 py-4 text-lg font-black transition disabled:cursor-not-allowed disabled:opacity-50 ${theme.primaryButton} ${checked ? "col-span-2" : ""}`}
                 >
-                  Check
+                  {text(checked ? "next" : "check")}
                 </button>
-              ) : (
+                {!checked ? (
+                  <button
+                    type="button"
+                    onClick={nextQuestion}
+                    className={`rounded-xl border px-5 py-4 text-lg font-black transition ${theme.outlineButton}`}
+                  >
+                    {text("skip")}
+                  </button>
+                ) : null}
+              </div>
+
+              {checked ? (
+                <Link
+                  href={question.href}
+                  className={`mt-4 inline-block rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
+                >
+                  {text(mode === "kanji-meaning" ? "kanjiDetail" : "wordDetail")}
+                </Link>
+              ) : null}
+            </div>
+          </section>
+        ) : (
+          <section className="mt-6 rounded-3xl bg-white px-6 py-12 text-center">
+            <h2 className="text-3xl font-black text-stone-950">
+              {text(round.length ? "finished" : "noMistakes")}
+            </h2>
+            {round.length ? (
+              <p className="mt-3 text-xl font-black text-rose-700">
+                {text("score", score)}
+              </p>
+            ) : null}
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {mistakes > 0 ? (
                 <button
                   type="button"
-                  onClick={nextQuestion}
-                  className={`rounded-xl px-5 py-4 text-lg font-black transition ${theme.primaryButton}`}
+                  onClick={() => start({ mistakesOnly: true })}
+                  className={`rounded-xl px-5 py-4 font-black ${theme.primaryButton}`}
                 >
-                  Next
+                  {text("reviewMistakes", { n: mistakes })}
                 </button>
-              )}
+              ) : null}
               <button
                 type="button"
-                onClick={nextQuestion}
-                className={`rounded-xl border px-5 py-4 text-lg font-black transition ${theme.outlineButton}`}
+                onClick={() => start({ mistakesOnly: false })}
+                className={`rounded-xl border px-5 py-4 font-black ${theme.outlineButton}`}
               >
-                Skip
+                {text("again")}
               </button>
             </div>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              {currentWord && isWordMode ? (
-                <Link
-                  href={`/words/${currentWord.slug}`}
-                  className={`rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
-                >
-                  Word Detail
-                </Link>
-              ) : null}
-              {currentKanji && !isWordMode ? (
-                <Link
-                  href={`/learn/${level.toLowerCase()}/chapter/${currentKanji.chapter}`}
-                  className={`rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
-                >
-                  Chapter Detail
-                </Link>
-              ) : null}
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
       </div>
     </main>
+  );
+}
+
+function QuizFromAddress() {
+  const params = useSearchParams();
+
+  return (
+    <QuizContent
+      key={params.toString()}
+      initial={getSettings(new URLSearchParams(params))}
+    />
   );
 }
 
@@ -363,13 +400,13 @@ export default function QuizPage() {
     <Suspense
       fallback={
         <main className={`min-h-screen ${levelThemes.N5.page}`}>
-          <div className="mx-auto max-w-5xl px-5 py-6">
-            <p className="font-bold text-stone-700">Loading quiz...</p>
-          </div>
+          <p className="p-6 font-bold text-stone-700">
+            <Text k="loading" />
+          </p>
         </main>
       }
     >
-      <QuizContent />
+      <QuizFromAddress />
     </Suspense>
   );
 }

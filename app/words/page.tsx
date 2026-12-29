@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import ChapterTitle from "../components/ChapterTitle";
 import SiteHeader from "../components/SiteHeader";
+import { useText } from "../components/Text";
 import { levelThemes } from "../data/levelThemes";
 import {
   wordLevels,
@@ -49,6 +50,7 @@ function getChapterWords(words: LevelWord[]): ChapterWords[] {
 }
 
 function WordsContent() {
+  const text = useText();
   const searchParams = useSearchParams();
   const selectedLevel = getSelectedLevel(searchParams.get("level"));
   const theme = selectedLevel ? levelThemes[selectedLevel] : levelThemes.N5;
@@ -61,15 +63,15 @@ function WordsContent() {
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
           <p className={`text-sm font-black ${theme.accentText}`}>
-            Word book
+            {text("wordBook")}
           </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
-            {selectedLevel ? `${selectedLevel} Words` : "Choose your word book"}
+            {selectedLevel ? text("levelWord", { level: selectedLevel }) : text("chooseWordBook")}
           </h1>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-stone-600">
             {selectedLevel
-              ? "Choose one chapter. A clear chapter page will open."
-              : "Select one JLPT level first. Then open one chapter like a book."}
+              ? text("pickChapter")
+              : text("pickLevelFirst")}
           </p>
         </header>
 
@@ -85,12 +87,12 @@ function WordsContent() {
                   {level}
                 </div>
                 <div className={`mt-2 text-sm font-bold ${levelThemes[level].accentText}`}>
-                  {wordsByLevel[level].length} words
+                  {text("nWords", { n: wordsByLevel[level].length })}
                 </div>
                 <div
                   className={`mt-5 rounded-lg px-3 py-2 text-sm font-black ${levelThemes[level].primaryButton}`}
                 >
-                  Open Book
+                  {text("open")}
                 </div>
               </Link>
             ))}
@@ -99,21 +101,15 @@ function WordsContent() {
           <section className={`rounded-lg border p-5 shadow-sm ${theme.panel}`}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className={`text-sm font-black ${theme.accentText}`}>
-                  Table of contents
-                </p>
                 <h2 className={`mt-1 text-3xl font-black ${theme.text}`}>
-                  {selectedLevel} Word Chapters
+                  {text("contents")}
                 </h2>
-                <p className="mt-2 text-stone-600">
-                  Chapter を選んで、単語の一歩を始めよう。
-                </p>
               </div>
               <Link
                 href="/words"
                 className={`rounded-lg border px-4 py-2 text-sm font-black ${theme.outlineButton}`}
               >
-                Change Level
+                {text("changeLevel")}
               </Link>
             </div>
 
@@ -126,18 +122,15 @@ function WordsContent() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs font-black text-stone-500">
-                        Chapter
-                      </div>
-                      <div className="mt-1 text-3xl font-black">
-                        {chapter.chapter}
+                      <div className="text-sm font-black text-stone-500">
+                        {text("chapterN", { n: chapter.chapter })}
                       </div>
                       <ChapterTitle level={selectedLevel} chapter={chapter.chapter} className="mt-1 block font-bold leading-7 text-stone-700" />
                     </div>
                   </div>
                   <div className="mt-4 border-t border-stone-200 pt-3">
                     <div className="text-sm font-black">
-                      {chapter.words.length} words
+                      {text("nWords", { n: chapter.words.length })}
                     </div>
                   </div>
                 </Link>

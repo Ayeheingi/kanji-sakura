@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { jlptLevels, levelDescriptions, type JLPTLevel } from "../data/kanjiData";
+import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import ChapterTitle from "../components/ChapterTitle";
 import SiteHeader from "../components/SiteHeader";
+import { useText } from "../components/Text";
 import { levelThemes } from "../data/levelThemes";
 import {
   type LevelWord,
@@ -89,6 +90,7 @@ function getChapterGroups(words: LevelWord[]): ChapterGroup[] {
 }
 
 function LearnContent() {
+  const text = useText();
   const searchParams = useSearchParams();
   const selectedLevel = getSelectedLevel(searchParams.get("level") ?? undefined);
   const theme =
@@ -105,17 +107,17 @@ function LearnContent() {
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
           <p className={`text-sm font-black ${theme.accentText}`}>
-            Study book
+            {text("studyBook")}
           </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
             {selectedLevel === "ALL"
-              ? "Choose your JLPT book"
-              : `${selectedLevel} Kanji Book`}
+              ? text("chooseStudyBook")
+              : text("kanjiBook", { level: selectedLevel })}
           </h1>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-stone-600">
             {selectedLevel === "ALL"
-              ? "Select one level first. Then choose a chapter like a book."
-              : "Choose one chapter. A clear chapter page will open."}
+              ? text("pickLevelFirst")
+              : text("pickChapter")}
           </p>
         </header>
 
@@ -131,15 +133,15 @@ function LearnContent() {
                   {level}
                 </div>
                 <div className={`mt-2 text-sm font-bold ${levelThemes[level].accentText}`}>
-                  {wordsByLevel[level].length} words
+                  {text("nWords", { n: wordsByLevel[level].length })}
                 </div>
                 <p className="mt-4 text-sm leading-6 text-stone-600">
-                  {levelDescriptions[level]}
+                  {text(`level${level}`)}
                 </p>
                 <div
                   className={`mt-5 rounded-lg px-3 py-2 text-center text-sm font-black ${levelThemes[level].primaryButton}`}
                 >
-                  Open Book
+                  {text("open")}
                 </div>
               </Link>
             ))}
@@ -148,21 +150,15 @@ function LearnContent() {
           <section className={`rounded-lg border p-5 shadow-sm ${theme.panel}`}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className={`text-sm font-black ${theme.accentText}`}>
-                  Table of contents
-                </p>
                 <h2 className={`mt-1 text-3xl font-black ${theme.text}`}>
-                  {selectedLevel} Chapters
+                  {text("contents")}
                 </h2>
-                <p className="mt-2 text-stone-600">
-                  Chapter を選んで、今日の一歩を始めよう。
-                </p>
               </div>
               <Link
                 href="/learn"
                 className={`rounded-lg border px-4 py-2 text-sm font-black ${theme.outlineButton}`}
               >
-                Change Level
+                {text("changeLevel")}
               </Link>
             </div>
 
@@ -175,21 +171,18 @@ function LearnContent() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs font-black text-stone-500">
-                        Chapter
-                      </div>
-                      <div className="mt-1 text-3xl font-black">
-                        {chapter.chapter}
+                      <div className="text-sm font-black text-stone-500">
+                        {text("chapterN", { n: chapter.chapter })}
                       </div>
                       <ChapterTitle level={selectedLevel} chapter={chapter.chapter} className="mt-1 block font-bold leading-7 text-stone-700" />
                     </div>
                   </div>
                   <div className="mt-4 border-t border-stone-200 pt-3">
                     <div className="text-sm font-black">
-                      {chapter.wordCount} words
+                      {text("nWords", { n: chapter.wordCount })}
                     </div>
                     <div className="mt-1 text-xs font-bold text-stone-500">
-                      {chapter.groups.length} kanji groups
+                      {text("nKanji", { n: chapter.groups.length })}
                     </div>
                   </div>
                 </Link>

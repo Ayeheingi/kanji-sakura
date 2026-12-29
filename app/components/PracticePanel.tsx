@@ -3,87 +3,43 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
+import { kanjiList, type KanjiEntry } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
-import type { LevelWord, WordLevel } from "../data/levelWords";
-
-type PracticeKanji = {
-  kanji: string;
-  chapter: number;
-  meaning: string;
-  meaningMM: string;
-  onyomi: string;
-  kunyomi: string;
-  words: LevelWord[];
-};
+import type { WordLevel } from "../data/levelWords";
+import { kanjiKey, saveResult } from "../data/progress";
+import type { UiKey } from "../data/uiText";
+import { ChapterOptions, useText } from "./Text";
 
 type Props = {
-  items: LevelWord[];
   level: WordLevel;
 };
 
 type TestField = "meaning" | "onyomi" | "kunyomi";
 
-const fieldLabels: Record<TestField, string> = {
-  meaning: "Meaning",
-  onyomi: "On reading",
-  kunyomi: "Kun reading",
+const fieldLabels: Record<TestField, UiKey> = {
+  meaning: "meaning",
+  onyomi: "on",
+  kunyomi: "kun",
 };
 
-function getPracticeItems(words: LevelWord[]) {
-  const groups = new Map<string, PracticeKanji>();
-  const hasChapters = words.some((word) => word.chapter);
-
-  words.forEach((word, index) => {
-    const kanji = word.sourceKanji ?? word.word[0];
-    const chapter = hasChapters ? word.chapter ?? 1 : Math.floor(index / 20) + 1;
-
-    if (!groups.has(kanji)) {
-      groups.set(kanji, {
-        kanji,
-        chapter,
-        meaning: word.sourceKanjiMeaning ?? "",
-        meaningMM: word.sourceKanjiMeaningMM ?? "",
-        onyomi: word.sourceKanjiOnyomi ?? "",
-        kunyomi: word.sourceKanjiKunyomi ?? "",
-        words: [],
-      });
-    }
-
-    const group = groups.get(kanji);
-    if (group && group.words.length < 4) {
-      group.words.push(word);
-    }
-  });
-
-  return Array.from(groups.values());
-}
-
-function expectedAnswer(item: PracticeKanji, field: TestField) {
+function expectedAnswer(item: KanjiEntry, field: TestField) {
   if (field === "meaning") {
     return [item.meaning, item.meaningMM].filter(Boolean).join(" / ");
   }
 
-  return item[field] || "none";
+  return item[field];
 }
 
-function isCorrect(answer: string, item: PracticeKanji, field: TestField) {
+function isCorrect(answer: string, item: KanjiEntry, field: TestField) {
   return field === "meaning"
     ? meaningMatches(answer, [item.meaning, item.meaningMM])
     : readingMatches(answer, item[field]);
 }
 
-export default function PracticePanel({ items, level }: Props) {
+export default function PracticePanel({ level }: Props) {
+  const text = useText();
   const theme = levelThemes[level];
-  const cards = useMemo(() => getPracticeItems(items), [items]);
-  const chapters = useMemo(
-    () =>
-      Array.from(new Set(cards.map((card) => card.chapter))).sort(
-        (left, right) => left - right,
-      ),
-    [cards],
-  );
-
-  const [chapter, setChapter] = useState<number | "ALL">("ALL");
+  const [chapter, setChapter] = useState(0); // 0 = all chapters
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [chosenField, setField] = useState<TestField>("meaning");
@@ -91,13 +47,14 @@ export default function PracticePanel({ items, level }: Props) {
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
-  const visibleCards = useMemo(() => {
-    if (chapter === "ALL") {
-      return cards;
-    }
-
-    return cards.filter((card) => card.chapter === chapter);
-  }, [cards, chapter]);
+  const visibleCards = useMemo(
+    () =>
+      kanjiList.filter(
+        (card) =>
+          card.level === level && (chapter === 0 || card.chapter === chapter),
+      ),
+    [chapter, level],
+  );
 
   const safeIndex = visibleCards.length > 0 ? index % visibleCards.length : 0;
   const current = visibleCards[safeIndex];
@@ -110,7 +67,7 @@ export default function PracticePanel({ items, level }: Props) {
     setChecked(false);
   }
 
-  function chooseChapter(value: number | "ALL") {
+  function chooseChapter(value: number) {
     setChapter(value);
     setIndex(0);
     setRevealed(false);
@@ -148,34 +105,24 @@ export default function PracticePanel({ items, level }: Props) {
       correct: value.correct + (correct ? 1 : 0),
       total: value.total + 1,
     }));
+    if (field === "meaning") {
+      saveResult(kanjiKey(current.kanji), correct);
+    }
   }
 
   if (!current) {
-    return (
-      <section className={`rounded-lg border p-5 ${theme.panel}`}>
-        <h2 className={`text-2xl font-black ${theme.text}`}>No practice data</h2>
-      </section>
-    );
+    return null;
   }
 
   return (
     <section className="mx-auto max-w-4xl">
       <select
         value={chapter}
-        onChange={(event) =>
-          chooseChapter(
-            event.target.value === "ALL" ? "ALL" : Number(event.target.value),
-          )
-        }
+        onChange={(event) => chooseChapter(Number(event.target.value))}
         className="w-full rounded-xl border border-stone-200 bg-white px-5 py-4 text-xl font-black text-stone-950 shadow-sm outline-none transition focus:border-stone-400"
-        aria-label="Choose chapter"
+        aria-label={text("chooseChapter")}
       >
-        <option value="ALL">All Chapters</option>
-        {chapters.map((chapterNumber) => (
-          <option key={chapterNumber} value={chapterNumber}>
-            Chapter {chapterNumber}
-          </option>
-        ))}
+        <ChapterOptions level={level} />
       </select>
 
       {!revealed ? (
@@ -185,33 +132,33 @@ export default function PracticePanel({ items, level }: Props) {
           className="mt-8 flex min-h-[430px] w-full flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center transition hover:shadow-[0_26px_80px_rgba(15,23,42,0.18)]"
         >
           <div className="text-sm font-black text-stone-400">
-            {level} / Chapter {current.chapter}
+            {level} / {text("chapterN", { n: current.chapter })}
           </div>
           <div className="mt-10 font-sans text-9xl font-black leading-none text-stone-950 md:text-[10rem]">
             {current.kanji}
           </div>
           <div className="mt-12 text-2xl font-black text-stone-500">
-            Tap to show
+            {text("tapToShow")}
           </div>
         </button>
       ) : (
         <div className="mt-8 flex min-h-[430px] w-full flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center">
         <div className="w-full max-w-2xl">
-          <div className="text-4xl font-black leading-relaxed text-stone-800">
-            音読み: {current.onyomi || "none"}
+          <div className="text-2xl font-black leading-relaxed md:text-3xl text-stone-800">
+            {text("on")}: {current.onyomi || text("none")}
           </div>
-          <div className="mt-2 text-4xl font-black leading-relaxed text-stone-800">
-            訓読み: {current.kunyomi || "none"}
+          <div className="mt-2 text-2xl font-black leading-relaxed md:text-3xl text-stone-800">
+            {text("kun")}: {current.kunyomi || text("none")}
           </div>
 
           <h3 className="mt-8 text-3xl font-black text-stone-800">
-            Meaning
+            {text("meaning")}
           </h3>
           <p className="mt-4 text-3xl font-semibold leading-relaxed text-rose-700">
-            {current.meaning || "No English meaning"}
+            {current.meaning}
           </p>
           <p className="text-2xl font-semibold leading-relaxed text-emerald-700">
-            {current.meaningMM || "No Myanmar meaning"}
+            {current.meaningMM}
           </p>
 
           <div className="mx-auto mt-8 grid max-w-xl gap-4 text-left">
@@ -241,7 +188,7 @@ export default function PracticePanel({ items, level }: Props) {
             onClick={() => setRevealed(false)}
             className="mt-8 rounded-full bg-stone-100 px-5 py-3 text-base font-black text-stone-600"
           >
-            Hide answer
+            {text("hideAnswer")}
           </button>
           </div>
         </div>
@@ -253,29 +200,26 @@ export default function PracticePanel({ items, level }: Props) {
           onClick={previousCard}
           className="rounded-xl border border-rose-200 bg-white px-5 py-4 text-lg font-black text-stone-950 transition hover:bg-rose-50"
         >
-          Prev
+          {text("previous")}
         </button>
         <button
           type="button"
           onClick={nextCard}
           className="rounded-xl border border-rose-200 bg-white px-5 py-4 text-lg font-black text-stone-950 transition hover:bg-rose-50"
         >
-          Next
+          {text("next")}
         </button>
       </div>
 
       <div className={`mt-8 rounded-2xl border p-5 ${theme.panel}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className={`text-sm font-black ${theme.accentText}`}>
-              Practice test
-            </p>
             <h3 className={`mt-1 text-2xl font-black ${theme.text}`}>
-              Type and check
+              {text("typeAndCheck")}
             </h3>
           </div>
           <div className={`rounded-lg px-3 py-2 text-sm font-black ${theme.badge}`}>
-            Score {score.correct}/{score.total}
+            {text("score", { right: score.correct, total: score.total })}
           </div>
         </div>
 
@@ -294,7 +238,7 @@ export default function PracticePanel({ items, level }: Props) {
                 field === item ? theme.primaryButton : theme.outlineButton
               }`}
             >
-              {fieldLabels[item]}
+              {text(fieldLabels[item])}
             </button>
           ))}
         </div>
@@ -317,9 +261,7 @@ export default function PracticePanel({ items, level }: Props) {
             }
           }}
           className={`mt-4 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none read-only:bg-stone-100 ${theme.focus}`}
-          placeholder={
-            field === "meaning" ? "Type English or Myanmar meaning" : "Type reading"
-          }
+          placeholder={text(field === "meaning" ? "typeMeaning" : "typeReading")}
         />
 
         {checked ? (
@@ -330,7 +272,9 @@ export default function PracticePanel({ items, level }: Props) {
                 : "border-amber-200 bg-amber-50 text-amber-900"
             }`}
           >
-            {correct ? "Correct" : `Answer: ${expectedAnswer(current, field)}`}
+            {correct
+              ? text("correct")
+              : text("answerIs", { answer: expectedAnswer(current, field) })}
           </div>
         ) : null}
 
@@ -341,14 +285,14 @@ export default function PracticePanel({ items, level }: Props) {
             onClick={checkAnswer}
             className={`rounded-xl px-5 py-3 font-black disabled:cursor-not-allowed disabled:opacity-50 ${theme.primaryButton}`}
           >
-            Check
+            {text("check")}
           </button>
           <button
             type="button"
             onClick={nextCard}
             className={`rounded-xl border px-5 py-3 font-black ${theme.outlineButton}`}
           >
-            Next Card
+            {text("next")}
           </button>
         </div>
       </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ChapterTitle from "@/app/components/ChapterTitle";
 import SiteHeader from "@/app/components/SiteHeader";
+import Text from "@/app/components/Text";
 import { jlptLevels, type JLPTLevel } from "@/app/data/kanjiData";
 import { levelThemes } from "@/app/data/levelThemes";
 import {
@@ -135,18 +136,18 @@ export default async function LearnChapterPage({ params }: Props) {
             href={`/learn?level=${level}`}
             className={`inline-flex rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
           >
-            Back to Chapters
+            <Text k="backToChapters" />
           </Link>
           <p className={`mt-5 text-sm font-black ${theme.accentText}`}>
-            {level} kanji chapter
+            <Text k="kanjiBook" level={level} />
           </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
-            Chapter {currentChapter.chapter}
+            <Text k="chapterN" n={currentChapter.chapter} />
             <ChapterTitle level={level} chapter={currentChapter.chapter} className="mt-1 block text-2xl leading-normal text-rose-700 md:text-3xl" />
           </h1>
           <p className="mt-4 text-lg leading-8 text-stone-600">
-            {currentChapter.groups.length} kanji groups and{" "}
-            {currentChapter.wordCount} words.
+            <Text k="nKanji" n={currentChapter.groups.length} /> /{" "}
+            <Text k="nWords" n={currentChapter.wordCount} />
           </p>
         </header>
 
@@ -167,12 +168,9 @@ export default async function LearnChapterPage({ params }: Props) {
                       <span className={`rounded-md px-2 py-1 text-xs font-black ${theme.badge}`}>
                         {level}
                       </span>
-                      <span className="rounded-md bg-stone-100 px-2 py-1 text-xs font-black text-stone-600">
-                        Chapter {currentChapter.chapter}
-                      </span>
                     </div>
                     <p className="mt-3 text-lg font-black text-stone-950">
-                      {group.meaning || "Kanji words"}
+                      {group.meaning}
                     </p>
                     {group.meaningMM ? (
                       <p className="mt-1 font-semibold leading-7 text-stone-700">
@@ -184,22 +182,22 @@ export default async function LearnChapterPage({ params }: Props) {
 
                 <div className="mt-4 grid gap-2 rounded-lg bg-stone-50 p-3 text-sm">
                   <div>
-                    <span className="font-black text-stone-500">On: </span>
+                    <span className="font-black text-stone-500"><Text k="on" />: </span>
                     <span className="font-bold text-stone-900">
-                      {group.onyomi || "none"}
+                      {group.onyomi || <Text k="none" />}
                     </span>
                   </div>
                   <div>
-                    <span className="font-black text-stone-500">Kun: </span>
+                    <span className="font-black text-stone-500"><Text k="kun" />: </span>
                     <span className="font-bold text-stone-900">
-                      {group.kunyomi || "none"}
+                      {group.kunyomi || <Text k="none" />}
                     </span>
                   </div>
                 </div>
 
                 <div className="mt-4">
                   <h2 className="text-sm font-black text-stone-500">
-                    Main Words
+                    <Text k="mainWords" />
                   </h2>
                   <div className="mt-2 grid gap-2">
                     {group.words.map((word) => (

@@ -5,6 +5,8 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ChapterTitle from "../../components/ChapterTitle";
 import SiteHeader from "../../components/SiteHeader";
+import { useText } from "../../components/Text";
+import { normalize, normalizeReading } from "../../data/answers";
 import { levelThemes } from "../../data/levelThemes";
 import {
   wordLevels,
@@ -18,10 +20,6 @@ type ChapterWords = {
   label: string;
   words: LevelWord[];
 };
-
-function normalize(value: string) {
-  return value.trim().toLowerCase();
-}
 
 function getSelectedLevel(level?: string | null): WordLevel {
   return wordLevels.includes(level as WordLevel) ? (level as WordLevel) : "N5";
@@ -58,6 +56,7 @@ function getChapterWords(words: LevelWord[]): ChapterWords[] {
 }
 
 function ChapterWordsContent() {
+  const text = useText();
   const searchParams = useSearchParams();
   const level = getSelectedLevel(searchParams.get("level"));
   const chapterNumber = getSelectedChapter(searchParams.get("chapter"));
@@ -71,7 +70,7 @@ function ChapterWordsContent() {
     ? currentChapter.words.filter(
         (word) =>
           normalize(word.word).includes(queryValue) ||
-          normalize(word.reading).includes(queryValue) ||
+          normalizeReading(word.reading).includes(normalizeReading(queryValue)) ||
           normalize(word.meaning).includes(queryValue),
       )
     : currentChapter.words;
@@ -85,17 +84,17 @@ function ChapterWordsContent() {
             href={`/words?level=${level}`}
             className={`inline-flex rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
           >
-            Back to Chapters
+            {text("backToChapters")}
           </Link>
           <p className={`mt-5 text-sm font-black ${theme.accentText}`}>
-            {level} word chapter
+            {text("levelWord", { level })}
           </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
-            {currentChapter.label}
+            {text("chapterN", { n: currentChapter.chapter })}
             <ChapterTitle level={level} chapter={currentChapter.chapter} className="mt-1 block text-2xl leading-normal text-rose-700 md:text-3xl" />
           </h1>
           <p className="mt-4 text-lg leading-8 text-stone-600">
-            {currentChapter.words.length} words in this chapter.
+            {text("nWords", { n: currentChapter.words.length })}
           </p>
         </header>
 
@@ -104,14 +103,14 @@ function ChapterWordsContent() {
             htmlFor="word-search"
             className="block text-sm font-black text-stone-600"
           >
-            Search in this chapter
+            {text("searchInChapter")}
           </label>
           <input
             id="word-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className={`mt-2 w-full rounded-lg border bg-white px-4 py-3 text-stone-950 outline-none transition ${theme.focus}`}
-            placeholder="Word, reading, English, or Myanmar meaning"
+            placeholder={text("searchHint")}
           />
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -130,9 +129,6 @@ function ChapterWordsContent() {
                       {word.reading}
                     </p>
                   </div>
-                  <span className={`rounded-md px-2 py-1 text-xs font-black ${theme.badge}`}>
-                    ch.{currentChapter.chapter}
-                  </span>
                 </div>
                 <p className="mt-3 text-sm leading-6 text-stone-600">
                   {word.meaning}
@@ -140,6 +136,9 @@ function ChapterWordsContent() {
               </Link>
             ))}
           </div>
+          {!visibleWords.length ? (
+            <p className="font-bold text-stone-600">{text("noResult")}</p>
+          ) : null}
         </section>
       </div>
     </main>

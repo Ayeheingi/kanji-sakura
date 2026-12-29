@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/app/components/SiteHeader";
+import ChapterTitle from "@/app/components/ChapterTitle";
+import Text from "@/app/components/Text";
 import { findKanji, kanjiHref } from "@/app/data/kanjiList";
 import { levelThemes } from "@/app/data/levelThemes";
 import { allLevelWords, findLevelWord, wordsByLevel } from "@/app/data/levelWords";
@@ -50,7 +52,7 @@ export default async function WordDetailPage({ params }: Props) {
             href={`/words?level=${word.level}`}
             className={`rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
           >
-            Back to Words
+            <Text k="backToWords" />
           </Link>
         </div>
 
@@ -63,11 +65,13 @@ export default async function WordDetailPage({ params }: Props) {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`rounded-md px-2.5 py-1 text-sm font-bold ${theme.badge}`}>
-                  {word.level} Word #{word.id}
+                  {word.level}
                 </span>
-                <span className="text-sm text-stone-500">
-                  {word.sourceLabel}
-                </span>
+                <ChapterTitle
+                  level={word.level}
+                  chapter={word.chapter ?? 1}
+                  className="text-sm font-bold text-stone-500"
+                />
               </div>
 
               <h1 className={`mt-4 text-4xl font-black ${theme.text}`}>
@@ -76,89 +80,12 @@ export default async function WordDetailPage({ params }: Props) {
               <p className="mt-3 text-lg leading-8 text-stone-700">
                 {word.meaning}
               </p>
-
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className={`rounded-lg p-4 ${theme.soft}`}>
-                  <div className="text-sm font-bold text-stone-500">Word</div>
-                  <div className="mt-1 text-2xl font-black text-stone-950">
-                    {word.word}
-                  </div>
-                </div>
-                <div className={`rounded-lg p-4 ${theme.softAlt}`}>
-                  <div className="text-sm font-bold text-stone-500">Reading</div>
-                  <div className="mt-1 text-2xl font-black text-stone-950">
-                    {word.reading}
-                  </div>
-                </div>
-                <div className={`rounded-lg p-4 sm:col-span-2 ${theme.soft}`}>
-                  <div className="text-sm font-bold text-stone-500">Meaning</div>
-                  <div className="mt-1 text-lg font-bold text-stone-950">
-                    {word.meaning}
-                  </div>
-                </div>
-              </div>
-
-              {word.dictionaryForm ? (
-                <p className="mt-3 text-sm text-stone-500">
-                  Dictionary form: {word.dictionaryForm} ({word.dictionaryReading})
-                </p>
-              ) : null}
-
-              {word.sourceKanji ? (
-                <div className="mt-4 overflow-hidden rounded-lg border border-rose-200 bg-rose-50">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-200 px-4 py-3">
-                    <div>
-                      <div className="text-sm font-black text-rose-800">
-                        မြန်မာအဓိပ္ပါယ်
-                      </div>
-                      <div className="text-xs font-bold text-rose-700">
-                        {word.sourceLabel}
-                      </div>
-                    </div>
-                    <span className="rounded-md bg-rose-700 px-3 py-1 text-xs font-bold text-white">
-                      {word.sourceKanji}
-                    </span>
-                  </div>
-                  <div className="grid gap-4 p-4 sm:grid-cols-[88px_1fr]">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-rose-700 font-serif text-5xl font-black text-white shadow-sm">
-                      {word.sourceKanji}
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-stone-500">
-                        Source Kanji Meaning
-                      </div>
-                      <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-                        <div className="rounded-md bg-white px-3 py-2">
-                          <span className="font-black text-stone-500">音: </span>
-                          <span className="font-bold text-stone-800">
-                            {word.sourceKanjiOnyomi || "none"}
-                          </span>
-                        </div>
-                        <div className="rounded-md bg-white px-3 py-2">
-                          <span className="font-black text-stone-500">訓: </span>
-                          <span className="font-bold text-stone-800">
-                            {word.sourceKanjiKunyomi || "none"}
-                          </span>
-                        </div>
-                      </div>
-                      <p className="mt-1 text-sm leading-7 text-stone-700">
-                        {word.sourceKanjiMeaning}
-                      </p>
-                      {word.sourceKanjiMeaningMM ? (
-                        <p className="mt-2 text-lg font-bold leading-8 text-rose-800">
-                          {word.sourceKanjiMeaningMM}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              ) : null}
             </div>
           </div>
         </section>
 
         <section className="mt-6">
-          <h2 className={`text-xl font-black ${theme.text}`}>Kanji In This Word</h2>
+          <h2 className={`text-xl font-black ${theme.text}`}><Text k="kanjiInWord" /></h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {kanjiCharacters.map((character) => {
               const entry = findKanji(character);
@@ -196,64 +123,41 @@ export default async function WordDetailPage({ params }: Props) {
                   <div className="mt-1 font-semibold leading-7 text-stone-700">
                     {entry.meaningMM}
                   </div>
+                  <div className="mt-2 text-sm font-bold leading-6 text-stone-600">
+                    <Text k="on" />: {entry.onyomi || <Text k="none" />}
+                    <br />
+                    <Text k="kun" />: {entry.kunyomi || <Text k="none" />}
+                  </div>
                 </Link>
               );
             })}
           </div>
         </section>
 
-        <section className="mt-6">
-          <h2 className={`text-xl font-black ${theme.text}`}>Related Vocabulary</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {relatedWords.map((item) => (
-              <Link
-                key={item.id}
-                href={`/words/${item.slug}`}
-                className={`rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
-              >
-                <div className="text-2xl font-black text-stone-950">
-                  {item.word}
-                </div>
-                <div className={`mt-1 font-semibold ${theme.accentText}`}>
-                  {item.reading}
-                </div>
-                <div className="mt-2 line-clamp-2 text-sm text-stone-600">
-                  {item.meaning}
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-6">
-          <h2 className={`text-xl font-black ${theme.text}`}>Practice</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Link
-              href={`/quiz?mode=word-reading&level=${word.level}`}
-              className={`rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
-            >
-              <div className="text-2xl font-black text-stone-950">
-                Reading Quiz
-              </div>
-              <div className={`mt-1 ${theme.accentText}`}>Type {word.reading}</div>
-              <div className="mt-2 text-sm text-stone-600">
-                Test hiragana readings from the {word.level} word bank.
-              </div>
-            </Link>
-            <Link
-              href={`/quiz?mode=word-meaning&level=${word.level}`}
-              className={`rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
-            >
-              <div className="text-2xl font-black text-stone-950">
-                Meaning Quiz
-              </div>
-              <div className={`mt-1 ${theme.accentText}`}>Type the meaning</div>
-              <div className="mt-2 text-sm text-stone-600">
-                Practice {word.level} kanji word meanings with typed answers.
-              </div>
-            </Link>
-          </div>
-        </section>
+        {relatedWords.length ? (
+          <section className="mt-6">
+            <h2 className={`text-xl font-black ${theme.text}`}><Text k="relatedWords" /></h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {relatedWords.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/words/${item.slug}`}
+                  className={`rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
+                >
+                  <div className="text-2xl font-black text-stone-950">
+                    {item.word}
+                  </div>
+                  <div className={`mt-1 font-semibold ${theme.accentText}`}>
+                    {item.reading}
+                  </div>
+                  <div className="mt-2 line-clamp-2 text-sm text-stone-600">
+                    {item.meaning}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section className="mt-5 flex flex-wrap justify-between gap-3">
           {previous ? (
@@ -261,7 +165,7 @@ export default async function WordDetailPage({ params }: Props) {
               href={`/words/${previous.slug}`}
               className={`rounded-lg border px-4 py-3 font-bold transition ${theme.outlineButton}`}
             >
-              Previous
+              <Text k="previous" />
             </Link>
           ) : (
             <span />
@@ -272,7 +176,7 @@ export default async function WordDetailPage({ params }: Props) {
               href={`/words/${next.slug}`}
               className={`rounded-lg border px-4 py-3 font-bold transition ${theme.outlineButton}`}
             >
-              Next
+              <Text k="next" />
             </Link>
           ) : null}
         </section>

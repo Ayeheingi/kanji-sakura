@@ -202,3 +202,25 @@ nav::-webkit-scrollbar {
     padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
   }
 }
+
+.sakura-progress {
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-rose-100);
+}
+
+.sakura-progress::-webkit-progress-bar {
+  background: var(--color-rose-100);
+}
+
+.sakura-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--color-rose-700);
+}
+
+.sakura-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--color-rose-700);
+}

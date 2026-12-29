@@ -32,7 +32,8 @@ const copy: Record<AppLanguage, HomeText> = {
     features: [
       { title: "Kanji chapters", text: "Learn readings, meanings and example words." },
       { title: "Practice", text: "Flip the card, then type what you remember." },
-      { title: "Quiz", text: "Check yourself and keep your score." },
+      { title: "Quiz", text: "Mixed questions, and your mistakes come back." },
+      { title: "Your progress", text: "See the words you know at each level." },
     ],
   },
   ja: {
@@ -47,7 +48,8 @@ const copy: Record<AppLanguage, HomeText> = {
     features: [
       { title: "漢字の章", text: "読み方、意味、例の言葉を覚えます。" },
       { title: "練習", text: "カードをめくって、答えを入力します。" },
-      { title: "クイズ", text: "覚えたかどうか確かめます。" },
+      { title: "クイズ", text: "ランダムに出題し、間違いも復習できます。" },
+      { title: "学習の記録", text: "レベルごとに覚えた単語が見られます。" },
     ],
   },
   my: {
@@ -63,7 +65,8 @@ const copy: Record<AppLanguage, HomeText> = {
     features: [
       { title: "Kanji အခန်းများ", text: "အသံထွက်၊ အဓိပ္ပာယ်နဲ့ ဥပမာစကားလုံးတွေ လေ့လာပါ။" },
       { title: "လေ့ကျင့်ခန်း", text: "ကတ်ကို လှန်ကြည့်ပြီး မှတ်မိတာကို ရိုက်ထည့်ပါ။" },
-      { title: "စာမေးပွဲ", text: "မှတ်မိမမှတ်မိ စစ်ပြီး အမှတ်ကြည့်ပါ။" },
+      { title: "စာမေးပွဲ", text: "ရောမေးပြီး မှားတာတွေကို ပြန်လေ့ကျင့်နိုင်ပါတယ်။" },
+      { title: "သင့်တိုးတက်မှု", text: "Level အလိုက် သိပြီးသား စကားလုံးတွေ ကြည့်ပါ။" },
     ],
   },
 };
@@ -72,6 +75,7 @@ const features = [
   { icon: "学", href: "/learn?level=N5" },
   { icon: "練", href: "/practice?level=N5" },
   { icon: "問", href: "/quiz?mode=word-reading&level=N5" },
+  { icon: "記", href: "/summary" },
 ];
 
 export default function HomeContent({
@@ -133,7 +137,7 @@ export default function HomeContent({
         </div>
 
         <h2 className="mt-12 text-2xl font-black text-stone-950">{text.ways}</h2>
-        <div className="mt-5 grid gap-3 md:grid-cols-3">
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
           {features.map((feature, index) => (
             <Link
               key={feature.href}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import KanjiOnlySearch from "../components/KanjiOnlySearch";
 import SiteHeader from "../components/SiteHeader";
+import Text from "../components/Text";
 import { kanjiList } from "../data/kanjiList";
 import { allLevelWords } from "../data/levelWords";
 
@@ -12,136 +12,22 @@ export const metadata: Metadata = {
 };
 
 export default function SearchPage() {
-  const totalKanji = kanjiList.length;
-  const totalWords = allLevelWords.length;
-
   return (
     <main className="min-h-screen sakura-page text-stone-950">
       <SiteHeader />
-
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
-        <section className="relative overflow-hidden rounded-3xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
-
-
-          <div className="relative">
-            <p className="text-sm font-black text-rose-700">
-              Search
-            </p>
-
-            <h1 className="mt-3 max-w-3xl text-4xl font-black leading-tight text-stone-950 sm:text-5xl">
-              Find kanji and
-              <span className="block text-rose-800">Japanese vocabulary.</span>
-            </h1>
-
-            <p className="mt-5 max-w-3xl text-base leading-8 text-stone-600 sm:text-lg">
-              Search by kanji, Japanese reading, English meaning or Myanmar
-              meaning across all JLPT levels.
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <div className="rounded-xl bg-rose-50 px-4 py-3">
-                <span className="text-xl font-black text-rose-800">
-                  {totalKanji.toLocaleString()}
-                </span>
-                <span className="ml-2 text-sm font-bold text-stone-600">
-                  kanji
-                </span>
-              </div>
-
-              <div className="rounded-xl bg-rose-50 px-4 py-3">
-                <span className="text-xl font-black text-rose-800">
-                  {totalWords.toLocaleString()}
-                </span>
-                <span className="ml-2 text-sm font-bold text-stone-600">
-                  vocabulary words
-                </span>
-              </div>
-
-              <div className="rounded-xl bg-rose-50 px-4 py-3">
-                <span className="text-xl font-black text-rose-800">
-                  N5–N1
-                </span>
-                <span className="ml-2 text-sm font-bold text-stone-600">
-                  JLPT levels
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-8">
-          <div className="mb-5">
-            <h2 className="text-2xl font-black text-stone-950">
-              Search the library
-            </h2>
-
-            <p className="mt-2 text-sm leading-6 text-stone-600">
-              Enter a kanji, reading or meaning to see matching results.
-            </p>
-          </div>
-
-          <div className="rounded-3xl border border-rose-200 bg-white p-4 shadow-sm sm:p-6">
-            <KanjiOnlySearch />
-          </div>
-        </section>
-
-        <section className="mt-8 grid gap-4 sm:grid-cols-2">
-          <Link
-            href="/learn?level=N5"
-            className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-rose-300 hover:shadow-md"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-xl font-black text-rose-800">
-              桜
-            </div>
-
-            <h2 className="mt-4 text-xl font-black text-stone-950">
-              Browse Kanji
-            </h2>
-
-            <p className="mt-2 text-sm leading-6 text-stone-600">
-              Explore kanji flashcards by JLPT level, starting from N5.
-            </p>
-
-            <div className="mt-4 font-black text-rose-700">
-              Start learning
-              <span className="ml-1 inline-block transition group-hover:translate-x-1">
-                →
-              </span>
-            </div>
-          </Link>
-
-          <Link
-            href="/words"
-            className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-rose-300 hover:shadow-md"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-xl font-black text-rose-800">
-              語
-            </div>
-
-            <h2 className="mt-4 text-xl font-black text-stone-950">
-              Browse Vocabulary
-            </h2>
-
-            <p className="mt-2 text-sm leading-6 text-stone-600">
-              Open the complete N5–N1 Japanese vocabulary collection.
-            </p>
-
-            <div className="mt-4 font-black text-rose-700">
-              View all words
-              <span className="ml-1 inline-block transition group-hover:translate-x-1">
-                →
-              </span>
-            </div>
-          </Link>
-        </section>
+      <div className="mx-auto max-w-5xl px-5 py-6 md:py-10">
+        <h1 className="text-3xl font-black text-stone-950 md:text-5xl">
+          <Text k="searchTitle" />
+        </h1>
+        <p className="mt-2 leading-7 text-stone-600">
+          <Text
+            k="searchLibrary"
+            kanji={kanjiList.length}
+            words={allLevelWords.length}
+          />
+        </p>
+        <KanjiOnlySearch />
       </div>
-
-      <footer className="mt-10 border-t border-rose-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-sm text-stone-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Kanji Sakura</p>
-          <p>Learn Japanese one kanji at a time 🌸</p>
-        </div>
-      </footer>
     </main>
   );
 }

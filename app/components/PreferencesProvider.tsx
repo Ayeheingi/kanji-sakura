@@ -122,8 +122,13 @@ function getInitialLanguage(): AppLanguage {
   }
 
   const storedLanguage = window.localStorage.getItem("kanji-sakura-language");
-  return storedLanguage === "ja" || storedLanguage === "my"
-    ? storedLanguage
+  if (storedLanguage === "ja" || storedLanguage === "my" || storedLanguage === "en") {
+    return storedLanguage;
+  }
+
+  const deviceLanguage = window.navigator.language.slice(0, 2);
+  return deviceLanguage === "ja" || deviceLanguage === "my"
+    ? deviceLanguage
     : "en";
 }
 

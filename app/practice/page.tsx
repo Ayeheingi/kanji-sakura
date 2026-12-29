@@ -5,9 +5,10 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import PracticePanel from "../components/PracticePanel";
 import SiteHeader from "../components/SiteHeader";
-import { jlptLevels, levelDescriptions, type JLPTLevel } from "../data/kanjiData";
+import { useText } from "../components/Text";
+import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import { levelThemes } from "../data/levelThemes";
-import { wordsByLevel, type WordLevel } from "../data/levelWords";
+import type { WordLevel } from "../data/levelWords";
 
 function getSelectedLevel(level?: string | null): WordLevel {
   if (level && jlptLevels.includes(level as JLPTLevel)) {
@@ -21,21 +22,18 @@ function PracticeContent() {
   const searchParams = useSearchParams();
   const selectedLevel = getSelectedLevel(searchParams.get("level"));
   const theme = levelThemes[selectedLevel];
-  const items = wordsByLevel[selectedLevel];
+  const text = useText();
 
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={selectedLevel} />
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
-          <p className={`text-sm font-black ${theme.accentText}`}>
-            Practice book
-          </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
-            {selectedLevel} Kanji Practice
+            {text("practiceTitle", { level: selectedLevel })}
           </h1>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-stone-600">
-            Study kanji like cards, then practice and test yourself by chapter.
+            {text("practiceIntro")}
           </p>
         </header>
 
@@ -43,10 +41,10 @@ function PracticeContent() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className={`text-xl font-black ${theme.text}`}>
-                Choose level
+                {text("chooseLevel")}
               </h2>
               <p className="mt-1 text-sm leading-6 text-stone-600">
-                {levelDescriptions[selectedLevel]}
+                {text(`level${selectedLevel}`)}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -67,7 +65,7 @@ function PracticeContent() {
           </div>
         </section>
 
-        <PracticePanel items={items} level={selectedLevel} />
+        <PracticePanel key={selectedLevel} level={selectedLevel} />
       </div>
     </main>
   );

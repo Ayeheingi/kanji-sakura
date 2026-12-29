@@ -155,7 +155,8 @@ export default async function LearnChapterPage({ params }: Props) {
             {currentChapter.groups.map((group) => (
               <article
                 key={`${group.kanji}-${currentChapter.chapter}`}
-                className={`rounded-lg border border-rose-100 bg-white p-4 shadow-sm transition hover:border-stone-300 hover:bg-white ${theme.hoverBorder}`}
+                id={group.kanji}
+                className={`scroll-mt-24 rounded-lg border border-rose-100 bg-white p-4 shadow-sm transition hover:border-stone-300 hover:bg-white ${theme.hoverBorder}`}
               >
                 <div className="flex items-start gap-4">
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-5xl font-black text-stone-950">

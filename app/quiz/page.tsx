@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import SiteHeader from "../components/SiteHeader";
+import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import { levelThemes } from "../data/levelThemes";
 import { wordsByLevel, type LevelWord, type WordLevel } from "../data/levelWords";
@@ -35,17 +36,6 @@ const modes: { value: Mode; label: string; prompt: string }[] = [
     prompt: "Type the kanji meaning.",
   },
 ];
-
-function normalize(value: string) {
-  return value.trim().toLowerCase().replace(/\s+/g, " ");
-}
-
-function splitMeanings(value: string) {
-  return value
-    .split(/[,\u3001/]/)
-    .map(normalize)
-    .filter(Boolean);
-}
 
 function getSelectedLevel(level?: string | null): WordLevel {
   if (level && jlptLevels.includes(level as JLPTLevel)) {
@@ -90,19 +80,6 @@ function getKanjiQuestions(words: LevelWord[]) {
   return Array.from(groups.values());
 }
 
-function meaningMatches(answer: string, meanings: string[]) {
-  const value = normalize(answer);
-
-  if (!value) {
-    return false;
-  }
-
-  return meanings
-    .flatMap((meaning) => [normalize(meaning), ...splitMeanings(meaning)])
-    .filter(Boolean)
-    .some((meaning) => meaning === value);
-}
-
 function QuizContent() {
   const searchParams = useSearchParams();
   const [level, setLevel] = useState<WordLevel>(
@@ -130,7 +107,7 @@ function QuizContent() {
     }
 
     if (mode === "word-reading" && currentWord) {
-      return normalize(answer) === normalize(currentWord.reading);
+      return readingMatches(answer, currentWord.reading);
     }
 
     if (mode === "word-meaning" && currentWord) {
@@ -292,14 +269,14 @@ function QuizContent() {
             <input
               id="quiz-answer"
               value={answer}
-              disabled={checked}
+              readOnly={checked}
               autoComplete="off"
               onChange={(event) => {
                 setAnswer(event.target.value);
                 setChecked(false);
               }}
               onKeyDown={(event) => {
-                if (event.key === "Enter") {
+                if (isSubmitKey(event)) {
                   event.preventDefault();
                   if (checked) {
                     nextQuestion();
@@ -308,7 +285,7 @@ function QuizContent() {
                   }
                 }
               }}
-              className={`mt-2 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none disabled:bg-stone-100 ${theme.focus}`}
+              className={`mt-2 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none read-only:bg-stone-100 ${theme.focus}`}
               placeholder={
                 mode === "word-reading"
                   ? "Type hiragana"

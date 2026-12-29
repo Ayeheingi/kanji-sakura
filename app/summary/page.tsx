@@ -1,15 +1,12 @@
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
-import {
-  getKanjiByLevel,
-  jlptLevels,
-  levelDescriptions,
-} from "../data/kanjiData";
+import { jlptLevels, levelDescriptions } from "../data/kanjiData";
+import { countKanji, kanjiList } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
 import { wordLevelCounts } from "../data/levelWords";
 
 export default function SummaryPage() {
-  const totalKanji = getKanjiByLevel("ALL").length;
+  const totalKanji = kanjiList.length;
 
   const totalWords = Object.values(wordLevelCounts).reduce(
     (sum, count) => sum + count,
@@ -24,7 +21,7 @@ export default function SummaryPage() {
         <section className="relative overflow-hidden rounded-3xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
 
           <div className="relative">
-            <p className="text-sm font-blackr text-rose-700">
+            <p className="text-sm font-black text-rose-700">
               Learning summary
             </p>
 
@@ -87,7 +84,7 @@ export default function SummaryPage() {
 
         <section className="mt-10">
           <div>
-            <p className="text-sm font-blackr text-rose-700">
+            <p className="text-sm font-black text-rose-700">
               JLPT levels
             </p>
 
@@ -103,7 +100,7 @@ export default function SummaryPage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {jlptLevels.map((level) => {
               const theme = levelThemes[level];
-              const kanjiCount = getKanjiByLevel(level).length;
+              const kanjiCount = countKanji(level);
               const wordCount = wordLevelCounts[level];
 
               return (

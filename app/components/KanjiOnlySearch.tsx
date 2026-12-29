@@ -1,54 +1,73 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import type { Kanji } from "../data/kanjiData";
+import { useDeferredValue, useMemo, useState } from "react";
+import { normalize, normalizeReading } from "../data/answers";
+import { kanjiHref, kanjiList } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
-import type { LevelWord } from "../data/levelWords";
+import { allLevelWords } from "../data/levelWords";
 
-type Props = {
-  kanjiItems: Kanji[];
-  wordItems: LevelWord[];
-};
+const LIMIT = 30;
 
-function normalize(value: string) {
-  return value.trim().toLowerCase();
+// 0 = exact match, 1 = starts with, 2 = contains, -1 = no match.
+function rank(value: string, reading: string, texts: string[], readings: string[]) {
+  let best = -1;
+  const check = (text: string, wanted: string) => {
+    const at = wanted ? text.indexOf(wanted) : -1;
+    if (at < 0) {
+      return;
+    }
+    const score = text === wanted ? 0 : at === 0 ? 1 : 2;
+    best = best < 0 ? score : Math.min(best, score);
+  };
+
+  texts.forEach((text) => check(normalize(text), value));
+  readings.forEach((text) => check(normalizeReading(text), reading));
+  return best;
 }
 
-export default function KanjiOnlySearch({ kanjiItems, wordItems }: Props) {
+function search<T>(items: T[], score: (item: T) => number) {
+  return items
+    .map((item) => ({ item, score: score(item) }))
+    .filter((result) => result.score >= 0)
+    .sort((left, right) => left.score - right.score)
+    .map((result) => result.item);
+}
+
+export default function KanjiOnlySearch() {
   const [query, setQuery] = useState("");
-  const value = normalize(query);
+  const value = normalize(useDeferredValue(query));
+  const reading = normalizeReading(value);
 
-  const kanjiResults = useMemo(() => {
-    if (!value) {
-      return kanjiItems.slice(0, 10);
-    }
+  const kanjiMatches = useMemo(
+    () =>
+      value
+        ? search(kanjiList, (item) =>
+            value.includes(item.kanji)
+              ? 0
+              : rank(
+                  value,
+                  reading,
+                  [...item.meaning.split(", "), item.meaningMM],
+                  `${item.onyomi}\u3001${item.kunyomi}`.split("\u3001"),
+                ),
+          )
+        : kanjiList,
+    [reading, value],
+  );
 
-    return kanjiItems
-      .filter(
-        (item) =>
-          normalize(item.kanji).includes(value) ||
-          normalize(item.meaning).includes(value) ||
-          item.onyomi.some((reading) => normalize(reading).includes(value)) ||
-          item.kunyomi.some((reading) => normalize(reading).includes(value)),
-      )
-      .slice(0, 10);
-  }, [kanjiItems, value]);
+  const wordMatches = useMemo(
+    () =>
+      value
+        ? search(allLevelWords, (item) =>
+            rank(value, reading, [item.word, ...item.meanings], [item.reading]),
+          )
+        : allLevelWords,
+    [reading, value],
+  );
 
-  const wordResults = useMemo(() => {
-    if (!value) {
-      return wordItems.slice(0, 10);
-    }
-
-    return wordItems
-      .filter(
-        (item) =>
-          normalize(item.word).includes(value) ||
-          normalize(item.reading).includes(value) ||
-          normalize(item.meaning).includes(value),
-      )
-      .slice(0, 10);
-  }, [value, wordItems]);
+  const kanjiResults = kanjiMatches.slice(0, value ? LIMIT : 10);
+  const wordResults = wordMatches.slice(0, value ? LIMIT : 10);
 
   return (
     <section className="rounded-lg border border-stone-300/70 bg-white p-5">
@@ -81,14 +100,14 @@ export default function KanjiOnlySearch({ kanjiItems, wordItems }: Props) {
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-black text-stone-950">Kanji</h3>
             <span className="text-sm font-semibold text-stone-500">
-              {kanjiResults.length} shown
+              {kanjiResults.length} of {kanjiMatches.length.toLocaleString()}
             </span>
           </div>
           <div className="mt-3 grid gap-2">
             {kanjiResults.map((item) => (
               <Link
-                key={item.id}
-                href={`/kanji/${item.id}`}
+                key={item.kanji}
+                href={kanjiHref(item)}
                 className={`flex items-center gap-3 rounded-lg border p-3 transition ${levelThemes[item.level].panel} ${levelThemes[item.level].hoverBorder}`}
               >
                 <span className="font-serif text-4xl font-black text-stone-950">
@@ -98,11 +117,14 @@ export default function KanjiOnlySearch({ kanjiItems, wordItems }: Props) {
                   <span className="block font-bold text-stone-950">
                     {item.meaning}
                   </span>
+                  <span className="block text-sm font-semibold leading-7 text-stone-700">
+                    {item.meaningMM}
+                  </span>
                   <span className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-bold ${levelThemes[item.level].badge}`}>
                     {item.level}
                   </span>
                   <span className="mt-1 block text-sm text-stone-500">
-                    {item.onyomi.concat(item.kunyomi).join(", ")}
+                    {[item.onyomi, item.kunyomi].filter(Boolean).join(" / ")}
                   </span>
                 </span>
               </Link>
@@ -114,7 +136,7 @@ export default function KanjiOnlySearch({ kanjiItems, wordItems }: Props) {
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-black text-stone-950">Kanji Words</h3>
             <span className="text-sm font-semibold text-stone-500">
-              {wordResults.length} shown
+              {wordResults.length} of {wordMatches.length.toLocaleString()}
             </span>
           </div>
           <div className="mt-3 grid gap-2">

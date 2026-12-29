@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
 import { levelThemes } from "../data/levelThemes";
 import type { LevelWord, WordLevel } from "../data/levelWords";
 
@@ -27,17 +28,6 @@ const fieldLabels: Record<TestField, string> = {
   onyomi: "On reading",
   kunyomi: "Kun reading",
 };
-
-function normalize(value: string) {
-  return value.trim().toLowerCase().replace(/\s+/g, " ");
-}
-
-function splitAnswers(value: string) {
-  return value
-    .split(/[,\u3001\u30fb/]/)
-    .map(normalize)
-    .filter(Boolean);
-}
 
 function getPracticeItems(words: LevelWord[]) {
   const groups = new Map<string, PracticeKanji>();
@@ -77,21 +67,9 @@ function expectedAnswer(item: PracticeKanji, field: TestField) {
 }
 
 function isCorrect(answer: string, item: PracticeKanji, field: TestField) {
-  const value = normalize(answer);
-
-  if (!value) {
-    return false;
-  }
-
-  if (field === "meaning") {
-    return [
-      normalize(item.meaning),
-      normalize(item.meaningMM),
-      ...splitAnswers(item.meaning),
-    ].some((itemValue) => itemValue === value);
-  }
-
-  return splitAnswers(item[field]).some((itemValue) => itemValue === value);
+  return field === "meaning"
+    ? meaningMatches(answer, [item.meaning, item.meaningMM])
+    : readingMatches(answer, item[field]);
 }
 
 export default function PracticePanel({ items, level }: Props) {
@@ -108,7 +86,7 @@ export default function PracticePanel({ items, level }: Props) {
   const [chapter, setChapter] = useState<number | "ALL">("ALL");
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [field, setField] = useState<TestField>("meaning");
+  const [chosenField, setField] = useState<TestField>("meaning");
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
@@ -123,6 +101,8 @@ export default function PracticePanel({ items, level }: Props) {
 
   const safeIndex = visibleCards.length > 0 ? index % visibleCards.length : 0;
   const current = visibleCards[safeIndex];
+  // Some kanji have no on or no kun reading, so there is nothing to type.
+  const field: TestField = current?.[chosenField] ? chosenField : "meaning";
   const correct = current ? isCorrect(answer, current, field) : false;
 
   function resetAnswer() {
@@ -198,67 +178,74 @@ export default function PracticePanel({ items, level }: Props) {
         ))}
       </select>
 
-      <button
-        type="button"
-        onClick={() => setRevealed((value) => !value)}
-        className="mt-8 flex min-h-[430px] w-full flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center transition hover:shadow-[0_26px_80px_rgba(15,23,42,0.18)]"
-      >
-        {!revealed ? (
-          <>
-            <div className="text-sm font-black text-stone-400">
-              {level} / Chapter {current.chapter}
-            </div>
-            <div className="mt-10 font-sans text-9xl font-black leading-none text-stone-950 md:text-[10rem]">
-              {current.kanji}
-            </div>
-            <div className="mt-12 text-2xl font-black text-stone-500">
-              Click to Show
-            </div>
-          </>
-        ) : (
-          <div className="w-full max-w-2xl">
-            <div className="text-4xl font-black leading-relaxed text-stone-800">
-              音読み: {current.onyomi || "none"}
-            </div>
-            <div className="mt-2 text-4xl font-black leading-relaxed text-stone-800">
-              訓読み: {current.kunyomi || "none"}
-            </div>
-
-            <h3 className="mt-8 text-3xl font-black text-stone-800">
-              Meaning
-            </h3>
-            <p className="mt-4 text-3xl font-semibold leading-relaxed text-rose-700">
-              {current.meaning || "No English meaning"}
-            </p>
-            <p className="text-2xl font-semibold leading-relaxed text-emerald-700">
-              {current.meaningMM || "No Myanmar meaning"}
-            </p>
-
-            <div className="mx-auto mt-8 grid max-w-xl gap-4 text-left">
-              {current.words.map((word) => (
-                <Link
-                  key={word.slug}
-                  href={`/words/${word.slug}`}
-                  className="grid gap-x-3 rounded-xl px-4 py-2 transition hover:bg-stone-50 sm:grid-cols-[1fr_1fr]"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <div>
-                    <div className="text-sm font-bold text-stone-500">
-                      {word.reading}
-                    </div>
-                    <div className="text-3xl font-black text-stone-950">
-                      {word.word}
-                    </div>
-                  </div>
-                  <div className="self-end text-xl font-black leading-8 text-stone-950">
-                    {word.meaning}
-                  </div>
-                </Link>
-              ))}
-            </div>
+      {!revealed ? (
+        <button
+          type="button"
+          onClick={() => setRevealed(true)}
+          className="mt-8 flex min-h-[430px] w-full flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center transition hover:shadow-[0_26px_80px_rgba(15,23,42,0.18)]"
+        >
+          <div className="text-sm font-black text-stone-400">
+            {level} / Chapter {current.chapter}
           </div>
-        )}
-      </button>
+          <div className="mt-10 font-sans text-9xl font-black leading-none text-stone-950 md:text-[10rem]">
+            {current.kanji}
+          </div>
+          <div className="mt-12 text-2xl font-black text-stone-500">
+            Tap to show
+          </div>
+        </button>
+      ) : (
+        <div className="mt-8 flex min-h-[430px] w-full flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center">
+        <div className="w-full max-w-2xl">
+          <div className="text-4xl font-black leading-relaxed text-stone-800">
+            音読み: {current.onyomi || "none"}
+          </div>
+          <div className="mt-2 text-4xl font-black leading-relaxed text-stone-800">
+            訓読み: {current.kunyomi || "none"}
+          </div>
+
+          <h3 className="mt-8 text-3xl font-black text-stone-800">
+            Meaning
+          </h3>
+          <p className="mt-4 text-3xl font-semibold leading-relaxed text-rose-700">
+            {current.meaning || "No English meaning"}
+          </p>
+          <p className="text-2xl font-semibold leading-relaxed text-emerald-700">
+            {current.meaningMM || "No Myanmar meaning"}
+          </p>
+
+          <div className="mx-auto mt-8 grid max-w-xl gap-4 text-left">
+            {current.words.map((word) => (
+              <Link
+                key={word.slug}
+                href={`/words/${word.slug}`}
+                className="grid gap-x-3 rounded-xl px-4 py-2 transition hover:bg-stone-50 sm:grid-cols-[1fr_1fr]"
+              >
+                <div>
+                  <div className="text-sm font-bold text-stone-500">
+                    {word.reading}
+                  </div>
+                  <div className="text-3xl font-black text-stone-950">
+                    {word.word}
+                  </div>
+                </div>
+                <div className="self-end text-xl font-black leading-8 text-stone-950">
+                  {word.meaning}
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setRevealed(false)}
+            className="mt-8 rounded-full bg-stone-100 px-5 py-3 text-base font-black text-stone-600"
+          >
+            Hide answer
+          </button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-7 grid grid-cols-2 gap-5">
         <button
@@ -297,12 +284,13 @@ export default function PracticePanel({ items, level }: Props) {
             <button
               key={item}
               type="button"
+              disabled={!current[item]}
               aria-pressed={field === item}
               onClick={() => {
                 setField(item);
                 resetAnswer();
               }}
-              className={`rounded-lg px-3 py-2 text-sm font-black transition ${
+              className={`rounded-lg px-3 py-2 text-sm font-black transition disabled:cursor-not-allowed disabled:opacity-40 ${
                 field === item ? theme.primaryButton : theme.outlineButton
               }`}
             >
@@ -313,13 +301,13 @@ export default function PracticePanel({ items, level }: Props) {
 
         <input
           value={answer}
-          disabled={checked}
+          readOnly={checked}
           onChange={(event) => {
             setAnswer(event.target.value);
             setChecked(false);
           }}
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
+            if (isSubmitKey(event)) {
               event.preventDefault();
               if (checked) {
                 nextCard();
@@ -328,7 +316,7 @@ export default function PracticePanel({ items, level }: Props) {
               }
             }
           }}
-          className={`mt-4 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none disabled:bg-stone-100 ${theme.focus}`}
+          className={`mt-4 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none read-only:bg-stone-100 ${theme.focus}`}
           placeholder={
             field === "meaning" ? "Type English or Myanmar meaning" : "Type reading"
           }

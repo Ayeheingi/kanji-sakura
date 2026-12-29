@@ -19,7 +19,8 @@ Kanji Sakura は、JLPT N5〜N1レベルの漢字と語彙を学習するため�
 - Chapter-based kanji word banks
 - English and Myanmar meanings
 - Word detail pages
-- Kanji detail pages
+- Themed chapters, written for this app
+- Installable on a phone, works offline (PWA)
 - Search page for kanji and vocabulary
 - Input practice for meaning, onyomi, and kunyomi
 - Reading and meaning quiz pages
@@ -43,7 +44,7 @@ Kanji Sakura は、JLPT N5〜N1レベルの漢字と語彙を学習するため�
 - Next.js
 - React
 - TypeScript
-- CSS Modules
+- Tailwind CSS
 - Git / GitHub
 
 ---
@@ -53,31 +54,29 @@ Kanji Sakura は、JLPT N5〜N1レベルの漢字と語彙を学習するため�
 ```bash
 npm install
 npm run dev
+```
 
-使用技術 / Technologies
+---
 
-- Next.js
-- React
-- TypeScript
-- CSS Modules
-- Git
-- GitHub
-
-工夫した点 / Key Points
+## 工夫した点 / Key Points
 
 - JLPTレベルごとに漢字と単語を整理し、学習しやすい構成にしました。
 - 英語とミャンマー語の両方に対応し、より多くの学習者が利用できるようにしました。
 - シンプルで分かりやすいUIを意識して設計しました。
 - 再利用可能なコンポーネントを作成し、保守性を向上させました。
 
-苦労した点 / Challenges
+---
+
+## 苦労した点 / Challenges
 
 - 大量の漢字・語彙データを整理することに苦労しました。
 - クイズ機能や入力練習機能のロジック実装に時間がかかりました。
 - TypeScriptの型定義を適切に設計することが難しかったです。
 - 検索機能の実装と最適化に工夫が必要でした。
 
-作者 / Author
+---
+
+## 作者 / Author
 
 Aye Theingi (エー ティイソギ)
 

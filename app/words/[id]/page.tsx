@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/app/components/SiteHeader";
-import { kanjiData } from "@/app/data/kanjiData";
+import { findKanji, kanjiHref } from "@/app/data/kanjiList";
 import { levelThemes } from "@/app/data/levelThemes";
 import { allLevelWords, findLevelWord, wordsByLevel } from "@/app/data/levelWords";
 
@@ -31,7 +31,7 @@ export default async function WordDetailPage({ params }: Props) {
   const previous = levelWords[wordIndex - 1];
   const next = levelWords[wordIndex + 1];
   const kanjiCharacters = Array.from(new Set(Array.from(word.word))).filter(
-    (character) => /[\u4e00-\u9fff\u3005]/.test(character),
+    (character) => /[\u4e00-\u9fff]/.test(character),
   );
   const relatedWords = levelWords
     .filter(
@@ -161,49 +161,42 @@ export default async function WordDetailPage({ params }: Props) {
           <h2 className={`text-xl font-black ${theme.text}`}>Kanji In This Word</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {kanjiCharacters.map((character) => {
-              const matchingKanji = kanjiData.find(
-                (item) => item.kanji === character,
-              );
+              const entry = findKanji(character);
 
-              if (matchingKanji) {
+              if (!entry) {
                 return (
-                  <Link
+                  <div
                     key={character}
-                    href={`/kanji/${matchingKanji.id}`}
-                    className={`rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
+                    className={`rounded-lg border p-4 ${theme.panel}`}
                   >
-                    <div className="font-serif text-5xl font-black text-stone-950">
+                    <div className="text-5xl font-black text-stone-950">
                       {character}
                     </div>
-                    <div className="mt-3 text-lg font-bold text-stone-950">
-                      {matchingKanji.meaning}
-                    </div>
-                    <div className={`mt-1 text-sm font-semibold ${theme.accentText}`}>
-                      {matchingKanji.level}
-                    </div>
-                  </Link>
+                  </div>
                 );
               }
 
               return (
-                <div
+                <Link
                   key={character}
-                    className={`rounded-lg border p-4 ${theme.panel}`}
+                  href={kanjiHref(entry)}
+                  className={`rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
                 >
-                  <div className="font-serif text-5xl font-black text-stone-950">
-                    {character}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="text-5xl font-black text-stone-950">
+                      {character}
+                    </div>
+                    <span className={`rounded-md px-2 py-1 text-xs font-black ${levelThemes[entry.level].badge}`}>
+                      {entry.level}
+                    </span>
                   </div>
                   <div className="mt-3 text-lg font-bold text-stone-950">
-                    {word.level} word character
+                    {entry.meaning}
                   </div>
-                  <div className={`mt-1 text-sm font-semibold ${theme.accentText}`}>
-                    Basic character only
+                  <div className="mt-1 font-semibold leading-7 text-stone-700">
+                    {entry.meaningMM}
                   </div>
-                  <p className="mt-2 text-sm leading-6 text-stone-600">
-                    This character appears in the word bank, but a full kanji
-                    detail card has not been added yet.
-                  </p>
-                </div>
+                </Link>
               );
             })}
           </div>

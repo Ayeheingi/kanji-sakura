@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import KanjiOnlySearch from "../components/KanjiOnlySearch";
 import SiteHeader from "../components/SiteHeader";
-import { kanjiData } from "../data/kanjiData";
+import { kanjiList } from "../data/kanjiList";
 import { allLevelWords } from "../data/levelWords";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function SearchPage() {
-  const totalKanji = kanjiData.length;
+  const totalKanji = kanjiList.length;
   const totalWords = allLevelWords.length;
 
   return (
@@ -24,7 +24,7 @@ export default function SearchPage() {
 
 
           <div className="relative">
-            <p className="text-sm font-blackr text-rose-700">
+            <p className="text-sm font-black text-rose-700">
               Search
             </p>
 
@@ -81,10 +81,7 @@ export default function SearchPage() {
           </div>
 
           <div className="rounded-3xl border border-rose-200 bg-white p-4 shadow-sm sm:p-6">
-            <KanjiOnlySearch
-              kanjiItems={kanjiData}
-              wordItems={allLevelWords}
-            />
+            <KanjiOnlySearch />
           </div>
         </section>
 

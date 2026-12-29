@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each learner can open only their own data. Everything else is closed.
+    match /users/{uid}/saves/{part} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && part in ['profile', 'plan', 'progress', 'days', 'reviews']
+        && request.resource.data.keys().hasOnly(['text', 'updated'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() < 900000
+        && request.resource.data.updated == request.time;
+    }
+  }
+}

@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import { avatars, NAME_LENGTH, saveProfile, useProfile } from "../data/profile";
+import { useAccount } from "../data/accountState";
+import AccountPanel from "./AccountPanel";
 import Avatar from "./Avatar";
 import { useText } from "./Text";
 
 export default function ProfileCard() {
   const text = useText();
   const profile = useProfile();
+  const account = useAccount();
   const [editing, setEditing] = useState(false);
-  const name = profile.name.trim() || text("guest");
+  const name = profile.name.trim() || (account ? "Sakura" : text("guest"));
 
   return (
     <section className="rounded-3xl bg-rose-100 p-5 md:p-8">
@@ -19,12 +22,11 @@ export default function ProfileCard() {
           <h1 className="break-words text-2xl font-black leading-snug text-stone-950 md:text-4xl">
             {text("hello", { name })}
           </h1>
-          <span className="mt-2 inline-block rounded-full bg-white px-3 py-1 text-sm font-black text-rose-800">
-            {text("guest")}
+          <span className="mt-2 inline-block max-w-full break-all rounded-2xl bg-white px-3 py-1 text-sm font-black text-rose-800">
+            {account ? account.email || text("account") : text("guest")}
           </span>
         </div>
       </div>
-      <p className="mt-4 text-sm leading-6 text-stone-700">{text("guestNote")}</p>
 
       {editing ? (
         <form
@@ -81,6 +83,7 @@ export default function ProfileCard() {
           {text("editProfile")}
         </button>
       )}
+      <AccountPanel />
     </section>
   );
 }

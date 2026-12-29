@@ -14,6 +14,7 @@ const CORE_PAGES = [
   "search/",
   "summary/",
   "profile/",
+  "account/",
   "plan/",
   "guide/",
 ].map((path) => scope + path);

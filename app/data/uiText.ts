@@ -722,6 +722,171 @@ export const uiText = {
     ja: "書き順データ：KanjiVG（CC BY-SA 3.0）",
     my: "ရေးနည်းအချက်အလက် - KanjiVG (CC BY-SA 3.0)",
   },
+  account: {
+    en: "Account",
+    ja: "アカウント",
+    my: "အကောင့်",
+  },
+  signIn: {
+    en: "Sign in",
+    ja: "ログイン",
+    my: "Sign in ဝင်မယ်",
+  },
+  signUp: {
+    en: "Sign up",
+    ja: "新規登録",
+    my: "Sign up အကောင့်ဖွင့်မယ်",
+  },
+  signOut: {
+    en: "Sign out",
+    ja: "ログアウト",
+    my: "Sign out ထွက်မယ်",
+  },
+  accountWhy: {
+    en: "Keep your words, plan and flowers, and use them on your phone and computer.",
+    ja: "覚えた単語、プラン、花を保存して、スマホでもパソコンでも使えます。",
+    my: "သိပြီးသားစကားလုံး၊ အစီအစဉ်နဲ့ ပန်းတွေကို သိမ်းထားပြီး ဖုန်းရော ကွန်ပျူတာမှာပါ ဆက်သုံးလို့ရပါတယ်။",
+  },
+  guestKeeps: {
+    en: "What you did as a guest is added to your account.",
+    ja: "ゲストの記録はアカウントに追加されます。",
+    my: "Guest အဖြစ် လေ့လာထားတာတွေကို အကောင့်ထဲ ထည့်ပေးပါမယ်။",
+  },
+  accountData: {
+    en: "Your email, name, picture and study progress are kept in Google Firebase. You can delete the account at any time.",
+    ja: "メールアドレス、名前、キャラクター、学習の記録は Google Firebase に保存されます。アカウントはいつでも削除できます。",
+    my: "Email၊ နာမည်၊ ပုံနဲ့ လေ့လာမှုမှတ်တမ်းကို Google Firebase မှာ သိမ်းပါတယ်။ အကောင့်ကို အချိန်မရွေး ဖျက်လို့ရပါတယ်။",
+  },
+  withGoogle: {
+    en: "Continue with Google",
+    ja: "Googleで続ける",
+    my: "Google နဲ့ ဆက်သွားမယ်",
+  },
+  orEmail: {
+    en: "or use your email",
+    ja: "またはメールアドレスで",
+    my: "ဒါမှမဟုတ် email နဲ့",
+  },
+  email: {
+    en: "Email",
+    ja: "メールアドレス",
+    my: "Email",
+  },
+  password: {
+    en: "Password",
+    ja: "パスワード",
+    my: "Password",
+  },
+  passwordRule: {
+    en: "At least 8 characters",
+    ja: "8文字以上",
+    my: "အနည်းဆုံး စာလုံး ၈ လုံး",
+  },
+  forgot: {
+    en: "Forgot your password?",
+    ja: "パスワードを忘れましたか？",
+    my: "Password မေ့နေလား",
+  },
+  sendReset: {
+    en: "Send the reset email",
+    ja: "再設定メールを送る",
+    my: "Password အသစ်လုပ်ဖို့ email ပို့မယ်",
+  },
+  resetSent: {
+    en: "If this email has an account, a reset link is on its way. Check the spam folder too.",
+    ja: "このメールアドレスのアカウントがあれば、再設定のリンクが届きます。迷惑メールも確認してください。",
+    my: "ဒီ email နဲ့ အကောင့်ရှိရင် password အသစ်လုပ်ဖို့ link ရောက်လာပါမယ်။ Spam ထဲမှာလည်း ကြည့်ပါ။",
+  },
+  backToSignIn: {
+    en: "Back to sign in",
+    ja: "ログインに戻る",
+    my: "Sign in ကို ပြန်သွားမယ်",
+  },
+  pleaseWait: {
+    en: "One moment…",
+    ja: "少しお待ちください…",
+    my: "ခဏစောင့်ပါ…",
+  },
+  stayGuest: {
+    en: "Keep using it as a guest",
+    ja: "ゲストのまま使う",
+    my: "Guest အဖြစ် ဆက်သုံးမယ်",
+  },
+  syncSaved: {
+    en: "Saved in your account",
+    ja: "アカウントに保存しました",
+    my: "အကောင့်ထဲ သိမ်းပြီးပါပြီ",
+  },
+  syncSaving: {
+    en: "Saving…",
+    ja: "保存しています…",
+    my: "သိမ်းနေပါတယ်…",
+  },
+  syncFailed: {
+    en: "Saved on this device. It goes to your account when you are online.",
+    ja: "この端末に保存しました。オンラインになるとアカウントに保存されます。",
+    my: "ဒီဖုန်း (သို့) ကွန်ပျူတာထဲ သိမ်းထားပါတယ်။ Internet ရတဲ့အခါ အကောင့်ထဲ သိမ်းပါမယ်။",
+  },
+  signOutNote: {
+    en: "Signing out removes your progress from this device. It stays in your account.",
+    ja: "ログアウトすると、この端末から記録が消えます。アカウントには残ります。",
+    my: "Sign out ထွက်ရင် ဒီဖုန်း (သို့) ကွန်ပျူတာထဲက မှတ်တမ်းကို ဖယ်ပါမယ်။ အကောင့်ထဲမှာတော့ ကျန်ပါတယ်။",
+  },
+  deleteAccount: {
+    en: "Delete my account",
+    ja: "アカウントを削除する",
+    my: "အကောင့်ကို ဖျက်မယ်",
+  },
+  deleteSure: {
+    en: "Delete the account and its saved data? The progress on this device stays.",
+    ja: "アカウントと保存データを削除しますか？この端末の記録は残ります。",
+    my: "အကောင့်နဲ့ သိမ်းထားတဲ့ မှတ်တမ်းကို ဖျက်မှာလား။ ဒီဖုန်း (သို့) ကွန်ပျူတာထဲက မှတ်တမ်းတော့ ကျန်ပါမယ်။",
+  },
+  yesDelete: {
+    en: "Yes, delete",
+    ja: "はい、削除する",
+    my: "ဖျက်မယ်",
+  },
+  errorLogin: {
+    en: "The email or password is not right.",
+    ja: "メールアドレスかパスワードが違います。",
+    my: "Email ဒါမှမဟုတ် password မမှန်ပါ။",
+  },
+  errorInUse: {
+    en: "This email already has an account. Sign in instead.",
+    ja: "このメールアドレスは登録済みです。ログインしてください。",
+    my: "ဒီ email နဲ့ အကောင့်ရှိပြီးသားပါ။ Sign in ဝင်ပါ။",
+  },
+  errorWeak: {
+    en: "Choose a longer password that is hard to guess.",
+    ja: "もっと長く、推測されにくいパスワードにしてください。",
+    my: "ပိုရှည်ပြီး ခန့်မှန်းရခက်တဲ့ password ကို ရွေးပါ။",
+  },
+  errorMany: {
+    en: "Too many tries. Wait a little and try again.",
+    ja: "回数が多すぎます。少し待ってからもう一度お試しください。",
+    my: "အကြိမ်များသွားလို့ ခဏစောင့်ပြီး ပြန်စမ်းပါ။",
+  },
+  errorPopup: {
+    en: "The Google window was closed or blocked. Allow pop-ups and try again.",
+    ja: "Googleの画面が閉じられたか、ブロックされました。ポップアップを許可してもう一度お試しください。",
+    my: "Google window ပိတ်သွားတယ် (သို့) ပွင့်ခွင့်မရပါ။ Pop-up ကို ခွင့်ပြုပြီး ပြန်စမ်းပါ။",
+  },
+  errorOffline: {
+    en: "No connection. Try again when you are online.",
+    ja: "接続できません。オンラインになってからお試しください。",
+    my: "Internet မရပါ။ ရတဲ့အခါ ပြန်စမ်းပါ။",
+  },
+  errorRecent: {
+    en: "For safety, sign out, sign in again, and then delete the account.",
+    ja: "安全のため、一度ログアウトしてログインし直してから削除してください。",
+    my: "လုံခြုံရေးအတွက် sign out ထွက်၊ ပြန်ဝင်ပြီးမှ အကောင့်ကို ဖျက်ပါ။",
+  },
+  errorOther: {
+    en: "Something went wrong. Please try again.",
+    ja: "うまくいきませんでした。もう一度お試しください。",
+    my: "တစ်ခုခု မှားသွားပါတယ်။ ပြန်စမ်းပါ။",
+  },
 } satisfies Record<string, Record<AppLanguage, string>>;
 
 export type UiKey = keyof typeof uiText;

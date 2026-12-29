@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { M_PLUS_Rounded_1c } from "next/font/google";
 import AccountSync from "./components/AccountSync";
+import AppUpdate from "./components/AppUpdate";
 import OfflineSetup from "./components/OfflineSetup";
 import { PreferencesProvider } from "./components/PreferencesProvider";
 import "./globals.css";
@@ -66,7 +67,10 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col">
         <OfflineSetup />
         <AccountSync />
-        <PreferencesProvider>{children}</PreferencesProvider>
+        <PreferencesProvider>
+          {children}
+          <AppUpdate />
+        </PreferencesProvider>
       </body>
     </html>
   );

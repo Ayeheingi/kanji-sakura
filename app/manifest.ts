@@ -13,7 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Learn JLPT N5–N1 kanji with English and Myanmar meanings, practice, and quizzes.",
     start_url: `${base}/`,
     scope: `${base}/`,
-    display: "standalone",
+    // A preview address never gets updates, so it must not be installed.
+    display: process.env.VERCEL_ENV === "preview" ? "browser" : "standalone",
     background_color: "#fff9fb",
     theme_color: "#ffe3ec",
     lang: "ja",

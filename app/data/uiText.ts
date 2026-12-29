@@ -887,6 +887,16 @@ export const uiText = {
     ja: "うまくいきませんでした。もう一度お試しください。",
     my: "တစ်ခုခု မှားသွားပါတယ်။ ပြန်စမ်းပါ။",
   },
+  newVersion: {
+    en: "A new version is ready",
+    ja: "新しいバージョンがあります",
+    my: "Version အသစ် ရောက်ပါပြီ",
+  },
+  updateNow: {
+    en: "Update",
+    ja: "更新する",
+    my: "Update လုပ်မယ်",
+  },
 } satisfies Record<string, Record<AppLanguage, string>>;
 
 export type UiKey = keyof typeof uiText;

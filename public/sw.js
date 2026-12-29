@@ -80,16 +80,23 @@ self.addEventListener("message", (event) => {
 });
 
 async function openPage(request) {
+  const cache = await caches.open(CACHE);
+  // The level and chapter in the address are read in the browser, so one
+  // saved copy of a page serves all of them.
+  const saved = await cache.match(request, {
+    ignoreSearch: true,
+    ignoreVary: true,
+  });
+
   try {
-    return await fetch(request);
+    const online = fetch(request);
+    if (!saved) return await online;
+
+    // On a very slow connection, do not wait: open the saved copy.
+    online.catch(() => {});
+    const slow = new Promise((resolve) => setTimeout(resolve, 4000, saved));
+    return await Promise.race([online, slow]);
   } catch {
-    const cache = await caches.open(CACHE);
-    // The level and chapter in the address are read in the browser, so one
-    // saved copy of a page serves all of them.
-    const saved = await cache.match(request, {
-      ignoreSearch: true,
-      ignoreVary: true,
-    });
     if (saved) return saved;
 
     // A study chapter that was never opened: show the same chapter's word

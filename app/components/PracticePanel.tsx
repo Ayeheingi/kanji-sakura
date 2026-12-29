@@ -45,6 +45,7 @@ export default function PracticePanel({ level }: Props) {
   const [chosenField, setField] = useState<TestField>("meaning");
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
   const visibleCards = useMemo(
@@ -60,11 +61,13 @@ export default function PracticePanel({ level }: Props) {
   const current = visibleCards[safeIndex];
   // Some kanji have no on or no kun reading, so there is nothing to type.
   const field: TestField = current?.[chosenField] ? chosenField : "meaning";
-  const correct = current ? isCorrect(answer, current, field) : false;
+  const correct =
+    accepted || (current ? isCorrect(answer, current, field) : false);
 
   function resetAnswer() {
     setAnswer("");
     setChecked(false);
+    setAccepted(false);
   }
 
   function chooseChapter(value: number) {
@@ -110,6 +113,12 @@ export default function PracticePanel({ level }: Props) {
     }
   }
 
+  function acceptAnswer() {
+    setAccepted(true);
+    setScore((value) => ({ ...value, correct: value.correct + 1 }));
+    saveResult(kanjiKey(current.kanji), true);
+  }
+
   if (!current) {
     return null;
   }
@@ -131,7 +140,7 @@ export default function PracticePanel({ level }: Props) {
           onClick={() => setRevealed(true)}
           className="mt-8 flex min-h-[430px] w-full flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center transition hover:shadow-[0_26px_80px_rgba(15,23,42,0.18)]"
         >
-          <div className="text-sm font-black text-stone-400">
+          <div className="text-sm font-black text-stone-500">
             {level} / {text("chapterN", { n: current.chapter })}
           </div>
           <div className="mt-10 font-sans text-9xl font-black leading-none text-stone-950 md:text-[10rem]">
@@ -276,6 +285,16 @@ export default function PracticePanel({ level }: Props) {
               ? text("correct")
               : text("answerIs", { answer: expectedAnswer(current, field) })}
           </div>
+        ) : null}
+
+        {checked && !correct && field === "meaning" ? (
+          <button
+            type="button"
+            onClick={acceptAnswer}
+            className={`mt-3 rounded-lg border px-4 py-3 text-sm font-black ${theme.outlineButton}`}
+          >
+            {text("countAsRight")}
+          </button>
         ) : null}
 
         <div className="mt-4 flex flex-wrap gap-3">

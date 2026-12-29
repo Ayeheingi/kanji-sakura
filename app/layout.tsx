@@ -8,6 +8,8 @@ const rounded = M_PLUS_Rounded_1c({
   variable: "--font-rounded",
   weight: ["500", "800"],
   subsets: ["latin"],
+  // The Japanese letters are split over 120 files: load only those on screen.
+  preload: false,
 });
 
 export const metadata: Metadata = {

@@ -407,6 +407,21 @@ export const uiText = {
     ja: "論文や文学に出てくる上級の漢字。",
     my: "တရားဝင်စာနဲ့ စာပေတွေမှာ သုံးတဲ့ အဆင့်မြင့် Kanji များ။",
   },
+  countAsRight: {
+    en: "My answer means the same",
+    ja: "同じ意味なので正解にする",
+    my: "ကိုယ့်အဖြေလည်း အဓိပ္ပာယ်တူပါတယ်",
+  },
+  notFoundTitle: {
+    en: "This page does not exist",
+    ja: "ページが見つかりません",
+    my: "ဒီစာမျက်နှာ မရှိပါ",
+  },
+  goHome: {
+    en: "Go to the home page",
+    ja: "ホームに戻る",
+    my: "ပင်မစာမျက်နှာသို့ သွားမယ်",
+  },
 } satisfies Record<string, Record<AppLanguage, string>>;
 
 export type UiKey = keyof typeof uiText;

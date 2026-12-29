@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 import SiteHeader from "../components/SiteHeader";
 import Text, { ChapterOptions, useText } from "../components/Text";
 import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
+import { altReadings } from "../data/altReadings";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import { kanjiHref, kanjiList } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
@@ -67,7 +68,10 @@ function getQuestions({ level, mode }: Settings): Question[] {
     href: `/words/${word.slug}`,
     isCorrect: (answer) =>
       mode === "word-reading"
-        ? readingMatches(answer, word.reading)
+        ? readingMatches(
+            answer,
+            [word.reading, ...(altReadings[word.word] ?? [])].join("、"),
+          )
         : meaningMatches(answer, word.meanings),
   }));
 }
@@ -149,12 +153,13 @@ function QuizContent({ initial }: { initial: Settings }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const [score, setScore] = useState({ right: 0, total: 0 });
 
   const { level, mode } = settings;
   const theme = levelThemes[level];
   const question = round[index];
-  const correct = question?.isCorrect(answer) ?? false;
+  const correct = accepted || (question?.isCorrect(answer) ?? false);
   const mistakes = countMistakes(progress, level, mode);
 
   function start(changes: Partial<Settings> = {}) {
@@ -164,6 +169,7 @@ function QuizContent({ initial }: { initial: Settings }) {
     setIndex(0);
     setAnswer("");
     setChecked(false);
+    setAccepted(false);
     setScore({ right: 0, total: 0 });
   }
 
@@ -180,7 +186,15 @@ function QuizContent({ initial }: { initial: Settings }) {
     saveResult(question.key, correct);
   }
 
+  // Typed meanings can be right in many ways, so the learner has the last word.
+  function acceptAnswer() {
+    setAccepted(true);
+    setScore((value) => ({ ...value, right: value.right + 1 }));
+    saveResult(question.key, true);
+  }
+
   function nextQuestion() {
+    setAccepted(false);
     setIndex((value) => value + 1);
     setAnswer("");
     setChecked(false);
@@ -313,11 +327,21 @@ function QuizContent({ initial }: { initial: Settings }) {
                     }`}
                   >
                     {correct
-                      ? text("correct")
+                      ? `${text("correct")} - ${question.answer}`
                       : text("answerIs", { answer: question.answer })}
                   </p>
                 ) : null}
               </div>
+
+              {checked && !correct && mode !== "word-reading" ? (
+                <button
+                  type="button"
+                  onClick={acceptAnswer}
+                  className={`mt-3 rounded-lg border px-4 py-3 text-sm font-black ${theme.outlineButton}`}
+                >
+                  {text("countAsRight")}
+                </button>
+              ) : null}
 
               <div className="mt-5 grid grid-cols-2 gap-3">
                 <button

@@ -18,10 +18,23 @@ export function normalizeReading(value: string) {
     );
 }
 
+// စားသည်, စားတယ် and စားခြင်း are the same answer, and spaces do not matter.
+function stripMyanmarEnding(value: string) {
+  if (!/[\u1000-\u109f]/.test(value)) {
+    return value;
+  }
+
+  const word = value.replace(/[\s\u104a\u104b]/g, "");
+  const stem = word.replace(/(သည်|တယ်|သော|တဲ့|ခြင်း|တာ|မှု)$/, "");
+  return stem.length > 1 ? stem : word;
+}
+
 function normalizeMeaning(value: string) {
-  return normalize(value.replace(/\([^)]*\)/g, " "))
+  const text = normalize(value.replace(/\([^)]*\)/g, " "))
     .replace(/^(to be|to|a|an|the) /, "")
     .replace(/[.!?]+$/, "");
+
+  return stripMyanmarEnding(text);
 }
 
 export function meaningMatches(answer: string, meanings: string[]) {

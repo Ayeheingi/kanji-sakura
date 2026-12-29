@@ -5,7 +5,7 @@ import { useState } from "react";
 import { jlptLevels } from "../data/kanjiData";
 import { countKanji } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
-import { wordLevelCounts } from "../data/levelWords";
+import { wordLevelCounts, wordsByLevel } from "../data/levelWords";
 import {
   clearProgress,
   countLearned,
@@ -15,7 +15,7 @@ import {
 } from "../data/progress";
 import { useText } from "./Text";
 
-const modes: QuizMode[] = ["word-reading", "word-meaning", "kanji-meaning"];
+const modes: QuizMode[] = ["word-reading", "word-meaning", "kanji-choice", "kanji-meaning"];
 
 export default function ProgressSummary() {
   const text = useText();
@@ -27,7 +27,7 @@ export default function ProgressSummary() {
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {jlptLevels.map((level) => {
           const theme = levelThemes[level];
-          const learned = countLearned(progress, level);
+          const learned = countLearned(progress, wordsByLevel[level]);
           const total = wordLevelCounts[level];
           const mistakes = modes.map((mode) => ({
             mode,

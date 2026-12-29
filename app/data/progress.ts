@@ -1,70 +1,45 @@
-import { useSyncExternalStore } from "react";
+import { clearDays, recordToday } from "./days";
 import { kanjiList, type KanjiEntry } from "./kanjiList";
 import { wordsByLevel, type LevelWord, type WordLevel } from "./levelWords";
+import { clearReviews, markReview, recordReview } from "./reviews";
+import { createStore, isRecord } from "./store";
 
-export type QuizMode = "word-reading" | "word-meaning" | "kanji-meaning";
+export type QuizMode =
+  | "word-reading"
+  | "word-meaning"
+  | "kanji-choice"
+  | "kanji-meaning";
 
 // The latest result of each question: true = right, false = wrong.
 export type Progress = Record<string, boolean>;
 
-const STORAGE_KEY = "kanji-sakura-progress";
-const EMPTY: Progress = {};
-const listeners = new Set<() => void>();
+const store = createStore<Progress>("kanji-sakura-progress", {}, (value) =>
+  isRecord(value) ? (value as Progress) : {},
+);
 
-let savedText: string | null = null;
-let saved: Progress = EMPTY;
-
-function read(): Progress {
-  let text: string | null = null;
-
-  try {
-    text = window.localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return saved;
-  }
-
-  if (text !== savedText) {
-    savedText = text;
-    try {
-      const value: unknown = JSON.parse(text ?? "{}");
-      saved = value && typeof value === "object" ? (value as Progress) : EMPTY;
-    } catch {
-      saved = EMPTY;
-    }
-  }
-
-  return saved;
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
-
-function write(next: Progress) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Storage is full or blocked: keep the result until the app closes.
-    saved = next;
-  }
-  listeners.forEach((listener) => listener());
-}
-
-export function useProgress() {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
-}
+export const useProgress = store.use;
 
 export function saveResult(key: string, correct: boolean) {
-  write({ ...read(), [key]: correct });
+  const next = { ...store.read(), [key]: correct };
+  const item = key.slice(key.indexOf(":") + 1);
+
+  if (key.startsWith("word-")) {
+    if (correct) {
+      delete next[`known:${item}`];
+    }
+    recordReview(item, correct);
+  }
+
+  store.write(next);
+  if (correct) {
+    recordToday(item);
+  }
 }
 
 export function clearProgress() {
-  write({});
+  store.write({});
+  clearDays();
+  clearReviews();
 }
 
 // Keys use the text itself, so they stay right when chapters are reordered.
@@ -93,10 +68,23 @@ export function countMistakes(
     .length;
 }
 
-export function countLearned(progress: Progress, level: WordLevel) {
-  return wordsByLevel[level].filter(
-    (word) =>
+// A word is learned after one right answer, or when the learner marks it.
+// Taking the mark off also counts, until the next right answer.
+export function isLearned(progress: Progress, word: LevelWord) {
+  return (
+    progress[`known:${word.word}`] ??
+    Boolean(
       progress[wordKey("word-reading", word)] ||
-      progress[wordKey("word-meaning", word)],
-  ).length;
+        progress[wordKey("word-meaning", word)],
+    )
+  );
+}
+
+export function setLearned(word: LevelWord, learned: boolean) {
+  saveResult(`known:${word.word}`, learned);
+  markReview(word.word, learned);
+}
+
+export function countLearned(progress: Progress, words: LevelWord[]) {
+  return words.filter((word) => isLearned(progress, word)).length;
 }

@@ -1,0 +1,5 @@
+The stroke paths in this folder come from KanjiVG, Copyright (C) 2009-2011
+Ulrich Apel, https://kanjivg.tagaini.net
+They were reduced to the list of paths of each kanji. They are shared under the
+Creative Commons Attribution-Share Alike 3.0 licence:
+https://creativecommons.org/licenses/by-sa/3.0/

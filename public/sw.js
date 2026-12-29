@@ -13,6 +13,9 @@ const CORE_PAGES = [
   "quiz/",
   "search/",
   "summary/",
+  "profile/",
+  "plan/",
+  "guide/",
 ].map((path) => scope + path);
 
 const OFFLINE_PAGE = `<!DOCTYPE html>
@@ -133,7 +136,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(openPage(request));
   } else if (
     url.pathname.includes("/_next/static/") ||
-    url.pathname.startsWith(`${scope}icons/`)
+    url.pathname.startsWith(`${scope}icons/`) ||
+    url.pathname.startsWith(`${scope}strokes/`)
   ) {
     event.respondWith(openAsset(request));
   }

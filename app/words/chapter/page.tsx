@@ -4,9 +4,11 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ChapterTitle from "../../components/ChapterTitle";
+import LearnedButton from "../../components/LearnedButton";
 import SiteHeader from "../../components/SiteHeader";
 import { useText } from "../../components/Text";
 import { normalize, normalizeReading } from "../../data/answers";
+import { countLearned, useProgress } from "../../data/progress";
 import { levelThemes } from "../../data/levelThemes";
 import {
   wordLevels,
@@ -57,6 +59,7 @@ function getChapterWords(words: LevelWord[]): ChapterWords[] {
 
 function ChapterWordsContent() {
   const text = useText();
+  const progress = useProgress();
   const searchParams = useSearchParams();
   const level = getSelectedLevel(searchParams.get("level"));
   const chapterNumber = getSelectedChapter(searchParams.get("chapter"));
@@ -94,7 +97,10 @@ function ChapterWordsContent() {
             <ChapterTitle level={level} chapter={currentChapter.chapter} className="mt-1 block text-2xl leading-normal text-rose-700 md:text-3xl" />
           </h1>
           <p className="mt-4 text-lg leading-8 text-stone-600">
-            {text("nWords", { n: currentChapter.words.length })}
+            {text("learnedShort", {
+              n: countLearned(progress, currentChapter.words),
+              total: currentChapter.words.length,
+            })}
           </p>
         </header>
 
@@ -115,12 +121,12 @@ function ChapterWordsContent() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {visibleWords.map((word) => (
+              <div key={word.slug} className="relative">
               <Link
-                key={word.slug}
                 href={`/words/${word.slug}`}
-                className="rounded-lg border border-rose-100 bg-white p-4 shadow-sm transition hover:border-stone-300 hover:bg-white"
+                className="block h-full rounded-lg border border-rose-100 bg-white p-4 shadow-sm transition hover:border-stone-300 hover:bg-white"
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="pr-14">
                   <div>
                     <h2 className="text-2xl font-black text-stone-950">
                       {word.word}
@@ -134,6 +140,8 @@ function ChapterWordsContent() {
                   {word.meaning}
                 </p>
               </Link>
+              <LearnedButton word={word} className="absolute right-3 top-3" />
+              </div>
             ))}
           </div>
           {!visibleWords.length ? (

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import LearnedButton from "@/app/components/LearnedButton";
+import StrokeOrder from "@/app/components/StrokeOrder";
 import SiteHeader from "@/app/components/SiteHeader";
 import ChapterTitle from "@/app/components/ChapterTitle";
 import Text from "@/app/components/Text";
@@ -80,6 +82,7 @@ export default async function WordDetailPage({ params }: Props) {
               <p className="mt-3 text-lg leading-8 text-stone-700">
                 {word.meaning}
               </p>
+              <LearnedButton word={word} label className="mt-4" />
             </div>
           </div>
         </section>
@@ -104,10 +107,10 @@ export default async function WordDetailPage({ params }: Props) {
               }
 
               return (
+                <div key={character}>
                 <Link
-                  key={character}
                   href={kanjiHref(entry)}
-                  className={`rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
+                  className={`block rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="text-5xl font-black text-stone-950">
@@ -129,6 +132,10 @@ export default async function WordDetailPage({ params }: Props) {
                     <Text k="kun" />: {entry.kunyomi || <Text k="none" />}
                   </div>
                 </Link>
+                <div className="mt-2">
+                  <StrokeOrder kanji={character} />
+                </div>
+                </div>
               );
             })}
           </div>

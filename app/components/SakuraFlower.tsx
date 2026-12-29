@@ -1,17 +1,18 @@
 type Props = {
   className?: string;
   face?: boolean;
+  petals?: number; // how many of the five petals are open
 };
 
 const petal =
   "M100 100C70 84 58 52 74 26C80 16 90 14 96 22L100 28L104 22C110 14 120 16 126 26C142 52 130 84 100 100Z";
 const turns = [0, 72, 144, 216, 288];
 
-export default function SakuraFlower({ className, face = false }: Props) {
+export default function SakuraFlower({ className, face = false, petals = 5 }: Props) {
   return (
     <svg viewBox="0 0 200 200" className={className} aria-hidden="true">
-      {turns.map((turn) => (
-        <g key={turn} transform={`rotate(${turn} 100 100)`}>
+      {turns.map((turn, index) => (
+        <g key={turn} opacity={index < petals ? 1 : 0.25} transform={`rotate(${turn} 100 100)`}>
           <path d={petal} fill="#ffb0ca" stroke="#fff6f9" strokeWidth="4" strokeLinejoin="round" />
           <path d="M100 96C86 80 82 62 88 44C94 60 98 76 100 96Z" fill="#ffcadb" />
         </g>

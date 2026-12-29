@@ -23,7 +23,12 @@ Kanji Sakura は、JLPT N5〜N1レベルの漢字と語彙を学習するため�
 - Installable on a phone, works offline (PWA)
 - Search page for kanji and vocabulary
 - Input practice for meaning, onyomi, and kunyomi
-- Reading and meaning quiz pages
+- Quiz: readings, meanings, and picking the right kanji among lookalikes
+- Daily target, study schedule, JLPT countdown and study streak
+- Spaced review, learned marks and a guest profile saved on the device
+- Stroke order animation
+
+Stroke order data: [KanjiVG](https://kanjivg.tagaini.net) © Ulrich Apel, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
 ---
 

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ChapterTitle from "@/app/components/ChapterTitle";
+import StrokeOrder from "@/app/components/StrokeOrder";
+import LearnedMark from "@/app/components/LearnedMark";
 import SiteHeader from "@/app/components/SiteHeader";
 import Text from "@/app/components/Text";
 import { jlptLevels, type JLPTLevel } from "@/app/data/kanjiData";
@@ -177,6 +179,9 @@ export default async function LearnChapterPage({ params }: Props) {
                         {group.meaningMM}
                       </p>
                     ) : null}
+                    <div className="mt-3">
+                      <StrokeOrder kanji={group.kanji} />
+                    </div>
                   </div>
                 </div>
 
@@ -209,6 +214,7 @@ export default async function LearnChapterPage({ params }: Props) {
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <span className="text-lg font-black text-stone-950">
                             {word.word}
+                            <LearnedMark word={word} />
                           </span>
                           <span className={`text-sm font-bold ${theme.accentText}`}>
                             {word.reading || "reading"}

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { jlptLevels } from "../data/kanjiData";
 import { levelThemes } from "../data/levelThemes";
+import Icon, { type IconName } from "./Icon";
+import { DueCard, TodayCard } from "./StudyCards";
 import InstallApp from "./InstallApp";
 import { usePreferences, type AppLanguage } from "./PreferencesProvider";
 import SakuraFlower from "./SakuraFlower";
@@ -33,7 +35,9 @@ const copy: Record<AppLanguage, HomeText> = {
       { title: "Kanji chapters", text: "Learn readings, meanings and example words." },
       { title: "Practice", text: "Flip the card, then type what you remember." },
       { title: "Quiz", text: "Mixed questions, and your mistakes come back." },
-      { title: "Your progress", text: "See the words you know at each level." },
+      { title: "Study plan", text: "A daily goal, and the words for each day." },
+      { title: "How to study", text: "A simple path from N5 to N1." },
+      { title: "My page", text: "Your picture, your flowers and the words you know." },
     ],
   },
   ja: {
@@ -49,7 +53,9 @@ const copy: Record<AppLanguage, HomeText> = {
       { title: "漢字の章", text: "読み方、意味、例の言葉を覚えます。" },
       { title: "練習", text: "カードをめくって、答えを入力します。" },
       { title: "クイズ", text: "ランダムに出題し、間違いも復習できます。" },
-      { title: "学習の記録", text: "レベルごとに覚えた単語が見られます。" },
+      { title: "学習プラン", text: "1日の目標と、日ごとの単語を決めます。" },
+      { title: "学び方ガイド", text: "N5からN1までの進め方です。" },
+      { title: "マイページ", text: "キャラクター、咲いた花、覚えた単語が見られます。" },
     ],
   },
   my: {
@@ -66,16 +72,20 @@ const copy: Record<AppLanguage, HomeText> = {
       { title: "Kanji အခန်းများ", text: "အသံထွက်၊ အဓိပ္ပာယ်နဲ့ ဥပမာစကားလုံးတွေ လေ့လာပါ။" },
       { title: "လေ့ကျင့်ခန်း", text: "ကတ်ကို လှန်ကြည့်ပြီး မှတ်မိတာကို ရိုက်ထည့်ပါ။" },
       { title: "စာမေးပွဲ", text: "ရောမေးပြီး မှားတာတွေကို ပြန်လေ့ကျင့်နိုင်ပါတယ်။" },
-      { title: "သင့်တိုးတက်မှု", text: "Level အလိုက် သိပြီးသား စကားလုံးတွေ ကြည့်ပါ။" },
+      { title: "လေ့လာရေးအစီအစဉ်", text: "နေ့စဉ်ပန်းတိုင်နဲ့ ရက်အလိုက် စကားလုံးတွေ ကြည့်ပါ။" },
+      { title: "လေ့လာနည်းလမ်းညွှန်", text: "N5 ကနေ N1 အထိ ဘယ်လိုသွားမလဲ ကြည့်ပါ။" },
+      { title: "ကိုယ့်စာမျက်နှာ", text: "ကိုယ့်ပုံလေး၊ ပွင့်ပြီးပန်းတွေနဲ့ သိပြီးသားစကားလုံးတွေ ကြည့်ပါ။" },
     ],
   },
 };
 
-const features = [
-  { icon: "学", href: "/learn?level=N5" },
-  { icon: "練", href: "/practice?level=N5" },
-  { icon: "問", href: "/quiz?mode=word-reading&level=N5" },
-  { icon: "記", href: "/summary" },
+const features: { icon: IconName; href: string }[] = [
+  { icon: "learn", href: "/learn?level=N5" },
+  { icon: "practice", href: "/practice?level=N5" },
+  { icon: "quiz", href: "/quiz?mode=word-reading&level=N5" },
+  { icon: "plan", href: "/plan" },
+  { icon: "guide", href: "/guide" },
+  { icon: "profile", href: "/profile" },
 ];
 
 export default function HomeContent({
@@ -118,6 +128,10 @@ export default function HomeContent({
 
       <div className="mx-auto max-w-5xl px-5 py-10">
         <InstallApp />
+        <div className="mb-10 grid items-start gap-4 md:grid-cols-2">
+          <TodayCard />
+          <DueCard />
+        </div>
 
         <h2 className="text-2xl font-black text-stone-950">{text.level}</h2>
         <p className="mt-1 text-stone-600">{text.levelIntro}</p>
@@ -148,7 +162,7 @@ export default function HomeContent({
                 aria-hidden="true"
                 className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-rose-100 text-2xl font-black text-rose-800"
               >
-                {feature.icon}
+                <Icon name={feature.icon} className="h-8 w-8" />
               </span>
               <span className="min-w-0">
                 <span className="block font-black text-stone-950">

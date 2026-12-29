@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import ChapterTitle from "../components/ChapterTitle";
 import SiteHeader from "../components/SiteHeader";
 import { useText } from "../components/Text";
+import { countLearned, useProgress } from "../data/progress";
 import { levelThemes } from "../data/levelThemes";
 import {
   wordLevels,
@@ -51,6 +52,7 @@ function getChapterWords(words: LevelWord[]): ChapterWords[] {
 
 function WordsContent() {
   const text = useText();
+  const progress = useProgress();
   const searchParams = useSearchParams();
   const selectedLevel = getSelectedLevel(searchParams.get("level"));
   const theme = selectedLevel ? levelThemes[selectedLevel] : levelThemes.N5;
@@ -130,8 +132,17 @@ function WordsContent() {
                   </div>
                   <div className="mt-4 border-t border-stone-200 pt-3">
                     <div className="text-sm font-black">
-                      {text("nWords", { n: chapter.words.length })}
+                      {text("learnedShort", {
+                        n: countLearned(progress, chapter.words),
+                        total: chapter.words.length,
+                      })}
                     </div>
+                    <progress
+                      aria-hidden="true"
+                      value={countLearned(progress, chapter.words)}
+                      max={chapter.words.length}
+                      className="sakura-progress mt-2 block h-2 w-full"
+                    />
                   </div>
                 </Link>
               ))}

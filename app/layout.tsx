@@ -1,20 +1,12 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { M_PLUS_Rounded_1c } from "next/font/google";
+import OfflineSetup from "./components/OfflineSetup";
 import { PreferencesProvider } from "./components/PreferencesProvider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const notoSansJP = Noto_Sans_JP({
-  variable: "--font-noto-sans-jp",
+const rounded = M_PLUS_Rounded_1c({
+  variable: "--font-rounded",
+  weight: ["500", "800"],
   subsets: ["latin"],
 });
 
@@ -39,8 +31,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Aye Theingi" }],
   creator: "Aye Theingi",
-  icons: {
-    icon: "/favicon.ico",
+  appleWebApp: {
+    capable: true,
+    title: "Kanji Sakura",
   },
   openGraph: {
     title: "Kanji Sakura | JLPT Kanji Learning",
@@ -52,6 +45,11 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#ffe3ec",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -60,9 +58,10 @@ export default function RootLayout({
   return (
     <html
       lang="ja"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSansJP.variable} h-full antialiased`}
+      className={`${rounded.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <OfflineSetup />
         <PreferencesProvider>{children}</PreferencesProvider>
       </body>
     </html>

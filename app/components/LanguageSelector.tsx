@@ -18,7 +18,7 @@ export default function LanguageSelector() {
         id="language-select"
         value={language}
         onChange={(event) => setLanguage(event.target.value as AppLanguage)}
-        className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-black text-stone-800 outline-none transition hover:bg-stone-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+        className="rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm sm:px-3 font-black text-stone-800 outline-none transition hover:bg-stone-50"
       >
         {(Object.keys(labels) as AppLanguage[]).map((item) => (
           <option key={item} value={item}>

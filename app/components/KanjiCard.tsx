@@ -65,7 +65,7 @@ export default function KanjiCard({ kanji, mainWords = [] }: Props) {
                     </span>
                   </span>
                   {word.chapter ? (
-                    <span className="shrink-0 rounded-md bg-white/80 px-2 py-1 text-xs font-bold text-stone-500">
+                    <span className="shrink-0 rounded-md bg-white px-2 py-1 text-xs font-bold text-stone-500">
                       ch.{word.chapter}
                     </span>
                   ) : null}

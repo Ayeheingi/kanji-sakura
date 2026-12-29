@@ -28,7 +28,7 @@ function PracticeContent() {
       <SiteHeader level={selectedLevel} />
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
-          <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+          <p className={`text-sm font-black ${theme.accentText}`}>
             Practice book
           </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>

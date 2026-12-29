@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import ChapterTitle from "../components/ChapterTitle";
 import SiteHeader from "../components/SiteHeader";
 import { levelThemes } from "../data/levelThemes";
 import {
@@ -59,7 +60,7 @@ function WordsContent() {
       <SiteHeader level={selectedLevel ?? undefined} />
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
-          <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+          <p className={`text-sm font-black ${theme.accentText}`}>
             Word book
           </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
@@ -98,7 +99,7 @@ function WordsContent() {
           <section className={`rounded-lg border p-5 shadow-sm ${theme.panel}`}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+                <p className={`text-sm font-black ${theme.accentText}`}>
                   Table of contents
                 </p>
                 <h2 className={`mt-1 text-3xl font-black ${theme.text}`}>
@@ -116,25 +117,23 @@ function WordsContent() {
               </Link>
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
               {chapters.map((chapter) => (
                 <Link
                   key={chapter.chapter}
                   href={`/words/chapter?level=${selectedLevel}&chapter=${chapter.chapter}`}
-                  className="group rounded-lg border border-stone-200 bg-white/88 p-4 text-stone-900 shadow-sm transition hover:-translate-y-1 hover:border-stone-400 hover:bg-white hover:shadow-md"
+                  className="group rounded-lg border border-stone-200 bg-white p-4 text-stone-900 shadow-sm transition hover:-translate-y-1 hover:border-stone-400 hover:bg-white hover:shadow-md"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs font-black uppercase tracking-wide text-stone-500">
+                      <div className="text-xs font-black text-stone-500">
                         Chapter
                       </div>
                       <div className="mt-1 text-3xl font-black">
                         {chapter.chapter}
                       </div>
+                      <ChapterTitle level={selectedLevel} chapter={chapter.chapter} className="mt-1 block font-bold leading-7 text-stone-700" />
                     </div>
-                    <span className={`rounded-md px-2 py-1 text-xs font-black ${theme.badge}`}>
-                      Open
-                    </span>
                   </div>
                   <div className="mt-4 border-t border-stone-200 pt-3">
                     <div className="text-sm font-black">

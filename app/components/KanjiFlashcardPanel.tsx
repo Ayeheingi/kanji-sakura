@@ -118,7 +118,7 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
     return (
       <section className={`rounded-2xl border p-6 ${theme.panel}`}>
         <p
-          className={`text-sm font-black uppercase tracking-wider ${theme.accentText}`}
+          className={`text-sm font-blackr ${theme.accentText}`}
         >
           Kanji Flashcards
         </p>
@@ -141,7 +141,7 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p
-            className={`text-sm font-black uppercase tracking-wider ${theme.accentText}`}
+            className={`text-sm font-blackr ${theme.accentText}`}
           >
             Kanji Flashcards
           </p>
@@ -174,7 +174,7 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
 
       {chapters.length > 0 ? (
         <div className="mt-6">
-          <p className="mb-3 text-xs font-black uppercase tracking-wider text-stone-500">
+          <p className="mb-3 text-xs font-blackr text-stone-500">
             Select chapter
           </p>
           <div className="flex flex-wrap gap-2">
@@ -221,7 +221,7 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
       >
         {!flipped ? (
           <>
-            <div className="text-xs font-black uppercase tracking-wider text-stone-500">
+            <div className="text-xs font-blackr text-stone-500">
               {current.chapter
                 ? `${level} / Chapter ${current.chapter}`
                 : `${level} Kanji`}
@@ -229,7 +229,7 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
             <div className="mt-7 font-sans text-8xl font-black leading-none text-stone-950 sm:text-9xl">
               {current.kanji}
             </div>
-            <div className="mt-8 rounded-full bg-white/80 px-4 py-2 text-sm font-bold text-stone-500">
+            <div className="mt-8 rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-500">
               Click to reveal the answer
             </div>
           </>
@@ -247,8 +247,8 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/70 bg-white/80 p-4">
-                <div className="text-xs font-black uppercase tracking-wider text-stone-500">
+              <div className="rounded-xl border border-rose-100 bg-white p-4">
+                <div className="text-xs font-blackr text-stone-500">
                   On reading
                 </div>
                 <div className="mt-2 font-bold leading-6 text-stone-950">
@@ -256,8 +256,8 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/70 bg-white/80 p-4">
-                <div className="text-xs font-black uppercase tracking-wider text-stone-500">
+              <div className="rounded-xl border border-rose-100 bg-white p-4">
+                <div className="text-xs font-blackr text-stone-500">
                   Kun reading
                 </div>
                 <div className="mt-2 font-bold leading-6 text-stone-950">
@@ -265,8 +265,8 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/70 bg-white/80 p-4">
-                <div className="text-xs font-black uppercase tracking-wider text-stone-500">
+              <div className="rounded-xl border border-rose-100 bg-white p-4">
+                <div className="text-xs font-blackr text-stone-500">
                   English meaning
                 </div>
                 <div className="mt-2 font-bold leading-6 text-stone-950">
@@ -274,8 +274,8 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/70 bg-white/80 p-4">
-                <div className="text-xs font-black uppercase tracking-wider text-stone-500">
+              <div className="rounded-xl border border-rose-100 bg-white p-4">
+                <div className="text-xs font-blackr text-stone-500">
                   Myanmar meaning
                 </div>
                 <div className="mt-2 font-bold leading-7 text-stone-950">
@@ -293,7 +293,7 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
                   {current.examples.map((example, exampleIndex) => (
                     <div
                       key={`${example.word}-${example.reading}-${exampleIndex}`}
-                      className="rounded-xl border border-white/70 bg-white/80 p-4"
+                      className="rounded-xl border border-rose-100 bg-white p-4"
                     >
                       <div className="text-lg font-black text-stone-950">
                         {example.word}
@@ -311,7 +311,7 @@ export default function KanjiFlashcardPanel({ items, level }: Props) {
                 </div>
               </div>
             ) : (
-              <div className="mt-5 rounded-xl bg-white/70 p-4 text-sm text-stone-500">
+              <div className="mt-5 rounded-xl bg-white p-4 text-sm text-stone-500">
                 No example words have been added yet.
               </div>
             )}

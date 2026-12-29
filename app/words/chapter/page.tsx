@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import ChapterTitle from "../../components/ChapterTitle";
 import SiteHeader from "../../components/SiteHeader";
 import { levelThemes } from "../../data/levelThemes";
 import {
@@ -86,11 +87,12 @@ function ChapterWordsContent() {
           >
             Back to Chapters
           </Link>
-          <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+          <p className={`mt-5 text-sm font-black ${theme.accentText}`}>
             {level} word chapter
           </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
             {currentChapter.label}
+            <ChapterTitle level={level} chapter={currentChapter.chapter} className="mt-1 block text-2xl leading-normal text-rose-700 md:text-3xl" />
           </h1>
           <p className="mt-4 text-lg leading-8 text-stone-600">
             {currentChapter.words.length} words in this chapter.
@@ -108,7 +110,7 @@ function ChapterWordsContent() {
             id="word-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className={`mt-2 w-full rounded-lg border bg-white/90 px-4 py-3 text-stone-950 outline-none transition ${theme.focus}`}
+            className={`mt-2 w-full rounded-lg border bg-white px-4 py-3 text-stone-950 outline-none transition ${theme.focus}`}
             placeholder="Word, reading, English, or Myanmar meaning"
           />
 
@@ -117,7 +119,7 @@ function ChapterWordsContent() {
               <Link
                 key={word.slug}
                 href={`/words/${word.slug}`}
-                className="rounded-lg border border-white/80 bg-white/82 p-4 shadow-sm transition hover:border-stone-300 hover:bg-white"
+                className="rounded-lg border border-rose-100 bg-white p-4 shadow-sm transition hover:border-stone-300 hover:bg-white"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>

@@ -51,10 +51,10 @@ export default function KanjiOnlySearch({ kanjiItems, wordItems }: Props) {
   }, [value, wordItems]);
 
   return (
-    <section className="rounded-lg border border-stone-300/70 bg-white/82 p-5 shadow-[0_18px_55px_rgba(68,64,60,0.1)] backdrop-blur">
+    <section className="rounded-lg border border-stone-300/70 bg-white p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-black uppercase tracking-wide text-red-800">
+          <p className="text-sm font-black text-rose-700">
             Kanji Search
           </p>
           <h2 className="mt-1 text-2xl font-black text-stone-950">
@@ -63,7 +63,7 @@ export default function KanjiOnlySearch({ kanjiItems, wordItems }: Props) {
         </div>
         <Link
           href="/quiz?mode=word-meaning&level=N5"
-          className="rounded-lg bg-stone-950 px-4 py-2 text-sm font-bold text-white transition hover:bg-stone-800"
+          className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-rose-800"
         >
           Meaning Quiz
         </Link>
@@ -72,7 +72,7 @@ export default function KanjiOnlySearch({ kanjiItems, wordItems }: Props) {
       <input
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        className="mt-5 w-full rounded-lg border border-stone-300 bg-white/90 px-4 py-4 text-lg text-stone-950 outline-none transition focus:border-red-700 focus:ring-4 focus:ring-red-100"
+        className="mt-5 w-full rounded-lg border border-stone-300 bg-white px-4 py-4 text-lg text-stone-950 outline-none transition focus:border-rose-700 focus:ring-4 focus:ring-red-100"
         placeholder="Search word, reading, English meaning, or Burmese meaning"
       />
 

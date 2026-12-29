@@ -17,22 +17,18 @@ export default function SummaryPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#fffaf2] text-stone-950">
+    <main className="min-h-screen sakura-page text-stone-950">
       <SiteHeader />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
         <section className="relative overflow-hidden rounded-3xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
-          <div
-            aria-hidden="true"
-            className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-rose-200/40 blur-3xl"
-          />
 
           <div className="relative">
-            <p className="text-sm font-black uppercase tracking-wider text-rose-700">
+            <p className="text-sm font-blackr text-rose-700">
               Learning summary
             </p>
 
-            <h1 className="mt-3 max-w-4xl text-4xl font-black leading-tight tracking-tight text-stone-950 sm:text-5xl">
+            <h1 className="mt-3 max-w-4xl text-4xl font-black leading-tight text-stone-950 sm:text-5xl">
               Explore your complete
               <span className="block text-rose-800">
                 JLPT kanji collection.
@@ -54,8 +50,8 @@ export default function SummaryPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-emerald-50 p-4 sm:p-5">
-                <div className="text-3xl font-black text-emerald-800 sm:text-4xl">
+              <div className="rounded-2xl bg-rose-50 p-4 sm:p-5">
+                <div className="text-3xl font-black text-rose-800 sm:text-4xl">
                   {totalWords.toLocaleString()}
                 </div>
                 <div className="mt-1 text-sm font-bold text-stone-600">
@@ -91,7 +87,7 @@ export default function SummaryPage() {
 
         <section className="mt-10">
           <div>
-            <p className="text-sm font-black uppercase tracking-wider text-rose-700">
+            <p className="text-sm font-blackr text-rose-700">
               JLPT levels
             </p>
 
@@ -178,9 +174,9 @@ export default function SummaryPage() {
 
           <Link
             href="/practice?level=N5"
-            className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md"
+            className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-rose-300 hover:shadow-md"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-xl font-black text-emerald-800">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-xl font-black text-rose-800">
               練
             </div>
             <h2 className="mt-4 text-xl font-black text-stone-950">
@@ -189,16 +185,16 @@ export default function SummaryPage() {
             <p className="mt-2 text-sm leading-6 text-stone-600">
               Practice readings and meanings by typing your own answers.
             </p>
-            <div className="mt-4 font-black text-emerald-700">
+            <div className="mt-4 font-black text-rose-700">
               Start practice →
             </div>
           </Link>
 
           <Link
             href="/quiz?mode=word-reading&level=N5"
-            className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-amber-300 hover:shadow-md"
+            className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-rose-300 hover:shadow-md"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-xl font-black text-amber-800">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-xl font-black text-rose-800">
               問
             </div>
             <h2 className="mt-4 text-xl font-black text-stone-950">
@@ -207,7 +203,7 @@ export default function SummaryPage() {
             <p className="mt-2 text-sm leading-6 text-stone-600">
               Test your kanji readings and vocabulary meanings by JLPT level.
             </p>
-            <div className="mt-4 font-black text-amber-700">
+            <div className="mt-4 font-black text-rose-700">
               Start quiz →
             </div>
           </Link>

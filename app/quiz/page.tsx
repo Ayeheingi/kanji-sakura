@@ -206,7 +206,7 @@ function QuizContent() {
         <header className="py-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+              <p className={`text-sm font-black ${theme.accentText}`}>
                 JLPT Test
               </p>
               <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
@@ -222,7 +222,7 @@ function QuizContent() {
         <section className={`rounded-2xl border p-4 ${theme.panel}`}>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="text-sm font-black uppercase text-stone-500">
+              <label className="text-sm font-black text-stone-500">
                 Level
               </label>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -245,7 +245,7 @@ function QuizContent() {
             </div>
 
             <div>
-              <label className="text-sm font-black uppercase text-stone-500">
+              <label className="text-sm font-black text-stone-500">
                 Quiz type
               </label>
               <div className="mt-2 flex flex-wrap gap-2 md:justify-end">
@@ -270,11 +270,11 @@ function QuizContent() {
         </section>
 
         <section className="mx-auto mt-8 max-w-4xl">
-          <div className="flex min-h-[360px] flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center shadow-[0_22px_70px_rgba(15,23,42,0.14)]">
-            <div className="text-sm font-black uppercase tracking-wide text-stone-400">
+          <div className="flex min-h-[360px] flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center">
+            <div className="text-sm font-black text-stone-400">
               {level} / {cardSubText} / {safeIndex + 1} of {total}
             </div>
-            <div className="mt-8 font-sans text-7xl font-black leading-tight text-black md:text-9xl">
+            <div className="mt-8 font-sans text-7xl font-black leading-tight text-stone-950 md:text-9xl">
               {cardText}
             </div>
             <div className={`mt-8 rounded-full px-4 py-2 text-sm font-black ${theme.badge}`}>
@@ -285,7 +285,7 @@ function QuizContent() {
           <div className={`mt-6 rounded-2xl border p-5 ${theme.panel}`}>
             <label
               htmlFor="quiz-answer"
-              className="block text-sm font-black uppercase text-stone-500"
+              className="block text-sm font-black text-stone-500"
             >
               Your answer
             </label>

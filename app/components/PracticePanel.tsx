@@ -187,7 +187,7 @@ export default function PracticePanel({ items, level }: Props) {
             event.target.value === "ALL" ? "ALL" : Number(event.target.value),
           )
         }
-        className="w-full rounded-xl border border-stone-200 bg-white/90 px-5 py-4 text-xl font-black text-stone-950 shadow-sm outline-none transition focus:border-stone-400"
+        className="w-full rounded-xl border border-stone-200 bg-white px-5 py-4 text-xl font-black text-stone-950 shadow-sm outline-none transition focus:border-stone-400"
         aria-label="Choose chapter"
       >
         <option value="ALL">All Chapters</option>
@@ -201,33 +201,33 @@ export default function PracticePanel({ items, level }: Props) {
       <button
         type="button"
         onClick={() => setRevealed((value) => !value)}
-        className="mt-8 flex min-h-[430px] w-full flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center shadow-[0_22px_70px_rgba(15,23,42,0.14)] transition hover:shadow-[0_26px_80px_rgba(15,23,42,0.18)]"
+        className="mt-8 flex min-h-[430px] w-full flex-col items-center justify-center rounded-3xl bg-white px-6 py-10 text-center transition hover:shadow-[0_26px_80px_rgba(15,23,42,0.18)]"
       >
         {!revealed ? (
           <>
-            <div className="text-sm font-black uppercase tracking-wide text-stone-400">
+            <div className="text-sm font-black text-stone-400">
               {level} / Chapter {current.chapter}
             </div>
-            <div className="mt-10 font-sans text-9xl font-black leading-none text-black md:text-[10rem]">
+            <div className="mt-10 font-sans text-9xl font-black leading-none text-stone-950 md:text-[10rem]">
               {current.kanji}
             </div>
-            <div className="mt-12 text-2xl font-black text-slate-400">
+            <div className="mt-12 text-2xl font-black text-stone-500">
               Click to Show
             </div>
           </>
         ) : (
           <div className="w-full max-w-2xl">
-            <div className="text-4xl font-black leading-relaxed text-slate-700">
+            <div className="text-4xl font-black leading-relaxed text-stone-800">
               音読み: {current.onyomi || "none"}
             </div>
-            <div className="mt-2 text-4xl font-black leading-relaxed text-slate-700">
+            <div className="mt-2 text-4xl font-black leading-relaxed text-stone-800">
               訓読み: {current.kunyomi || "none"}
             </div>
 
-            <h3 className="mt-8 text-3xl font-black text-slate-700">
+            <h3 className="mt-8 text-3xl font-black text-stone-800">
               Meaning
             </h3>
-            <p className="mt-4 text-3xl font-semibold leading-relaxed text-blue-700">
+            <p className="mt-4 text-3xl font-semibold leading-relaxed text-rose-700">
               {current.meaning || "No English meaning"}
             </p>
             <p className="text-2xl font-semibold leading-relaxed text-emerald-700">
@@ -250,7 +250,7 @@ export default function PracticePanel({ items, level }: Props) {
                       {word.word}
                     </div>
                   </div>
-                  <div className="self-end text-xl font-black leading-8 text-slate-800">
+                  <div className="self-end text-xl font-black leading-8 text-stone-950">
                     {word.meaning}
                   </div>
                 </Link>
@@ -264,14 +264,14 @@ export default function PracticePanel({ items, level }: Props) {
         <button
           type="button"
           onClick={previousCard}
-          className="rounded-xl bg-slate-800 px-5 py-5 text-2xl font-black text-white shadow-sm transition hover:bg-slate-900"
+          className="rounded-xl border border-rose-200 bg-white px-5 py-4 text-lg font-black text-stone-950 transition hover:bg-rose-50"
         >
           Prev
         </button>
         <button
           type="button"
           onClick={nextCard}
-          className="rounded-xl bg-slate-800 px-5 py-5 text-2xl font-black text-white shadow-sm transition hover:bg-slate-900"
+          className="rounded-xl border border-rose-200 bg-white px-5 py-4 text-lg font-black text-stone-950 transition hover:bg-rose-50"
         >
           Next
         </button>
@@ -280,7 +280,7 @@ export default function PracticePanel({ items, level }: Props) {
       <div className={`mt-8 rounded-2xl border p-5 ${theme.panel}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className={`text-sm font-black uppercase ${theme.accentText}`}>
+            <p className={`text-sm font-black ${theme.accentText}`}>
               Practice test
             </p>
             <h3 className={`mt-1 text-2xl font-black ${theme.text}`}>

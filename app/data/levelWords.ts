@@ -1,13 +1,24 @@
-import type { N1Word } from "./n1Words";
 import { n1MasterWordsBase } from "./n1KanjiMaster";
 import { n2MasterWordsBase } from "./n2KanjiMaster";
 import { n3MasterWordsBase } from "./n3KanjiMaster";
 import { n4KanjiWordsBase } from "./n4Kanji";
 import { n5KanjiWordsBase } from "./n5Kanji";
 
+type VocabularyWord = {
+  id: number;
+  word: string;
+  reading: string;
+  meaning: string;
+  meanings: string[];
+  partsOfSpeech: string[];
+  sourcePage: number;
+  dictionaryForm?: string;
+  dictionaryReading?: string;
+};
+
 export type WordLevel = "N5" | "N4" | "N3" | "N2" | "N1";
 
-export type LevelWord = N1Word & {
+export type LevelWord = VocabularyWord & {
   level: WordLevel;
   slug: string;
   sourceLabel: string;
@@ -59,6 +70,7 @@ function createKanjiWords(
     word: string;
     reading: string;
     meanings: string[];
+    chapter?: number;
     sourceKanji: string;
     sourceKanjiOnyomi: string;
     sourceKanjiKunyomi: string;
@@ -66,7 +78,10 @@ function createKanjiWords(
     sourceKanjiMeaningMM: string;
   }[],
 ): LevelWord[] {
-  return words.map((item, index) => ({
+  return words.map((item, index) => {
+    const chapter = item.chapter ?? Math.floor(index / 20) + 1;
+
+    return {
     id: index + 1,
     level,
     slug: `${level.toLowerCase()}-${index + 1}`,
@@ -75,15 +90,16 @@ function createKanjiWords(
     meaning: item.meanings.join("; "),
     meanings: item.meanings,
     partsOfSpeech: [],
-    sourcePage: Math.floor(index / 20) + 1,
-    sourceLabel: `${level} Kanji flashcard chapter ${Math.floor(index / 20) + 1}`,
-    chapter: Math.floor(index / 20) + 1,
+    sourcePage: chapter,
+    sourceLabel: `${level} Kanji flashcard chapter ${chapter}`,
+    chapter,
     sourceKanji: item.sourceKanji,
     sourceKanjiOnyomi: item.sourceKanjiOnyomi,
     sourceKanjiKunyomi: item.sourceKanjiKunyomi,
     sourceKanjiMeaning: item.sourceKanjiMeaning,
     sourceKanjiMeaningMM: item.sourceKanjiMeaningMM,
-  }));
+    };
+  });
 }
 
 export const n5Words = createKanjiWords("N5", n5KanjiWordsBase);

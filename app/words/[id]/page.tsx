@@ -105,24 +105,22 @@ export default async function WordDetailPage({ params }: Props) {
               ) : null}
 
               {word.sourceKanji ? (
-                <div className="mt-4 overflow-hidden rounded-lg border border-yellow-300/70 bg-gradient-to-br from-yellow-50 via-white to-red-50">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-yellow-200/70 px-4 py-3">
+                <div className="mt-4 overflow-hidden rounded-lg border border-rose-200 bg-rose-50">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-200 px-4 py-3">
                     <div>
-                      <div className="text-sm font-black text-red-900">
+                      <div className="text-sm font-black text-rose-800">
                         မြန်မာအဓိပ္ပါယ်
                       </div>
-                      <div className="text-xs font-bold uppercase tracking-wide text-red-700">
-                        {word.chapter
-                          ? `${word.level} Kanji Master Chapter ${word.chapter}`
-                          : `${word.level} Kanji Flashcard`}
+                      <div className="text-xs font-bold text-rose-700">
+                        {word.sourceLabel}
                       </div>
                     </div>
-                    <span className="rounded-md bg-red-700 px-3 py-1 text-xs font-bold text-white">
+                    <span className="rounded-md bg-rose-700 px-3 py-1 text-xs font-bold text-white">
                       {word.sourceKanji}
                     </span>
                   </div>
                   <div className="grid gap-4 p-4 sm:grid-cols-[88px_1fr]">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-red-700 font-serif text-5xl font-black text-yellow-50 shadow-sm">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-rose-700 font-serif text-5xl font-black text-white shadow-sm">
                       {word.sourceKanji}
                     </div>
                     <div>
@@ -130,13 +128,13 @@ export default async function WordDetailPage({ params }: Props) {
                         Source Kanji Meaning
                       </div>
                       <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-                        <div className="rounded-md bg-white/70 px-3 py-2">
+                        <div className="rounded-md bg-white px-3 py-2">
                           <span className="font-black text-stone-500">音: </span>
                           <span className="font-bold text-stone-800">
                             {word.sourceKanjiOnyomi || "none"}
                           </span>
                         </div>
-                        <div className="rounded-md bg-white/70 px-3 py-2">
+                        <div className="rounded-md bg-white px-3 py-2">
                           <span className="font-black text-stone-500">訓: </span>
                           <span className="font-bold text-stone-800">
                             {word.sourceKanjiKunyomi || "none"}
@@ -147,7 +145,7 @@ export default async function WordDetailPage({ params }: Props) {
                         {word.sourceKanjiMeaning}
                       </p>
                       {word.sourceKanjiMeaningMM ? (
-                        <p className="mt-2 text-lg font-bold leading-8 text-red-950">
+                        <p className="mt-2 text-lg font-bold leading-8 text-rose-800">
                           {word.sourceKanjiMeaningMM}
                         </p>
                       ) : null}

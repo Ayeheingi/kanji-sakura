@@ -16,27 +16,19 @@ export default function SearchPage() {
   const totalWords = allLevelWords.length;
 
   return (
-    <main className="min-h-screen bg-[#fffaf2] text-stone-950">
+    <main className="min-h-screen sakura-page text-stone-950">
       <SiteHeader />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
         <section className="relative overflow-hidden rounded-3xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
-          <div
-            aria-hidden="true"
-            className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-rose-200/40 blur-3xl"
-          />
 
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-emerald-100/50 blur-3xl"
-          />
 
           <div className="relative">
-            <p className="text-sm font-black uppercase tracking-wider text-rose-700">
+            <p className="text-sm font-blackr text-rose-700">
               Search
             </p>
 
-            <h1 className="mt-3 max-w-3xl text-4xl font-black leading-tight tracking-tight text-stone-950 sm:text-5xl">
+            <h1 className="mt-3 max-w-3xl text-4xl font-black leading-tight text-stone-950 sm:text-5xl">
               Find kanji and
               <span className="block text-rose-800">Japanese vocabulary.</span>
             </h1>
@@ -56,8 +48,8 @@ export default function SearchPage() {
                 </span>
               </div>
 
-              <div className="rounded-xl bg-emerald-50 px-4 py-3">
-                <span className="text-xl font-black text-emerald-800">
+              <div className="rounded-xl bg-rose-50 px-4 py-3">
+                <span className="text-xl font-black text-rose-800">
                   {totalWords.toLocaleString()}
                 </span>
                 <span className="ml-2 text-sm font-bold text-stone-600">
@@ -65,8 +57,8 @@ export default function SearchPage() {
                 </span>
               </div>
 
-              <div className="rounded-xl bg-amber-50 px-4 py-3">
-                <span className="text-xl font-black text-amber-800">
+              <div className="rounded-xl bg-rose-50 px-4 py-3">
+                <span className="text-xl font-black text-rose-800">
                   N5–N1
                 </span>
                 <span className="ml-2 text-sm font-bold text-stone-600">
@@ -88,7 +80,7 @@ export default function SearchPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-rose-200 bg-white/90 p-4 shadow-sm sm:p-6">
+          <div className="rounded-3xl border border-rose-200 bg-white p-4 shadow-sm sm:p-6">
             <KanjiOnlySearch
               kanjiItems={kanjiData}
               wordItems={allLevelWords}
@@ -123,9 +115,9 @@ export default function SearchPage() {
 
           <Link
             href="/words"
-            className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md"
+            className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-rose-300 hover:shadow-md"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-xl font-black text-emerald-800">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-xl font-black text-rose-800">
               語
             </div>
 
@@ -137,7 +129,7 @@ export default function SearchPage() {
               Open the complete N5–N1 Japanese vocabulary collection.
             </p>
 
-            <div className="mt-4 font-black text-emerald-700">
+            <div className="mt-4 font-black text-rose-700">
               View all words
               <span className="ml-1 inline-block transition group-hover:translate-x-1">
                 →

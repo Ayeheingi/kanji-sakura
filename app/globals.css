@@ -1,36 +1,81 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #fffaf2;
-  --foreground: #1c1917;
-  --sakura-primary: #9f1239;
-  --sakura-light: #fff1f2;
-  --sakura-border: #fecdd3;
+  --background: #fff9fb;
+  --foreground: #4b2436;
+  --tint-n5: #ffe3ec;
+  --tint-n4: #ffe8db;
+  --tint-n3: #fff0c9;
+  --tint-n2: #e6f1dc;
+  --tint-n1: #ece4fb;
+  color-scheme: light;
 }
 
+/* Night sakura: the same palette with light and dark ends swapped */
 :root[data-theme="dark"] {
-  --background: #0f172a;
-  --foreground: #f8fafc;
-  --sakura-primary: #fda4af;
-  --sakura-light: #1e293b;
-  --sakura-border: #475569;
+  --background: #2b1722;
+  --foreground: #ffeef4;
+  --tint-n5: #5a2f43;
+  --tint-n4: #5a3a30;
+  --tint-n3: #52432a;
+  --tint-n2: #3a4a35;
+  --tint-n1: #453860;
+  --color-stone-950: #ffeef4;
+  --color-stone-900: #ffeef4;
+  --color-stone-800: #fbdfe8;
+  --color-stone-700: #f0cdd9;
+  --color-stone-600: #dcb5c4;
+  --color-stone-500: #c99eaf;
+  --color-stone-400: #b98ea0;
+  --color-stone-300: #7d5366;
+  --color-stone-200: #5f3a4b;
+  --color-stone-100: #4a2a3a;
+  --color-stone-50: #42263a;
+  --color-rose-50: #472838;
+  --color-rose-100: #502c3e;
+  --color-rose-200: #6a4053;
+  --color-rose-300: #8f5a70;
+  --color-rose-700: #ffa9c4;
+  --color-rose-800: #ffbdd2;
   color-scheme: dark;
+}
+
+@theme {
+  --color-stone-950: #4b2436;
+  --color-stone-900: #4b2436;
+  --color-stone-800: #5b3245;
+  --color-stone-700: #6a4254;
+  --color-stone-600: #775060;
+  --color-stone-500: #84606f;
+  --color-stone-400: #94707f;
+  --color-stone-300: #ebcfd9;
+  --color-stone-200: #f7dfe7;
+  --color-stone-100: #fdeff4;
+  --color-stone-50: #fff5f8;
+  --color-rose-50: #fff3f7;
+  --color-rose-100: #ffe3ec;
+  --color-rose-200: #fbd3e0;
+  --color-rose-300: #f7afc7;
+  --color-rose-500: #e8608c;
+  --color-rose-700: #b92a5c;
+  --color-rose-800: #a01f4d;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+  --font-weight-black: 800;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-
   --font-sans:
-    var(--font-geist-sans),
-    var(--font-noto-sans-jp),
-    "Noto Sans Myanmar",
-    Arial,
-    sans-serif;
-
-  --font-mono:
-    var(--font-geist-mono),
-    monospace;
+    var(--font-rounded), "Noto Sans Myanmar", "Myanmar Sangam MN",
+    "Hiragino Maru Gothic ProN", sans-serif;
+  --font-serif: var(--font-sans);
 }
 
 * {
@@ -46,60 +91,45 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family:
-    var(--font-geist-sans),
-    var(--font-noto-sans-jp),
-    "Noto Sans Myanmar",
-    Arial,
-    sans-serif;
+  font-family: var(--font-rounded), "Noto Sans Myanmar", "Myanmar Sangam MN",
+    "Hiragino Maru Gothic ProN", sans-serif;
 }
 
 .nav-link {
-  border-radius: 0.5rem;
-  border: 1px solid #e7e5e4;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  padding: 0.5rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 800;
-  color: #292524;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  color: var(--color-stone-950);
+  transition: background-color 150ms ease;
 }
 
 .nav-link:hover {
-  background: #fafaf9;
+  background: var(--color-rose-100);
 }
 
-:root[data-theme="dark"] main {
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(203, 213, 225, 0.2),
-      transparent 28rem
-    ),
-    radial-gradient(
-      circle at top right,
-      rgba(251, 207, 232, 0.13),
-      transparent 30rem
-    ),
-    linear-gradient(135deg, #293241 0%, #334155 48%, #475569 100%) !important;
-  color: #f8fafc;
+.sakura-page {
+  background: var(--background);
+  color: var(--foreground);
 }
 
-:root[data-theme="dark"] .nav-link {
-  border-color: #475569;
-  background: rgba(30, 41, 59, 0.86);
-  color: #f8fafc;
+/* White surfaces and strong buttons at night */
+:root[data-theme="dark"] [class*="bg-white"] {
+  background-color: #3a2130;
 }
 
-:root[data-theme="dark"] .nav-link:hover {
-  background: #334155;
+:root[data-theme="dark"] :is([class~="bg-rose-700"], [class~="bg-rose-800"]) {
+  background-color: #c2416e;
 }
 
-:root[data-theme="dark"] main > div {
-  color: #f8fafc;
+.sakura-bob {
+  animation: sakura-bob 4s ease-in-out infinite;
+}
+
+@keyframes sakura-bob {
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
 }
 
 :root[data-theme="dark"] input,
@@ -130,37 +160,8 @@ textarea:focus-visible {
 }
 
 ::selection {
-  background: #fecdd3;
-  color: #881337;
-}
-
-/* Background used by learning pages */
-.fresh-page {
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(251, 113, 133, 0.2),
-      transparent 28rem
-    ),
-    radial-gradient(
-      circle at top right,
-      rgba(110, 231, 183, 0.22),
-      transparent 30rem
-    ),
-    linear-gradient(
-      135deg,
-      #fff1f2 0%,
-      #fffaf2 45%,
-      #f0fdfa 100%
-    );
-}
-
-/* Reusable glass-style panel */
-.fresh-panel {
-  border-color: rgba(251, 113, 133, 0.25);
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 18px 48px rgba(159, 18, 57, 0.08);
-  backdrop-filter: blur(16px);
+  background: #f7afc7;
+  color: #4b2436;
 }
 
 /* Cleaner horizontal navigation on mobile */
@@ -184,5 +185,20 @@ nav::-webkit-scrollbar {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Installed app on phones: room for the tab bar, notch and home indicator */
+.site-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+.tab-bar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (max-width: 47.99rem) {
+  body {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
   }
 }

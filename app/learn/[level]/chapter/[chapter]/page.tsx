@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ChapterTitle from "@/app/components/ChapterTitle";
 import SiteHeader from "@/app/components/SiteHeader";
 import { jlptLevels, type JLPTLevel } from "@/app/data/kanjiData";
 import { levelThemes } from "@/app/data/levelThemes";
@@ -136,11 +137,12 @@ export default async function LearnChapterPage({ params }: Props) {
           >
             Back to Chapters
           </Link>
-          <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+          <p className={`mt-5 text-sm font-black ${theme.accentText}`}>
             {level} kanji chapter
           </p>
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>
             Chapter {currentChapter.chapter}
+            <ChapterTitle level={level} chapter={currentChapter.chapter} className="mt-1 block text-2xl leading-normal text-rose-700 md:text-3xl" />
           </h1>
           <p className="mt-4 text-lg leading-8 text-stone-600">
             {currentChapter.groups.length} kanji groups and{" "}
@@ -153,10 +155,10 @@ export default async function LearnChapterPage({ params }: Props) {
             {currentChapter.groups.map((group) => (
               <article
                 key={`${group.kanji}-${currentChapter.chapter}`}
-                className={`rounded-lg border border-white/80 bg-white/82 p-4 shadow-sm transition hover:border-stone-300 hover:bg-white ${theme.hoverBorder}`}
+                className={`rounded-lg border border-rose-100 bg-white p-4 shadow-sm transition hover:border-stone-300 hover:bg-white ${theme.hoverBorder}`}
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-stone-950 font-serif text-5xl font-black text-white">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-5xl font-black text-stone-950">
                     {group.kanji}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -195,7 +197,7 @@ export default async function LearnChapterPage({ params }: Props) {
                 </div>
 
                 <div className="mt-4">
-                  <h2 className="text-sm font-black uppercase tracking-wide text-stone-500">
+                  <h2 className="text-sm font-black text-stone-500">
                     Main Words
                   </h2>
                   <div className="mt-2 grid gap-2">

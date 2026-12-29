@@ -115,7 +115,7 @@ export default function WordStudyPanel({ level, words }: Props) {
     <section className={`rounded-lg border p-5 ${theme.panel}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className={`text-sm font-black uppercase tracking-wide ${theme.accentText}`}>
+          <p className={`text-sm font-black ${theme.accentText}`}>
             Word Study
           </p>
           <h2 className={`mt-1 text-2xl font-black ${theme.text}`}>
@@ -125,7 +125,7 @@ export default function WordStudyPanel({ level, words }: Props) {
             Flashcards, typed practice, and quiz-style review from the word bank.
           </p>
         </div>
-        <div className="rounded-lg bg-white/80 px-4 py-2 text-sm font-bold text-stone-800 shadow-sm">
+        <div className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-stone-800 shadow-sm">
           Score {score.correct}/{score.total}
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function WordStudyPanel({ level, words }: Props) {
           onClick={() => setShowBack((value) => !value)}
           className={`min-h-64 rounded-lg border p-5 text-center transition ${theme.soft} ${theme.hoverBorder}`}
         >
-          <div className="text-xs font-bold uppercase tracking-wide text-stone-500">
+          <div className="text-xs font-bold text-stone-500">
             Card {index + 1} of {words.length}
           </div>
           <div className="mt-5 text-5xl font-black leading-tight text-stone-950">
@@ -257,7 +257,7 @@ export default function WordStudyPanel({ level, words }: Props) {
                     checkTypedAnswer();
                   }
                 }}
-                className={`mt-2 w-full rounded-lg border border-stone-300 bg-white/90 px-4 py-3 text-lg text-stone-950 outline-none transition ${theme.focus}`}
+                className={`mt-2 w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-lg text-stone-950 outline-none transition ${theme.focus}`}
                 placeholder={
                   typeField === "reading"
                     ? "Type hiragana reading"
@@ -322,7 +322,7 @@ export default function WordStudyPanel({ level, words }: Props) {
                             ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                             : isSelected
                               ? "border-amber-300 bg-amber-50 text-amber-800"
-                              : "border-stone-200 bg-white/70 text-stone-500"
+                              : "border-stone-200 bg-white text-stone-500"
                           : theme.outlineButton
                       }`}
                     >

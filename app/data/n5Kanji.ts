@@ -1,18 +1,7 @@
-export type N5KanjiWordBase = {
-  word: string;
-  reading: string;
-  meanings: string[];
-  chapter: number;
-  sourceKanji: string;
-  sourceKanjiOnyomi: string;
-  sourceKanjiKunyomi: string;
-  sourceKanjiMeaning: string;
-  sourceKanjiMeaningMM: string;
-};
+import type { KanjiWordBase } from "./kanjiWordBase";
 
-// Written for Kanji Sakura. Chapters follow our own themes: numbers, days, time,
-// people, body, position, nature, describing, school, actions, places, work.
-export const n5KanjiWordsBase: N5KanjiWordBase[] = [
+// Written for Kanji Sakura, in our own themed chapters (see chapterTitles.ts).
+export const n5KanjiWordsBase: KanjiWordBase[] = [
   {"word":"一人","reading":"ひとり","meanings":["လူတစ်ယောက်","one person"],"sourceKanji":"一","sourceKanjiOnyomi":"イチ、イツ","sourceKanjiKunyomi":"ひと、ひとつ","sourceKanjiMeaning":"one","sourceKanjiMeaningMM":"တစ်","chapter":1},
   {"word":"一番","reading":"いちばん","meanings":["နံပါတ်တစ်၊ အ...ဆုံး","number one","the most"],"sourceKanji":"一","sourceKanjiOnyomi":"イチ、イツ","sourceKanjiKunyomi":"ひと、ひとつ","sourceKanjiMeaning":"one","sourceKanjiMeaningMM":"တစ်","chapter":1},
   {"word":"二つ","reading":"ふたつ","meanings":["နှစ်ခု","two things"],"sourceKanji":"二","sourceKanjiOnyomi":"ニ","sourceKanjiKunyomi":"ふた、ふたつ","sourceKanjiMeaning":"two","sourceKanjiMeaningMM":"နှစ် (ဂဏန်း)","chapter":1},
@@ -332,5 +321,3 @@ export const n5KanjiWordsBase: N5KanjiWordBase[] = [
   {"word":"病院","reading":"びょういん","meanings":["ဆေးရုံ","hospital"],"sourceKanji":"院","sourceKanjiOnyomi":"イン","sourceKanjiKunyomi":"","sourceKanjiMeaning":"institution","sourceKanjiMeaningMM":"အဆောက်အအုံကြီး၊ ဌာန","chapter":13},
   {"word":"入院","reading":"にゅういん","meanings":["ဆေးရုံတက်ခြင်း","being hospitalised"],"sourceKanji":"院","sourceKanjiOnyomi":"イン","sourceKanjiKunyomi":"","sourceKanjiMeaning":"institution","sourceKanjiMeaningMM":"အဆောက်အအုံကြီး၊ ဌာန","chapter":13},
 ];
-
-export const n5KanjiWordsBaseCount = n5KanjiWordsBase.length;

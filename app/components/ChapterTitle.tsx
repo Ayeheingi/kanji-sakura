@@ -1,6 +1,7 @@
 "use client";
 
-import { n5ChapterTitles } from "../data/n5ChapterTitles";
+import { chapterTitles } from "../data/chapterTitles";
+import type { WordLevel } from "../data/levelWords";
 import { usePreferences } from "./PreferencesProvider";
 
 export default function ChapterTitle({
@@ -13,7 +14,7 @@ export default function ChapterTitle({
   className?: string;
 }) {
   const { language } = usePreferences();
-  const title = level === "N5" ? n5ChapterTitles[chapter - 1] : undefined;
+  const title = chapterTitles[level as WordLevel]?.[chapter - 1];
 
   return title ? <span className={className}>{title[language]}</span> : null;
 }

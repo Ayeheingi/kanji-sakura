@@ -1,6 +1,7 @@
 import { n1MasterWordsBase } from "./n1KanjiMaster";
 import { n2MasterWordsBase } from "./n2KanjiMaster";
-import { n3MasterWordsBase } from "./n3KanjiMaster";
+import type { KanjiWordBase } from "./kanjiWordBase";
+import { n3KanjiWordsBase } from "./n3Kanji";
 import { n4KanjiWordsBase } from "./n4Kanji";
 import { n5KanjiWordsBase } from "./n5Kanji";
 
@@ -31,7 +32,7 @@ export type LevelWord = VocabularyWord & {
 };
 
 function createMasterWords(
-  level: "N3" | "N2" | "N1",
+  level: "N2" | "N1",
   words: {
     word: string;
     reading: string;
@@ -65,23 +66,10 @@ function createMasterWords(
 }
 
 function createKanjiWords(
-  level: "N5" | "N4",
-  words: {
-    word: string;
-    reading: string;
-    meanings: string[];
-    chapter?: number;
-    sourceKanji: string;
-    sourceKanjiOnyomi: string;
-    sourceKanjiKunyomi: string;
-    sourceKanjiMeaning: string;
-    sourceKanjiMeaningMM: string;
-  }[],
+  level: WordLevel,
+  words: KanjiWordBase[],
 ): LevelWord[] {
-  return words.map((item, index) => {
-    const chapter = item.chapter ?? Math.floor(index / 20) + 1;
-
-    return {
+  return words.map((item, index) => ({
     id: index + 1,
     level,
     slug: `${level.toLowerCase()}-${index + 1}`,
@@ -90,21 +78,20 @@ function createKanjiWords(
     meaning: item.meanings.join("; "),
     meanings: item.meanings,
     partsOfSpeech: [],
-    sourcePage: chapter,
-    sourceLabel: `${level} Kanji flashcard chapter ${chapter}`,
-    chapter,
+    sourcePage: item.chapter,
+    sourceLabel: `${level} chapter ${item.chapter}`,
+    chapter: item.chapter,
     sourceKanji: item.sourceKanji,
     sourceKanjiOnyomi: item.sourceKanjiOnyomi,
     sourceKanjiKunyomi: item.sourceKanjiKunyomi,
     sourceKanjiMeaning: item.sourceKanjiMeaning,
     sourceKanjiMeaningMM: item.sourceKanjiMeaningMM,
-    };
-  });
+  }));
 }
 
 export const n5Words = createKanjiWords("N5", n5KanjiWordsBase);
 export const n4Words = createKanjiWords("N4", n4KanjiWordsBase);
-export const n3Words = createMasterWords("N3", n3MasterWordsBase);
+export const n3Words = createKanjiWords("N3", n3KanjiWordsBase);
 export const n2Words = createMasterWords("N2", n2MasterWordsBase);
 export const n1LevelWords = createMasterWords("N1", n1MasterWordsBase);
 

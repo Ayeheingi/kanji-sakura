@@ -4,6 +4,7 @@ import AccountSync from "./components/AccountSync";
 import AppUpdate from "./components/AppUpdate";
 import OfflineSetup from "./components/OfflineSetup";
 import { PreferencesProvider } from "./components/PreferencesProvider";
+import { ApplyTextSize } from "./components/TextSize";
 import "./globals.css";
 
 const rounded = M_PLUS_Rounded_1c({
@@ -23,7 +24,7 @@ const myanmar = Noto_Sans_Myanmar({
 });
 
 // Runs before the page is drawn, so a dark app never opens white.
-const applyTheme = `try{var t=localStorage.getItem("kanji-sakura-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}catch(e){}`;
+const applyTheme = `try{var t=localStorage.getItem("kanji-sakura-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.dataset.textSize=JSON.parse(localStorage.getItem("kanji-sakura-view")||"{}").size||"normal"}catch(e){}`;
 
 export const metadata: Metadata = {
   title: {
@@ -84,6 +85,7 @@ export default function RootLayout({
         <AccountSync />
         <PreferencesProvider>
           {children}
+          <ApplyTextSize />
           <AppUpdate />
         </PreferencesProvider>
       </body>

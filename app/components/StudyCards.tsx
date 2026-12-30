@@ -77,8 +77,15 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
-          href={`/quiz?mode=word-reading&level=${plan.level}&source=today`}
+          href={`/study?level=${plan.level}`}
           className={mainButton}
+        >
+          <Icon name="learn" className="h-5 w-5" />
+          {text("startLesson")}
+        </Link>
+        <Link
+          href={`/quiz?mode=word-reading&level=${plan.level}&source=today`}
+          className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white px-5 py-3 text-sm font-black text-stone-950 hover:bg-rose-50"
         >
           <Icon name="quiz" className="h-5 w-5" />
           {text(reached ? "quizMore" : "quizToday")}

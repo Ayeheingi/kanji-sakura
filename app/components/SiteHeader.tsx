@@ -16,31 +16,31 @@ type Props = {
   level?: string;
 };
 
+const studyPaths = ["/learn", "/study", "/words", "/practice", "/quiz", "/plan", "/guide"];
+
 export default function SiteHeader({ level: pageLevel }: Props) {
   const currentLevel = useCurrentLevel();
   const level = pageLevel || currentLevel;
   const { t } = usePreferences();
   const text = useText();
   const profile = useProfile();
-  const suffix = level ? `?level=${level}` : "";
-  const quizHref = level
-    ? `/quiz?mode=word-reading&level=${level}`
-    : "/quiz?mode=word-reading&level=N5";
-  const practiceHref = level ? `/practice?level=${level}` : "/practice?level=N5";
+  const studyHref = level ? `/learn?level=${level}` : "/learn";
 
   const pathname = usePathname();
-  const tabs: {
-    href: string;
-    path: string;
-    icon: IconName;
-    label: string;
-  }[] = [
-    { href: `/learn${suffix}`, path: "/learn", icon: "learn", label: t("learn") },
-    { href: `/words${suffix}`, path: "/words", icon: "words", label: t("words") },
-    { href: practiceHref, path: "/practice", icon: "practice", label: t("practice") },
-    { href: quizHref, path: "/quiz", icon: "quiz", label: t("quiz") },
-    { href: "/search", path: "/search", icon: "search", label: t("search") },
+  const tabs: { href: string; paths: string[]; icon: IconName; label: string }[] = [
+    { href: "/", paths: [], icon: "home", label: t("home") },
+    { href: studyHref, paths: studyPaths, icon: "learn", label: t("learn") },
+    { href: "/review", paths: ["/review"], icon: "review", label: text("reviewTitle") },
+    { href: "/search", paths: ["/search"], icon: "search", label: t("search") },
+    {
+      href: "/profile",
+      paths: ["/profile", "/account", "/summary"],
+      icon: "profile",
+      label: text("profileTitle"),
+    },
   ];
+  const isActive = ({ href, paths }: { href: string; paths: string[] }) =>
+    href === "/" ? pathname === "/" : paths.some((path) => pathname.startsWith(path));
 
   return (
     <>
@@ -54,24 +54,16 @@ export default function SiteHeader({ level: pageLevel }: Props) {
         </Link>
 
         <nav className="hidden flex-wrap items-center gap-2 md:flex" aria-label="Site navigation">
-          <Link className="nav-link" href="/">
-            {t("home")}
-          </Link>
-          <Link className="nav-link" href={`/learn${suffix}`}>
-            {t("learn")}
-          </Link>
-          <Link className="nav-link" href={`/words${suffix}`}>
-            {t("words")}
-          </Link>
-          <Link className="nav-link" href={practiceHref}>
-            {t("practice")}
-          </Link>
-          <Link className="nav-link" href={quizHref}>
-            {t("quiz")}
-          </Link>
-          <Link className="nav-link" href="/search">
-            {t("search")}
-          </Link>
+          {tabs.slice(0, 4).map((tab) => (
+            <Link
+              key={tab.icon}
+              className="nav-link"
+              href={tab.href}
+              aria-current={isActive(tab) ? "page" : undefined}
+            >
+              {tab.label}
+            </Link>
+          ))}
           <Link className="nav-link" href="/plan">
             {text("planTitle")}
           </Link>
@@ -92,11 +84,11 @@ export default function SiteHeader({ level: pageLevel }: Props) {
       className="tab-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-rose-200 bg-white md:hidden"
     >
       {tabs.map((tab) => {
-        const active = pathname.startsWith(tab.path);
+        const active = isActive(tab);
 
         return (
           <Link
-            key={tab.path}
+            key={tab.icon}
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-center text-[11px] font-bold leading-tight ${

@@ -7,6 +7,8 @@ const CACHE = PREFIX + (new URL(self.location.href).searchParams.get("v") || "de
 const CORE_PAGES = [
   "",
   "learn/",
+  "study/",
+  "review/",
   "words/",
   "words/chapter/",
   "practice/",

@@ -5,6 +5,9 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import ChapterTitle from "../components/ChapterTitle";
+import { ContinueLesson } from "../components/FocusLesson";
+import Icon from "../components/Icon";
+import { usePreferences } from "../components/PreferencesProvider";
 import RememberLevel from "../components/RememberLevel";
 import SiteHeader from "../components/SiteHeader";
 import { useText } from "../components/Text";
@@ -93,6 +96,7 @@ function getChapterGroups(words: LevelWord[]): ChapterGroup[] {
 
 function LearnContent() {
   const text = useText();
+  const { t } = usePreferences();
   const progress = useProgress();
   const searchParams = useSearchParams();
   const selectedLevel = getSelectedLevel(searchParams.get("level") ?? undefined);
@@ -151,6 +155,25 @@ function LearnContent() {
             ))}
           </section>
         ) : (
+          <>
+          <ContinueLesson level={selectedLevel} />
+          <nav aria-label={text("waysToStudy")} className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { href: `/words?level=${selectedLevel}`, icon: "words" as const, label: t("words") },
+              { href: `/practice?level=${selectedLevel}`, icon: "practice" as const, label: t("practice") },
+              { href: `/quiz?mode=word-reading&level=${selectedLevel}`, icon: "quiz" as const, label: t("quiz") },
+              { href: "/plan", icon: "plan" as const, label: text("planTitle") },
+            ].map((item) => (
+              <Link
+                key={item.icon}
+                href={item.href}
+                className="flex min-h-14 items-center gap-2 rounded-2xl border border-rose-200 bg-white px-4 py-2 font-black hover:bg-rose-50"
+              >
+                <Icon name={item.icon} className="h-6 w-6 shrink-0 text-rose-800" />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
           <section className={`rounded-lg border p-5 shadow-sm ${theme.panel}`}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -202,6 +225,7 @@ function LearnContent() {
               ))}
             </div>
           </section>
+          </>
         )}
       </div>
     </main>

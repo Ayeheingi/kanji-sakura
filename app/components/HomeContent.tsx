@@ -6,8 +6,8 @@ import { chapterTitles } from "../data/chapterTitles";
 import { useToday } from "../data/days";
 import { useCurrentLevel } from "../data/level";
 import { levelThemes } from "../data/levelThemes";
-import type { WordLevel } from "../data/levelWords";
-import { nextChapter, useProgress } from "../data/progress";
+import { lessonStart, usePlaces } from "../data/lesson";
+import { useProgress } from "../data/progress";
 import Icon, { type IconName } from "./Icon";
 import { DueCard, TodayCard } from "./StudyCards";
 import InstallApp from "./InstallApp";
@@ -104,10 +104,13 @@ export default function HomeContent({
   const ui = useText();
   const ready = useToday() !== "";
   const progress = useProgress();
+  const places = usePlaces();
   const level = useCurrentLevel();
   const features = featureLinks(level || "N5");
-  const next = level ? nextChapter(progress, level) : null;
-  const chapterTitle = next ? chapterTitles[level as WordLevel]?.[next - 1]?.[language] : "";
+  const lesson = level ? lessonStart(level, {}, places, progress) : null;
+  const chapterTitle = lesson
+    ? chapterTitles[lesson.level]?.[lesson.chapter - 1]?.[language]
+    : "";
 
   return (
     <>
@@ -123,13 +126,7 @@ export default function HomeContent({
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
               <Link
-                href={
-                  !level
-                    ? "/learn?level=N5"
-                    : next
-                      ? `/learn/${level.toLowerCase()}/chapter/${next}`
-                      : `/learn?level=${level}`
-                }
+                href={level ? `/study?level=${level}` : "/study?level=N5"}
                 className={`rounded-full bg-rose-700 px-7 py-3.5 font-black text-white transition hover:bg-rose-800 ${ready ? "" : "invisible"}`}
               >
                 {!level

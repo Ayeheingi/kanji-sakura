@@ -2,9 +2,25 @@ import { expect, test } from "@playwright/test";
 
 const pages = [
   "/", "/search", "/plan", "/profile", "/quiz", "/practice", "/guide", "/account",
-  "/learn", "/learn?level=N5", "/words?level=N5", "/words/chapter?level=N5&chapter=1",
+  "/study?level=N5", "/review", "/learn", "/learn?level=N5", "/words?level=N5", "/words/chapter?level=N5&chapter=1",
   "/learn/n5/chapter/1", "/words/n5-1",
 ];
+
+test("the largest text fits a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addInitScript(() => {
+    localStorage.setItem("kanji-sakura-language", "my");
+    localStorage.setItem("kanji-sakura-view", JSON.stringify({ size: "largest" }));
+  });
+  for (const path of pages) {
+    await page.goto(path);
+    await page.waitForFunction(() => document.documentElement.lang === "my");
+    const sideways = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(sideways, path).toBeLessThanOrEqual(0);
+  }
+});
 
 for (const width of [320, 390, 768, 1280]) {
   test(`Burmese text has room at ${width} px`, async ({ page }) => {
@@ -126,6 +142,8 @@ test("the app opens offline and keeps the quiz", async ({ page, context }) => {
   await context.setOffline(true);
   await page.goto("/quiz/?mode=word-reading&level=N4");
   await expect(page.getByText("1 of 10", { exact: true })).toBeVisible();
+  await page.goto("/study/?level=N2");
+  await expect(page.getByRole("button", { name: "I studied this, next" })).toBeVisible();
   await page.goto("/plan/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });

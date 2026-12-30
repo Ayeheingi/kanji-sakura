@@ -1,4 +1,4 @@
-import { addDays, countNew, dayKey, parseDay, type Days } from "./days";
+import { addDays, dayKey, newWords, parseDay, type Days } from "./days";
 import { wordLevels, wordsByLevel, type LevelWord, type WordLevel } from "./levelWords";
 import { isLearned, type Progress } from "./progress";
 import { createStore, isRecord } from "./store";
@@ -46,7 +46,11 @@ export function wordsToLearn(plan: Plan, progress: Progress) {
 
 // Only new words of the plan's own level fill the daily target.
 export function newToday(plan: Plan, days: Days, today: string) {
-  return countNew(days, today, wordsByLevel[plan.level]);
+  return newWordsOf(plan.level, days, today).length;
+}
+
+export function newWordsOf(level: WordLevel, days: Days, today: string) {
+  return newWords(days, today, wordsByLevel[level]);
 }
 
 export type StudyDay = { day: string; words: LevelWord[] };

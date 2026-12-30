@@ -78,14 +78,14 @@ export function countReviews(days: Days, day: string) {
 }
 
 // The words learned for the first time on this day, out of `words`.
-export function countNew(days: Days, day: string, words: { word: string }[]) {
+export function newWords<T extends { word: string }>(days: Days, day: string, words: T[]) {
   const learned = new Set(
     (days[day] ?? [])
       .map(readEntry)
       .filter(({ kind }) => kind === "new" || kind === "old")
       .map(({ item }) => item),
   );
-  return learned.size ? words.filter(({ word }) => learned.has(word)).length : 0;
+  return learned.size ? words.filter(({ word }) => learned.has(word)) : [];
 }
 
 export function recordToday(item: string, kind: DayKind) {

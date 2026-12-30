@@ -78,6 +78,14 @@
   --font-serif: var(--font-sans);
 }
 
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
+html[data-text-size="largest"] {
+  font-size: 125%;
+}
+
 .theme-changing,
 .theme-changing *,
 .theme-changing *::before,
@@ -139,6 +147,10 @@ body {
   font-weight: 800;
   color: var(--color-stone-950);
   transition: background-color 150ms ease;
+}
+
+.nav-link[aria-current="page"] {
+  background: var(--color-rose-100);
 }
 
 .nav-link:hover {

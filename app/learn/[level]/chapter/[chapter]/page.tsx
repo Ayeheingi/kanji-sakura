@@ -5,6 +5,7 @@ import StrokeOrder from "@/app/components/StrokeOrder";
 import LearnedMark from "@/app/components/LearnedMark";
 import RememberLevel from "@/app/components/RememberLevel";
 import SiteHeader from "@/app/components/SiteHeader";
+import ViewSwitch from "@/app/components/ViewSwitch";
 import Text from "@/app/components/Text";
 import { jlptLevels, type JLPTLevel } from "@/app/data/kanjiData";
 import { levelThemes } from "@/app/data/levelThemes";
@@ -153,6 +154,9 @@ export default async function LearnChapterPage({ params }: Props) {
             <Text k="nKanji" n={currentChapter.groups.length} /> /{" "}
             <Text k="nWords" n={currentChapter.wordCount} />
           </p>
+          <div className="mt-5 max-w-2xl">
+            <ViewSwitch view="book" level={level} chapter={currentChapter.chapter} />
+          </div>
         </header>
 
         <section className={`rounded-lg border p-5 ${theme.panel}`}>

@@ -8,6 +8,7 @@ import {
   readReview,
   recordReview,
   restoreReview,
+  startReview,
   type Reviews,
 } from "./reviews";
 import { createStore, isRecord } from "./store";
@@ -116,17 +117,44 @@ export function countMistakes(
     .length;
 }
 
-// A word is learned after one right answer, or when the learner marks it.
+// A word is learned after its lesson, after one right answer, or when the
+// learner marks it.
 // Taking the mark off also counts, until the next right answer.
 function knows(progress: Progress, word: string) {
   return (
     progress[`known:${word}`] ??
-    Boolean(progress[`word-reading:${word}`] || progress[`word-meaning:${word}`])
+    Boolean(
+      progress[`studied:${word}`] ||
+        progress[`word-reading:${word}`] ||
+        progress[`word-meaning:${word}`],
+    )
   );
 }
 
 export function isLearned(progress: Progress, word: LevelWord) {
   return knows(progress, word.word);
+}
+
+// The learner finished a lesson with these words. Each new one is reviewed
+// tomorrow for the first time. Gives back how many were new.
+export function studyWords(words: LevelWord[]) {
+  const saved = store.read();
+  const added = words.filter((word) => !isLearned(saved, word));
+  if (!added.length) {
+    return 0;
+  }
+
+  const next = { ...saved };
+  added.forEach(({ word }) => {
+    delete next[`known:${word}`];
+    next[`studied:${word}`] = true;
+  });
+  store.write(next);
+  added.forEach(({ word }) => {
+    recordToday(word, "new");
+    startReview(word);
+  });
+  return added.length;
 }
 
 export function setLearned(word: LevelWord, learned: boolean) {
@@ -135,12 +163,6 @@ export function setLearned(word: LevelWord, learned: boolean) {
   if (!learned) {
     forgetToday(word.word);
   }
-}
-
-// The first chapter that still has a word to learn, or null when none is left.
-export function nextChapter(progress: Progress, level: WordLevel) {
-  const word = wordsByLevel[level].find((item) => !isLearned(progress, item));
-  return word ? (word.chapter ?? 1) : null;
 }
 
 export function countKanjiKnown(progress: Progress, level: WordLevel) {

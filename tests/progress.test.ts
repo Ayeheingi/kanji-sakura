@@ -1,15 +1,15 @@
 import { expect, test, vi } from "vitest";
-import { countDone, countNew, countReviews, countStreak, type Days } from "../app/data/days";
+import { countDone, countReviews, countStreak, newWords, type Days } from "../app/data/days";
 import { wordsByLevel } from "../app/data/levelWords";
 import { makeSchedule, newToday, type Plan } from "../app/data/plan";
 import {
   acceptResult,
   countKanjiKnown,
   countLearned,
-  nextChapter,
   readBefore,
   saveResult,
   setLearned,
+  studyWords,
   type Progress,
 } from "../app/data/progress";
 import type { Reviews } from "../app/data/reviews";
@@ -96,21 +96,27 @@ test("a wrong answer that is not accepted starts the word again", () => {
 
 test("saves from before the kinds existed still count", () => {
   const old: Days = { "2026-12-29": ["x"], [today]: [n5[0].word, n5[1].word, "一"] };
-  expect(countNew(old, today, n5)).toBe(2);
+  expect(newWords(old, today, n5)).toHaveLength(2);
   expect(countDone(old, today)).toBe(3);
   expect(countStreak(old, today, plan.weekdays)).toBe(2);
 });
 
 test("a word saved by an old and a new version is counted once", () => {
   const both: Days = { [today]: [n5[0].word, `new:${n5[0].word}`] };
-  expect(countNew(both, today, n5)).toBe(1);
+  expect(newWords(both, today, n5)).toHaveLength(1);
   expect(countDone(both, today)).toBe(1);
 });
 
-test("the next chapter is the first one with a word left", () => {
-  expect(nextChapter({}, "N5")).toBe(1);
-  const known = (words: typeof n5) =>
-    Object.fromEntries(words.map(({ word }) => [`known:${word}`, true]));
-  expect(nextChapter(known(n5.filter((word) => word.chapter === 1)), "N5")).toBe(2);
-  expect(nextChapter(known(n5), "N5")).toBeNull();
+test("a lesson makes its words new today and due tomorrow, once", () => {
+  expect(studyWords(n5.slice(0, 2))).toBe(2);
+  expect(studyWords(n5.slice(0, 3))).toBe(1);
+  expect(newToday(plan, days(), today)).toBe(3);
+  expect(countLearned(progress(), n5)).toBe(3);
+  expect(reviews()[n5[0].word]).toEqual({ step: 0, due: "2026-12-31" });
+});
+
+test("a lesson never lowers a review step the word already had", () => {
+  setLearned(n5[0], true);
+  studyWords([n5[0]]);
+  expect(reviews()[n5[0].word].step).toBe(2);
 });

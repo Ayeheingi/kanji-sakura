@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
 import { kanjiList, type KanjiEntry } from "../data/kanjiList";
+import { kanjiOf } from "../data/lesson";
 import { levelThemes } from "../data/levelThemes";
 import type { WordLevel } from "../data/levelWords";
 import {
@@ -15,9 +16,12 @@ import {
 } from "../data/progress";
 import type { UiKey } from "../data/uiText";
 import { ChapterOptions, useText } from "./Text";
+import ViewSwitch from "./ViewSwitch";
 
 type Props = {
   level: WordLevel;
+  startChapter?: number;
+  startKanji?: string;
 };
 
 type TestField = "meaning" | "onyomi" | "kunyomi";
@@ -42,11 +46,20 @@ function isCorrect(answer: string, item: KanjiEntry, field: TestField) {
     : readingMatches(answer, item[field]);
 }
 
-export default function PracticePanel({ level }: Props) {
+export default function PracticePanel({
+  level,
+  startChapter = 0,
+  startKanji = "",
+}: Props) {
   const text = useText();
   const theme = levelThemes[level];
-  const [chapter, setChapter] = useState(0); // 0 = all chapters
-  const [index, setIndex] = useState(0);
+  const [chapter, setChapter] = useState(startChapter); // 0 = all chapters
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      kanjiOf(level, startChapter).findIndex((item) => item.kanji === startKanji),
+    ),
+  );
   const [revealed, setRevealed] = useState(false);
   const [chosenField, setField] = useState<TestField>("meaning");
   const [answer, setAnswer] = useState("");
@@ -133,6 +146,11 @@ export default function PracticePanel({ level }: Props) {
 
   return (
     <section className="mx-auto max-w-4xl">
+      {chapter ? (
+        <div className="mb-4">
+          <ViewSwitch view="cards" level={level} chapter={chapter} kanji={current.kanji} />
+        </div>
+      ) : null}
       <select
         value={chapter}
         onChange={(event) => chooseChapter(Number(event.target.value))}

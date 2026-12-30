@@ -10,7 +10,7 @@ import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
 import { useDays, useToday, type Days } from "../data/days";
 import { useCurrentLevel } from "../data/level";
 import { lookalikeWords } from "../data/lookalikes";
-import { newToday, usePlan, wordsToLearn, type Plan } from "../data/plan";
+import { newToday, newWordsOf, usePlan, wordsToLearn, type Plan } from "../data/plan";
 import { dueWords, useReviews, type Reviews } from "../data/reviews";
 import { altReadings } from "../data/altReadings";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
@@ -83,7 +83,17 @@ function getWords({ level, source }: Settings, saved: Saved): LevelWord[] {
     return dueWords(saved.reviews, saved.today);
   }
 
-  if (source === "today" && saved.plan) {
+  if (source === "today") {
+    // First the words of today's lesson that were not answered right yet.
+    const studied = newWordsOf(level, saved.days, saved.today).filter(
+      (word) => !saved.progress[wordKey("word-reading", word)],
+    );
+    if (studied.length) {
+      return studied;
+    }
+    if (!saved.plan) {
+      return newWordsOf(level, saved.days, saved.today);
+    }
     const missing = saved.plan.perDay - newToday(saved.plan, saved.days, saved.today);
     // The target is reached: offer a small extra round.
     const count = missing > 0 ? missing : 5;

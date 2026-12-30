@@ -348,9 +348,9 @@ export const uiText = {
     my: "သင့်တိုးတက်မှု",
   },
   progressIntro: {
-    en: "A word counts once you answer it right in the quiz, or mark it as learned.",
-    ja: "クイズで正解した単語と、「覚えた」にした単語を数えます。",
-    my: "စာမေးပွဲမှာ မှန်အောင်ဖြေနိုင်တဲ့ စကားလုံးနဲ့ သိပြီးလို့ မှတ်ထားတဲ့ စကားလုံးတွေကို ရေတွက်ပါတယ်။",
+    en: "A word counts after its lesson, after one right answer, or when you mark it.",
+    ja: "レッスンで学んだ単語、正解した単語、「覚えた」にした単語を数えます。",
+    my: "သင်ခန်းစာမှာ လေ့လာပြီးတဲ့ စကားလုံး၊ မှန်အောင်ဖြေနိုင်တဲ့ စကားလုံးနဲ့ သိပြီးလို့ မှတ်ထားတဲ့ စကားလုံးတွေကို ရေတွက်ပါတယ်။",
   },
   learnedOf: {
     en: "{n} of {total} words",
@@ -516,6 +516,121 @@ export const uiText = {
     en: "Kanji meanings answered right: {n} of {total}",
     ja: "意味が正解だった漢字: {total}字中{n}字",
     my: "အဓိပ္ပာယ် မှန်အောင်ဖြေပြီး Kanji: {total} လုံးမှာ {n} လုံး",
+  },
+  viewSwitch: {
+    en: "How to see this chapter",
+    ja: "この章の見方",
+    my: "ဒီအခန်းကို ကြည့်မယ့်ပုံစံ",
+  },
+  view_focus: {
+    en: "One by one",
+    ja: "1字ずつ",
+    my: "တစ်လုံးချင်း",
+  },
+  view_book: {
+    en: "Book",
+    ja: "本",
+    my: "စာအုပ်",
+  },
+  view_cards: {
+    en: "Cards",
+    ja: "カード",
+    my: "ကတ်",
+  },
+  show: {
+    en: "Show",
+    ja: "見る",
+    my: "ပြမယ်",
+  },
+  hideReadings: {
+    en: "Hide readings",
+    ja: "読み方をかくす",
+    my: "အသံထွက် ဖျောက်",
+  },
+  hideMeanings: {
+    en: "Hide meanings",
+    ja: "意味をかくす",
+    my: "အဓိပ္ပာယ် ဖျောက်",
+  },
+  studiedKanji: {
+    en: "{n} of {total} kanji studied",
+    ja: "{total}字中{n}字を学習済み",
+    my: "Kanji {total} လုံးမှာ {n} လုံး လေ့လာပြီး",
+  },
+  studiedNext: {
+    en: "I studied this, next",
+    ja: "学習した、次へ",
+    my: "လေ့လာပြီးပြီ၊ ရှေ့ဆက်မယ်",
+  },
+  studiedNote: {
+    en: "Previous and Next only turn the page. They do not count as studied.",
+    ja: "「前へ」と「次へ」は見るだけで、学習済みにはなりません。",
+    my: "ရှေ့/နောက် ခလုတ်တွေက ကြည့်ရုံပါ၊ လေ့လာပြီးအဖြစ် မရေတွက်ပါဘူး။",
+  },
+  chapterStudied: {
+    en: "You reached the end of this chapter!",
+    ja: "この章の最後まで来ました！",
+    my: "ဒီအခန်း အဆုံးကို ရောက်ပါပြီ!",
+  },
+  nowRecall: {
+    en: "Now try to remember what you studied today.",
+    ja: "今日学んだことを思い出してみましょう。",
+    my: "ဒီနေ့ လေ့လာခဲ့တာတွေကို ပြန်မှတ်မိလား စမ်းကြည့်ပါ။",
+  },
+  keepLearning: {
+    en: "Keep learning",
+    ja: "学習を続ける",
+    my: "ဆက်လေ့လာမယ်",
+  },
+  startLesson: {
+    en: "Start the lesson",
+    ja: "レッスンを始める",
+    my: "သင်ခန်းစာ စမယ်",
+  },
+  reviewTitle: {
+    en: "Review",
+    ja: "復習",
+    my: "ပြန်နွှေး",
+  },
+  dueHow: {
+    en: "Words you study come back here after 1, 3, 7 days and more.",
+    ja: "学習した単語は、1日、3日、7日後と、ここに戻ってきます。",
+    my: "လေ့လာပြီးတဲ့ စကားလုံးတွေက ၁ ရက်၊ ၃ ရက်၊ ၇ ရက် စသဖြင့် ကြာရင် ဒီမှာ ပြန်ပေါ်လာပါမယ်။",
+  },
+  todayStudied: {
+    en: "Studied today: {n} words",
+    ja: "今日学んだ単語: {n}語",
+    my: "ဒီနေ့ လေ့လာပြီး စကားလုံး: {n} လုံး",
+  },
+  mistakesTitle: {
+    en: "{level} mistakes to try again",
+    ja: "{level} 間違えた問題",
+    my: "{level} ပြန်လေ့ကျင့်ရန် အမှားများ",
+  },
+  waysToStudy: {
+    en: "Ways to study",
+    ja: "学び方",
+    my: "လေ့လာနည်းများ",
+  },
+  textSize: {
+    en: "Text size",
+    ja: "文字の大きさ",
+    my: "စာလုံးအရွယ်အစား",
+  },
+  size_normal: {
+    en: "Normal",
+    ja: "標準",
+    my: "ပုံမှန်",
+  },
+  size_large: {
+    en: "Large",
+    ja: "大",
+    my: "ကြီး",
+  },
+  size_largest: {
+    en: "Largest",
+    ja: "特大",
+    my: "အကြီးဆုံး",
   },
   continueLevel: {
     en: "Continue {level}",

@@ -22,7 +22,11 @@ const EDIT_DELAY = 3_000;
 const OPEN_DELAY = 60_000;
 
 // Never sent to the account, but still about the learner.
-const deviceOnly = ["kanji-sakura-quiz", "kanji-sakura-level"];
+const deviceOnly = [
+  "kanji-sakura-quiz",
+  "kanji-sakura-level",
+  "kanji-sakura-lesson",
+];
 
 const OWNER_KEY = "kanji-sakura-sync-owner";
 const baseKey = (name: string) => `kanji-sakura-sync-${name}`;

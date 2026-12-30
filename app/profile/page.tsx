@@ -3,6 +3,7 @@ import ProfileCard from "../components/ProfileCard";
 import ProgressSummary from "../components/ProgressSummary";
 import SiteHeader from "../components/SiteHeader";
 import { DueCard, ExamCard, StreakCard, TodayCard } from "../components/StudyCards";
+import TextSizeChoice from "../components/TextSize";
 import Text from "../components/Text";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function ProfilePage() {
           <DueCard />
           <ExamCard />
         </div>
+        <TextSizeChoice />
         <h2 className="mt-10 text-2xl font-black text-stone-950 md:text-3xl">
           <Text k="progressTitle" />
         </h2>

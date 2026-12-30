@@ -70,16 +70,16 @@ test("the daily target counts new words of the plan only", async ({ page }) => {
 
 test("the level is kept on every page", async ({ page }) => {
   await withSaves(page, plan("N3"));
-  const quiz = page.locator("header nav").getByRole("link", { name: "Quiz" });
+  const study = page.locator("header nav").getByRole("link", { name: "Learn" });
 
   await page.goto("/search");
-  await expect(quiz).toHaveAttribute("href", /level=N3/);
+  await expect(study).toHaveAttribute("href", /level=N3/);
   await page.goto("/learn/n1/chapter/1");
   await levelSaved(page, "N1");
-  await expect(quiz).toHaveAttribute("href", /level=N1/);
+  await expect(study).toHaveAttribute("href", /level=N1/);
   for (const path of ["/plan", "/profile", "/search", "/", "/guide"]) {
     await page.goto(path);
-    await expect(quiz).toHaveAttribute("href", /level=N1/);
+    await expect(study).toHaveAttribute("href", /level=N1/);
     await expect(page.locator('main a[href*="level=N5"][href*="quiz"]')).toHaveCount(
       path === "/profile" ? 1 : 0, // My Page has one quiz link for each level
     );
@@ -88,7 +88,7 @@ test("the level is kept on every page", async ({ page }) => {
   // Looking up an N5 word is not a change of level.
   await page.goto("/words/n5-1");
   await page.goto("/search");
-  await expect(quiz).toHaveAttribute("href", /level=N1/);
+  await expect(study).toHaveAttribute("href", /level=N1/);
 
   await page.goto("/practice");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("N1");
@@ -102,7 +102,7 @@ test("the home page knows a returning learner", async ({ page }) => {
   await levelSaved(page, "N1");
   await page.goto("/");
   const next = page.getByRole("link", { name: /^Continue N1/ });
-  await expect(next).toHaveAttribute("href", /\/learn\/n1\/chapter\/1/);
+  await expect(next).toHaveAttribute("href", /\/study\/\?level=N1/);
   await expect(page.getByRole("link", { name: "Start with N5" })).toHaveCount(0);
 });
 
@@ -169,4 +169,93 @@ test("saves from the last live version open unchanged", async ({ page }) => {
   await expect(page.getByText(/^2-day study streak/).first()).toBeVisible();
   await page.goto("/quiz?mode=word-meaning&source=due");
   await expect(question(page)).toHaveText(first.word);
+});
+
+test("a lesson counts words, keeps its place and offers recall", async ({ page }) => {
+  await withSaves(page, {
+    "kanji-sakura-plan": { level: "N5", perDay: 5, weekdays: [0, 1, 2, 3, 4, 5, 6], exam: "" },
+  });
+  const kanji = page.getByRole("heading", { level: 1 });
+  await page.goto("/study?level=N5");
+  await expect(kanji).toHaveText("一");
+  await expect(page.getByText("一人で日本へ行きます。")).toBeVisible();
+
+  // Turning the page is not studying.
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(kanji).toHaveText("二");
+  await expect(page.getByText("0 of 14 kanji studied")).toBeVisible();
+  await page.getByRole("button", { name: "Previous" }).click();
+
+  await page.getByRole("button", { name: "I studied this, next" }).click();
+  await expect(kanji).toHaveText("二");
+  await expect(page.getByText("1 of 14 kanji studied")).toBeVisible();
+
+  // A look at a word, and back.
+  await page.getByRole("link", { name: "二階" }).click();
+  await page.waitForURL(/words/);
+  await page.goBack();
+  await expect(kanji).toHaveText("二");
+
+  // Leaving the app, and Home brings the learner back.
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Continue N5/ }).click();
+  await expect(kanji).toHaveText("二");
+
+  await page.getByRole("button", { name: "I studied this, next" }).click();
+  await page.getByRole("button", { name: "I studied this, next" }).click();
+  await expect(kanji).toContainText("Goal reached");
+  await page.getByRole("link", { name: "Quiz on today's words" }).click();
+  await expect(page.getByText("1 of 6", { exact: true })).toBeVisible();
+  await expect(question(page)).toHaveText(/一人|一番|二つ|二階|三つ|三角/);
+
+  await page.goto("/review");
+  await expect(page.getByText("Studied today: 6 words")).toBeVisible();
+});
+
+test("readings hide, show one by one, and stay hidden", async ({ page }) => {
+  await page.goto("/study?level=N5&kanji=二");
+  await expect(page.getByText("ふたつ", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Hide readings" }).click();
+  await expect(page.getByText("ふたつ", { exact: true })).toHaveCount(0);
+  await page.locator("main ul li").first().getByRole("button", { name: "Show" }).first().click();
+  await expect(page.getByText("ふたつ", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Hide readings" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByText("ふたつ", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("0 of 14 kanji studied")).toBeVisible();
+});
+
+test("the three views keep the same kanji", async ({ page }) => {
+  await page.goto("/study?level=N5&kanji=三");
+  const views = page.getByRole("navigation", { name: "How to see this chapter" });
+  await views.getByRole("link", { name: "Cards" }).click();
+  await page.waitForURL(/practice/);
+  await expect(page.getByRole("button", { name: /三/ })).toBeVisible();
+  await views.getByRole("link", { name: "Book" }).click();
+  await page.waitForURL(/learn\/n5\/chapter\/1/);
+  await views.getByRole("link", { name: "One by one" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("三");
+});
+
+test("phone tabs lead home from every study page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const tabs = page.getByRole("navigation", { name: "App navigation" });
+  for (const path of ["/learn?level=N5", "/study", "/quiz", "/practice", "/words?level=N5"]) {
+    await page.goto(path);
+    await expect(tabs.getByRole("link")).toHaveText(["Home", "Learn", "Review", "Search", "My page"]);
+    await expect(tabs.locator('[aria-current="page"]')).toHaveText("Learn");
+  }
+  await tabs.getByRole("link", { name: "Home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("a larger text size stays after a reload", async ({ page }) => {
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Largest" }).click();
+  await expect(page.locator("html")).toHaveCSS("font-size", "20px");
+  await page.reload();
+  await expect(page.locator("html")).toHaveCSS("font-size", "20px");
 });

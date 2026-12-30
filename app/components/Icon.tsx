@@ -1,6 +1,18 @@
 // Small rounded icons drawn for this app. They take the text color, and the
 // soft fill makes them look like stickers.
 const icons = {
+  home: (
+    <>
+      <path className="fill" d="M5 11v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7l-7-6Z" />
+      <path d="m3.5 12 8.500-7.500 8.500 7.500M5.500 10.500V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7.500M10 20v-4.500h4V20" />
+    </>
+  ),
+  review: (
+    <>
+      <circle className="fill" cx="12" cy="12" r="7.500" />
+      <path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4.500V9H15M12 8.500V12l2.500 1.500" />
+    </>
+  ),
   learn: (
     <>
       <path className="fill" d="M12 7C10 5 7 4.5 4 5v13c3-.5 6 0 8 2 2-2 5-2.5 8-2V5c-3-.5-6 0-8 2Z" />

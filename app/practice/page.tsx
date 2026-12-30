@@ -8,6 +8,7 @@ import RememberLevel from "../components/RememberLevel";
 import SiteHeader from "../components/SiteHeader";
 import { useText } from "../components/Text";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
+import { kanjiOf } from "../data/lesson";
 import { levelThemes } from "../data/levelThemes";
 import { useCurrentLevel } from "../data/level";
 import type { WordLevel } from "../data/levelWords";
@@ -29,6 +30,7 @@ function PracticeContent() {
     searchParams.get("level"),
     useCurrentLevel(),
   );
+  const chapter = Number(searchParams.get("chapter")) || 0;
   const theme = levelThemes[selectedLevel];
   const text = useText();
 
@@ -74,7 +76,12 @@ function PracticeContent() {
           </div>
         </section>
 
-        <PracticePanel key={selectedLevel} level={selectedLevel} />
+        <PracticePanel
+          key={searchParams.toString() || selectedLevel}
+          level={selectedLevel}
+          startChapter={kanjiOf(selectedLevel, chapter).length ? chapter : 0}
+          startKanji={searchParams.get("kanji") ?? ""}
+        />
       </div>
     </main>
   );

@@ -46,6 +46,12 @@ export function recordReview(word: string, correct: boolean) {
   }
 }
 
+export function startReview(word: string) {
+  if (!store.read()[word]) {
+    store.write({ ...store.read(), [word]: plan(0, dayKey(new Date())) });
+  }
+}
+
 export function markReview(word: string, learned: boolean) {
   const rest = { ...store.read() };
   delete rest[word];

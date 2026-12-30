@@ -1407,6 +1407,211 @@ export const uiText = {
     ja: "次の章",
     my: "နောက်အခန်း",
   },
+  viewAll: {
+    en: "View all ({n})",
+    ja: "すべて見る（{n}）",
+    my: "အကုန် ကြည့်မယ် ({n})",
+  },
+  sameReading: {
+    en: "Same reading: {reading}",
+    ja: "同じ読み：{reading}",
+    my: "အသံထွက်တူ - {reading}",
+  },
+  placeLeft: {
+    en: "On the left (へん).",
+    ja: "左側（へん）。",
+    my: "ဘယ်ဘက်မှာ ပါတယ် (へん)။",
+  },
+  placeRight: {
+    en: "On the right (つくり).",
+    ja: "右側（つくり）。",
+    my: "ညာဘက်မှာ ပါတယ် (つくり)။",
+  },
+  placeTop: {
+    en: "On top (かんむり).",
+    ja: "上（かんむり）。",
+    my: "အပေါ်မှာ ပါတယ် (かんむり)။",
+  },
+  placeBottom: {
+    en: "At the bottom (あし).",
+    ja: "下（あし）。",
+    my: "အောက်မှာ ပါတယ် (あし)။",
+  },
+  placeOver: {
+    en: "From the top to the lower left (たれ).",
+    ja: "上から左下（たれ）。",
+    my: "အပေါ်ကနေ ဘယ်ဘက်အောက်အထိ ပါတယ် (たれ)။",
+  },
+  placeUnder: {
+    en: "From the left along the bottom (にょう).",
+    ja: "左から下（にょう）。",
+    my: "ဘယ်ဘက်ကနေ အောက်ခြေအထိ ပါတယ် (にょう)။",
+  },
+  placeAround: {
+    en: "Around the other parts (かまえ).",
+    ja: "外側を囲む（かまえ）。",
+    my: "တခြားအပိုင်းကို ဝိုင်းထားတယ် (かまえ)။",
+  },
+  differentPart: {
+    en: "The different part: {own} and {other}.",
+    ja: "違う部分：「{own}」と「{other}」。",
+    my: "မတူတဲ့အပိုင်း - {own} နဲ့ {other}",
+  },
+  radical: {
+    en: "radical",
+    ja: "部首",
+    my: "部首",
+  },
+  soundPart: {
+    en: "sound part",
+    ja: "音を表す部分",
+    my: "အသံပြ အပိုင်း",
+  },
+  otherPart: {
+    en: "other part",
+    ja: "ほかの部分",
+    my: "တခြားအပိုင်း",
+  },
+  lookAt: {
+    en: "Look at {kanji}",
+    ja: "「{kanji}」を見る",
+    my: "{kanji} ကို ကြည့်မယ်",
+  },
+  noParts: {
+    en: "This kanji is best learned as one shape.",
+    ja: "この漢字は、一つの形として覚えましょう。",
+    my: "ဒီ Kanji ကို ပုံသဏ္ဌာန်တစ်ခုတည်းအနေနဲ့ မှတ်တာ ကောင်းပါတယ်။",
+  },
+  radicalNote: {
+    en: "Dictionaries sort kanji by their radical. It can hint at the meaning, but not always.",
+    ja: "部首は辞書で漢字を分けるためのもの。意味のヒントになることもありますが、いつもではありません。",
+    my: "部首 က အဘိဓာန်မှာ Kanji ခွဲဖို့ သုံးတာပါ။ အဓိပ္ပာယ်ကို ခန့်မှန်းဖို့ ကူညီနိုင်ပေမဲ့ အမြဲတော့ မဟုတ်ပါ။",
+  },
+  sameRadical: {
+    en: "Kanji with the same radical",
+    ja: "同じ部首の漢字",
+    my: "部首 တူတဲ့ Kanji",
+  },
+  dataFrom: {
+    en: "Data:",
+    ja: "データ：",
+    my: "အချက်အလက် -",
+  },
+  sameSoundWords: {
+    en: "Words that sound the same: {reading}",
+    ja: "同じ読みの言葉：{reading}",
+    my: "အသံထွက်တူ စကားလုံး - {reading}",
+  },
+  partsTitle: {
+    en: "Parts and radical",
+    ja: "部首と部分",
+    my: "部首 နဲ့ အစိတ်အပိုင်း",
+  },
+  similarTitle: {
+    en: "Kanji that look alike",
+    ja: "形が似ている漢字",
+    my: "ပုံဆင်တူ Kanji",
+  },
+  familyTitle: {
+    en: "Kanji with a shared part",
+    ja: "同じ部分を持つ漢字",
+    my: "အစိတ်အပိုင်းတူ Kanji",
+  },
+  familyNote: {
+    en: "A shared part often brings a shared reading, but check each one.",
+    ja: "部分が同じだと読みも同じことが多いですが、いつもではありません。",
+    my: "အပိုင်းတူရင် အသံထွက်လည်း တူတတ်ပေမဲ့ အမြဲတော့ မဟုတ်ပါ။",
+  },
+  withPart: {
+    en: "With {part}",
+    ja: "「{part}」がある漢字",
+    my: "{part} ပါတဲ့ Kanji",
+  },
+  sameReadingTitle: {
+    en: "Kanji with the same on reading",
+    ja: "同じ音読みの漢字",
+    my: "အွန်းဖတ်သံတူ Kanji",
+  },
+  sameReadingNote: {
+    en: "The same sound does not mean the same meaning.",
+    ja: "読みが同じでも、意味は違います。",
+    my: "အသံထွက်တူပေမဲ့ အဓိပ္ပာယ် မတူပါ။",
+  },
+  relatedKanji: {
+    en: "Related kanji",
+    ja: "関連する漢字",
+    my: "ဆက်စပ် Kanji",
+  },
+  openInBook: {
+    en: "Open in the chapter",
+    ja: "章のページで開く",
+    my: "အခန်းထဲမှာ ဖွင့်မယ်",
+  },
+  openWordPage: {
+    en: "Open the page of this word",
+    ja: "この言葉のページを開く",
+    my: "ဒီစကားလုံးရဲ့ စာမျက်နှာကို ဖွင့်မယ်",
+  },
+  returnToLesson: {
+    en: "Return to the lesson",
+    ja: "レッスンに戻る",
+    my: "သင်ခန်းစာကို ပြန်သွားမယ်",
+  },
+  exploreTitle: {
+    en: "Look around",
+    ja: "漢字を見て回る",
+    my: "Kanji လိုက်ကြည့်ခြင်း",
+  },
+  exploreNote: {
+    en: "Just looking: nothing here counts as studied.",
+    ja: "見るだけです。学習した数には入りません。",
+    my: "ကြည့်ရုံပဲမို့ လေ့လာပြီးအဖြစ် မရေတွက်ပါ။",
+  },
+  explorePath: {
+    en: "Path so far",
+    ja: "ここまでの道",
+    my: "ကြည့်ခဲ့တဲ့ လမ်းကြောင်း",
+  },
+  back: {
+    en: "Back",
+    ja: "戻る",
+    my: "နောက်သို့",
+  },
+  manyExplored: {
+    en: "You have looked at {n} things. Ready to go back?",
+    ja: "{n}件見ました。そろそろ戻りますか？",
+    my: "{n} ခု ကြည့်ပြီးပါပြီ။ ပြန်သွားမလား။",
+  },
+  keepExploring: {
+    en: "Keep looking",
+    ja: "もっと見る",
+    my: "ဆက်ကြည့်မယ်",
+  },
+  exploredTitle: {
+    en: "Looked at lately",
+    ja: "最近見たもの",
+    my: "မကြာခင်က ကြည့်ခဲ့တာများ",
+  },
+  clearList: {
+    en: "Clear the list",
+    ja: "リストを消す",
+    my: "စာရင်းကို ရှင်းမယ်",
+  },
+  allLevels: {
+    en: "All levels",
+    ja: "すべてのレベル",
+    my: "Level အားလုံး",
+  },
+  anyRadical: {
+    en: "Any radical",
+    ja: "すべての部首",
+    my: "部首 အားလုံး",
+  },
+  showMore: {
+    en: "Show more",
+    ja: "もっと見る",
+    my: "ထပ်ပြမယ်",
+  },
 } satisfies Record<string, Record<AppLanguage, string>>;
 
 export type UiKey = keyof typeof uiText;

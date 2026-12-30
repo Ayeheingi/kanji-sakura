@@ -32,6 +32,7 @@ export const chapterTitles: Partial<
     {"en":"Work and groups","ja":"仕事と活動","my":"အလုပ်နှင့် လှုပ်ရှားမှု"},
     {"en":"Seasons and outdoors","ja":"季節と自然","my":"ရာသီနှင့် သဘာဝ"},
     {"en":"Town and people","ja":"町と人","my":"မြို့နှင့် လူများ"},
+    {"en":"Letters and seasons","ja":"文字と季節","my":"စာလုံးများနှင့် ရာသီ"},
   ],
   N3: [
     {"en":"Daily routine","ja":"毎日の生活","my":"နေ့စဉ်ဘဝ"},
@@ -58,6 +59,7 @@ export const chapterTitles: Partial<
     {"en":"People at work and school","ja":"仕事と学校の人","my":"အလုပ်နှင့် ကျောင်း"},
     {"en":"Talking and deciding","ja":"話し合いと社会","my":"ဆွေးနွေးခြင်းနှင့် လူမှုရေး"},
     {"en":"How things are","ja":"ようすと物","my":"အခြေအနေနှင့် အရာဝတ္ထု"},
+    {"en":"Weather and daily life","ja":"天気と暮らし","my":"ရာသီဥတုနှင့် နေ့စဉ်ဘဝ"},
   ],
   N2: [
     {"en":"Tickets and invitations","ja":"切符と招待","my":"လက်မှတ်နှင့် ဖိတ်ကြားခြင်း"},
@@ -82,6 +84,7 @@ export const chapterTitles: Partial<
     {"en":"Government","ja":"政府と社会","my":"အစိုးရနှင့် လူ့အဖွဲ့အစည်း"},
     {"en":"Crime and war","ja":"事件と戦い","my":"ရာဇဝတ်မှုနှင့် စစ်ပွဲ"},
     {"en":"Words worth knowing","ja":"覚えたい言葉","my":"မှတ်သားသင့်သော စကားလုံးများ"},
+    {"en":"Shapes and feelings","ja":"形と気持ち","my":"ပုံသဏ္ဌာန်နှင့် ခံစားချက်"},
   ],
   N1: [
     {"en":"Hands at work","ja":"手の動き","my":"လက်ဖြင့် လုပ်ဆောင်မှု"},
@@ -106,5 +109,7 @@ export const chapterTitles: Partial<
     {"en":"Law and crime","ja":"法律と犯罪","my":"ဥပဒေနှင့် ရာဇဝတ်မှု"},
     {"en":"Ships and places","ja":"船と場所","my":"သင်္ဘောနှင့် နေရာ"},
     {"en":"Rare but useful","ja":"少し難しい漢字","my":"ရှားပါးသော ခန်းဂျိများ"},
+    {"en":"Hearts and people","ja":"心と人","my":"စိတ်နှင့် လူများ"},
+    {"en":"Moving and changing","ja":"動きと変化","my":"လှုပ်ရှားမှုနှင့် ပြောင်းလဲမှု"},
   ],
 };

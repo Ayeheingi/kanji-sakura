@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { M_PLUS_Rounded_1c, Noto_Sans_Myanmar } from "next/font/google";
 import AccountSync from "./components/AccountSync";
 import AppUpdate from "./components/AppUpdate";
+import ExplorePanel from "./components/ExplorePanel";
 import OfflineSetup from "./components/OfflineSetup";
 import { PreferencesProvider } from "./components/PreferencesProvider";
 import { ApplyTextSize } from "./components/TextSize";
@@ -85,6 +86,7 @@ export default function RootLayout({
         <AccountSync />
         <PreferencesProvider>
           {children}
+          <ExplorePanel />
           <ApplyTextSize />
           <AppUpdate />
         </PreferencesProvider>

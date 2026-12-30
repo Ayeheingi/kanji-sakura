@@ -4,6 +4,8 @@ import BookmarkButton from "@/app/components/BookmarkButton";
 import Meaning, { MeaningIn } from "@/app/components/Meaning";
 import ReportButton from "@/app/components/ReportButton";
 import WordStateMark from "@/app/components/WordStateMark";
+import ExploreButton from "@/app/components/ExploreButton";
+import { SameSoundWords } from "@/app/components/Relations";
 import LearnedButton from "@/app/components/LearnedButton";
 import StrokeOrder from "@/app/components/StrokeOrder";
 import Speak from "@/app/components/Speak";
@@ -11,7 +13,7 @@ import SiteHeader from "@/app/components/SiteHeader";
 import ChapterTitle from "@/app/components/ChapterTitle";
 import Text from "@/app/components/Text";
 import { wordItem } from "@/app/data/itemKeys";
-import { findKanji, kanjiHref } from "@/app/data/kanjiList";
+import { findKanji } from "@/app/data/kanjiList";
 import { levelThemes } from "@/app/data/levelThemes";
 import { allLevelWords, findLevelWord, wordsByLevel } from "@/app/data/levelWords";
 
@@ -121,9 +123,9 @@ export default async function WordDetailPage({ params }: Props) {
 
               return (
                 <div key={character}>
-                <Link
-                  href={kanjiHref(entry)}
-                  className={`block rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
+                <ExploreButton
+                  item={`kanji:${character}`}
+                  className={`block w-full text-left rounded-lg border p-4 transition hover:shadow-md ${theme.panel} ${theme.hoverBorder}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="text-5xl font-black text-stone-950">
@@ -148,7 +150,7 @@ export default async function WordDetailPage({ params }: Props) {
                     <br />
                     <Text k="kun" />: {entry.kunyomi || <Text k="none" />}
                   </div>
-                </Link>
+                </ExploreButton>
                 <div className="mt-2">
                   <StrokeOrder kanji={character} />
                 </div>
@@ -157,6 +159,10 @@ export default async function WordDetailPage({ params }: Props) {
             })}
           </div>
         </section>
+
+        <div className="mt-6">
+          <SameSoundWords word={word} />
+        </div>
 
         {relatedWords.length ? (
           <section className="mt-6">

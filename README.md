@@ -82,6 +82,16 @@ npm run dev
 
 ---
 
+## データ / Data
+
+- 書き順・部分：[KanjiVG](https://kanjivg.tagaini.net) (Ulrich Apel, CC BY-SA 3.0)
+- 部首番号・共通の読み：[KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) (EDRDG, CC BY-SA 4.0)
+- 部首の名前：[Kanji alive](https://kanjialive.com) (CC BY 4.0)
+
+`app/data/kanjiParts.ts` はこれらから作ったもので、CC BY-SA 4.0 です。
+
+---
+
 ## 作者 / Author
 
 Aye Theingi (エー ティイソギ)

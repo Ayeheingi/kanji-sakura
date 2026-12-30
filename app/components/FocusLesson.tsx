@@ -16,10 +16,12 @@ import { saveStudyView, useStudyView } from "../data/studyView";
 import { kanjiItem, wordItem } from "../data/itemKeys";
 import BookmarkButton from "./BookmarkButton";
 import ChapterTitle from "./ChapterTitle";
+import ExploreButton, { TapWord } from "./ExploreButton";
 import LearnedButton from "./LearnedButton";
 import Meaning, { MeaningIn } from "./Meaning";
 import ReportButton from "./ReportButton";
 import WordStateMark from "./WordStateMark";
+import Relations from "./Relations";
 import RememberLevel from "./RememberLevel";
 import SiteHeader from "./SiteHeader";
 import Speak from "./Speak";
@@ -91,12 +93,7 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
             <li key={word.slug} className="rounded-3xl border border-rose-200 bg-white p-4">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <Link
-                    href={`/words/${word.slug}`}
-                    className="text-3xl font-black text-stone-950 underline decoration-rose-200 underline-offset-8"
-                  >
-                    {word.word}
-                  </Link>
+                  <TapWord word={word.word} className="text-3xl font-black text-stone-950" />
                   <div className="mt-3">
                     <Hidden hide={hideReadings}>
                       <p className="font-bold text-rose-700">{word.reading}</p>
@@ -110,6 +107,12 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
                   <div className="mt-2">
                     <WordStateMark word={word} />
                   </div>
+                  <ExploreButton
+                    item={wordItem(word)}
+                    className="min-h-11 text-sm font-black text-rose-700 underline underline-offset-4"
+                  >
+                    {text("wordDetail")}
+                  </ExploreButton>
                 </div>
                 <div className="flex shrink-0 flex-col gap-2">
                   <LearnedButton word={word} />
@@ -148,6 +151,8 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
           );
         })}
       </ul>
+      <h2 className="mb-2 mt-6 text-lg font-black text-stone-950">{text("relatedKanji")}</h2>
+      <Relations item={item} />
       <div className="mt-3">
         <ReportButton item={kanjiItem(item)} />
       </div>

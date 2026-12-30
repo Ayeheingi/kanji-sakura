@@ -1,12 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { normalize, normalizeReading } from "../data/answers";
-import { kanjiHref, kanjiList } from "../data/kanjiList";
+import { kanjiItem, wordItem } from "../data/itemKeys";
+import { radicals } from "../data/kanjiParts";
+import { kanjiList } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
-import { allLevelWords } from "../data/levelWords";
+import { allLevelWords, wordLevels, type WordLevel } from "../data/levelWords";
+import { withRadical } from "../data/relations";
+import BookmarkButton from "./BookmarkButton";
+import ExploreButton from "./ExploreButton";
 import Meaning, { MeaningIn } from "./Meaning";
+import { usePreferences } from "./PreferencesProvider";
 import { useText } from "./Text";
 
 const LIMIT = 30;
@@ -39,13 +44,29 @@ function search<T>(items: T[], score: (item: T) => number) {
 export default function KanjiOnlySearch() {
   const text = useText();
   const [query, setQuery] = useState("");
+  const [level, setLevel] = useState<WordLevel | "">("");
+  const [radical, setRadical] = useState(0);
+  const [pages, setPages] = useState(1);
+  const { language } = usePreferences();
   const value = normalize(useDeferredValue(query));
   const reading = normalizeReading(value);
+
+  // The level and the radical narrow down whatever was typed.
+  const [kanjiPool, wordPool] = useMemo(() => {
+    const inLevel = (item: { level: WordLevel }) => !level || item.level === level;
+    const kanji = (radical ? withRadical(radical) : kanjiList).filter(inLevel);
+    return [
+      kanji,
+      radical
+        ? withRadical(radical).flatMap(({ words }) => words).filter(inLevel)
+        : allLevelWords.filter(inLevel),
+    ];
+  }, [level, radical]);
 
   const kanjiMatches = useMemo(
     () =>
       value
-        ? search(kanjiList, (item) =>
+        ? search(kanjiPool, (item) =>
             value.includes(item.kanji)
               ? 0
               : rank(
@@ -55,34 +76,84 @@ export default function KanjiOnlySearch() {
                   `${item.onyomi}\u3001${item.kunyomi}`.split("\u3001"),
                 ),
           )
-        : kanjiList,
-    [reading, value],
+        : kanjiPool,
+    [kanjiPool, reading, value],
   );
 
   const wordMatches = useMemo(
     () =>
       value
-        ? search(allLevelWords, (item) =>
+        ? search(wordPool, (item) =>
             rank(value, reading, [item.word, ...item.meanings], [item.reading]),
           )
-        : allLevelWords,
-    [reading, value],
+        : wordPool,
+    [reading, value, wordPool],
   );
 
-  const kanjiResults = kanjiMatches.slice(0, value ? LIMIT : 10);
-  const wordResults = wordMatches.slice(0, value ? LIMIT : 10);
+  const limit = (value || level || radical ? LIMIT : 10) + (pages - 1) * LIMIT;
+  const kanjiResults = kanjiMatches.slice(0, limit);
+  const wordResults = wordMatches.slice(0, limit);
+
+  const more = (
+    <button
+      type="button"
+      onClick={() => setPages(pages + 1)}
+      className="mt-3 min-h-12 w-full rounded-full bg-rose-100 px-5 font-black text-rose-800"
+    >
+      {text("showMore")}
+    </button>
+  );
 
   return (
     <section className="mt-5">
       <input
         type="search"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setPages(1);
+        }}
         aria-label={text("searchTitle")}
         autoComplete="off"
         className="w-full rounded-2xl border border-rose-300 bg-white px-4 py-4 text-lg text-stone-950 outline-none transition focus:border-rose-700 focus:ring-4 focus:ring-rose-100"
         placeholder={text("searchHint")}
       />
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {(["", ...wordLevels] as const).map((item) => (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={level === item}
+            onClick={() => {
+              setLevel(item);
+              setPages(1);
+            }}
+            className={`min-h-11 rounded-full px-4 text-sm font-black ${
+              level === item ? "bg-rose-700 text-white" : "bg-rose-100 text-stone-950"
+            }`}
+          >
+            {item || text("allLevels")}
+          </button>
+        ))}
+        <select
+          aria-label={text("radical")}
+          value={radical}
+          onChange={(event) => {
+            setRadical(Number(event.target.value));
+            setPages(1);
+          }}
+          className="min-h-11 min-w-0 max-w-full rounded-full border border-rose-300 bg-white px-4 text-sm font-black text-stone-950"
+        >
+          <option value={0}>{text("anyRadical")}</option>
+          {Object.entries(radicals).map(([number, item]) => (
+            <option key={number} value={number}>
+              {Object.keys(item.shapes).join(" ")} {Object.values(item.shapes)[0]}
+              {language === "ja" ? "" : ` - ${language === "my" ? item.my : item.en}`}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {!kanjiMatches.length && !wordMatches.length ? (
         <p className="mt-6 text-center font-bold text-stone-600">
@@ -103,12 +174,12 @@ export default function KanjiOnlySearch() {
           </div>
           <div className="mt-3 grid gap-2">
             {kanjiResults.map((item) => (
-              <Link
-                key={item.kanji}
-                href={kanjiHref(item)}
-                className={`flex items-center gap-3 rounded-lg border p-3 transition ${levelThemes[item.level].panel} ${levelThemes[item.level].hoverBorder}`}
+              <div key={item.kanji} className="flex items-center gap-2">
+              <ExploreButton
+                item={kanjiItem(item)}
+                className={`flex min-w-0 flex-1 text-left items-center gap-3 rounded-lg border p-3 transition ${levelThemes[item.level].panel} ${levelThemes[item.level].hoverBorder}`}
               >
-                <span className="font-serif text-4xl font-black text-stone-950">
+                <span className="shrink-0 text-4xl font-black text-stone-950">
                   {item.kanji}
                 </span>
                 <span>
@@ -127,9 +198,12 @@ export default function KanjiOnlySearch() {
                     {[item.onyomi, item.kunyomi].filter(Boolean).join(" / ")}
                   </span>
                 </span>
-              </Link>
+              </ExploreButton>
+                <BookmarkButton item={kanjiItem(item)} className="shrink-0" />
+              </div>
             ))}
           </div>
+          {kanjiResults.length < kanjiMatches.length ? more : null}
         </div>
 
         <div>
@@ -144,12 +218,12 @@ export default function KanjiOnlySearch() {
           </div>
           <div className="mt-3 grid gap-2">
             {wordResults.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/words/${item.slug}`}
-                className={`rounded-lg border p-3 transition ${levelThemes[item.level].panel} ${levelThemes[item.level].hoverBorder}`}
+              <div key={item.slug} className="flex items-center gap-2">
+              <ExploreButton
+                item={wordItem(item)}
+                className={`min-w-0 flex-1 text-left rounded-lg border p-3 transition ${levelThemes[item.level].panel} ${levelThemes[item.level].hoverBorder}`}
               >
-                <div className="flex items-start justify-between gap-3">
+                <span className="flex items-start justify-between gap-3">
                   <span>
                     <span className="block text-xl font-black text-stone-950">
                       {item.word}
@@ -161,13 +235,16 @@ export default function KanjiOnlySearch() {
                   <span className={`rounded-md px-2 py-1 text-xs font-bold ${levelThemes[item.level].badge}`}>
                     {item.level}
                   </span>
-                </div>
-                <p className="mt-2 line-clamp-2 text-sm text-stone-600">
+                </span>
+                <span className="mt-2 block line-clamp-2 text-sm text-stone-600">
                   <Meaning of={item.meanings} />
-                </p>
-              </Link>
+                </span>
+              </ExploreButton>
+                <BookmarkButton item={wordItem(item)} className="shrink-0" />
+              </div>
             ))}
           </div>
+          {wordResults.length < wordMatches.length ? more : null}
         </div>
       </div>
     </section>

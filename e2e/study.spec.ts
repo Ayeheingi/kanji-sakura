@@ -64,7 +64,7 @@ test("the daily target counts new words of the plan only", async ({ page }) => {
 
   await page.goto("/profile");
   await expect(page.getByText("1 of 318 words")).toBeVisible();
-  await expect(page.getByText("1 of 1,816 words")).toBeVisible();
+  await expect(page.getByText("1 of 1,906 words")).toBeVisible();
   await expect(page.getByText("Kanji meanings answered right: 1 of 159")).toBeVisible();
 });
 
@@ -128,7 +128,7 @@ test("a quiz has ten questions and keeps its place", async ({ page }) => {
     .getByRole("group", { name: "Questions in one round" })
     .getByRole("button", { name: "All" })
     .click();
-  await expect(page.getByText("1 of 1,816", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 of 1,906", { exact: true })).toBeVisible();
 });
 
 test("an accepted answer keeps the review step, also after a reload", async ({ page }) => {
@@ -191,9 +191,10 @@ test("a lesson counts words, keeps its place and offers recall", async ({ page }
   await expect(page.getByText("1 of 14 kanji studied")).toBeVisible();
 
   // A look at a word, and back.
-  await page.getByRole("link", { name: "二階" }).click();
-  await page.waitForURL(/words/);
+  await page.getByRole("button", { name: "About this word" }).nth(1).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "二階" })).toBeAttached();
   await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(kanji).toHaveText("二");
 
   // Leaving the app, and Home brings the learner back.
@@ -286,7 +287,7 @@ test("meanings show only the chosen language", async ({ page }) => {
   await page.getByRole("button", { name: "English", exact: true }).click();
   for (const path of ["/study?level=N5&kanji=二", "/learn/n5/chapter/1", "/words/n5-3", "/search"]) {
     await page.goto(path);
-    await expect(page.locator("main").getByText(/two/).first()).toBeVisible();
+    await expect(page.locator("main").getByText(/two/).and(page.locator(":not(option)")).first()).toBeVisible();
     await expect(myanmar, path).toHaveCount(0);
   }
 });
@@ -408,4 +409,73 @@ test("a chapter test records its best result and is not mastery", async ({ page 
     (review) => (review as { step: number }).step,
   );
   expect(new Set(steps)).toEqual(new Set([1]));
+});
+
+test("looking around never moves the lesson", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/study?level=N1&kanji=抑");
+  const panel = page.getByRole("dialog", { name: "Look around" });
+  const shown = panel.getByRole("heading", { level: 2 });
+  const word = page.getByRole("button", { name: "制", exact: true }).first();
+  await word.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => [window.scrollY, JSON.stringify({ ...localStorage })]);
+
+  // 抑制 → 制 → 制度 → 度, then Back with the button of the phone.
+  await word.click();
+  await expect(shown).toHaveText("制");
+  await panel.getByRole("button", { name: "度", exact: true }).first().click();
+  await expect(shown).toHaveText("度");
+  await panel.getByRole("button", { name: "About this word" }).first().click();
+  await expect(panel.locator("header li")).toHaveCount(3);
+  await page.reload();
+  await expect(panel.locator("header li")).toHaveCount(3);
+  await page.goBack();
+  await expect(shown).toHaveText("度");
+  await panel.locator("header li").first().getByRole("button").click();
+  await expect(shown).toHaveText("制");
+
+  // The parts and the family of 制 open on request.
+  await panel.getByText("Parts and radical").click();
+  await expect(panel.getByText("radical: 刂", { exact: false })).toBeVisible();
+  await panel.getByText("Kanji with a shared part").click();
+  await panel.getByRole("button", { name: /^製/ }).click();
+  await expect(shown).toHaveText("製");
+  await panel.getByRole("button", { name: "Save for later" }).first().click();
+  await panel.getByRole("button", { name: "Return to the lesson" }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("抑");
+
+  // Only the bookmark and the list of things looked at are new.
+  const kept = await page.evaluate(() => ({ ...localStorage }));
+  const old = JSON.parse(before[1] as string);
+  const changed = Object.keys(kept).filter((key) => kept[key] !== old[key]);
+  expect(changed.sort()).toEqual(["kanji-sakura-bookmarks", "kanji-sakura-explored"]);
+});
+
+test("the lesson stays at the same height under the panel", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/study?level=N1&kanji=抑");
+  const word = page.getByRole("button", { name: "制", exact: true }).first();
+  await word.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(0);
+  await word.click();
+  await page.getByRole("dialog").getByRole("button", { name: "度", exact: true }).first().click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await expect(word).toBeFocused();
+});
+
+test("search narrows by level and radical", async ({ page }) => {
+  await page.goto("/search");
+  await page.getByRole("combobox", { name: "radical" }).selectOption("85");
+  await page.getByRole("button", { name: "N5", exact: true }).click();
+  const results = page.locator("main section");
+  await expect(results.getByRole("button", { name: /^水/ }).first()).toBeVisible();
+  await expect(results.getByRole("button", { name: /^海/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "All levels" }).click();
+  await page.getByRole("searchbox").fill("うみ");
+  await results.getByRole("button", { name: /^海/ }).first().click();
+  await expect(page.getByRole("dialog").getByRole("heading", { level: 2 })).toHaveText("海");
 });

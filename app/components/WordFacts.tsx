@@ -2,6 +2,7 @@
 
 import type { LevelWord } from "../data/levelWords";
 import { sentences } from "../data/sentences";
+import { TapWord } from "./ExploreButton";
 import Meaning, { MeaningIn } from "./Meaning";
 import Speak from "./Speak";
 
@@ -12,7 +13,7 @@ export default function WordFacts({ word }: { word: LevelWord }) {
   return (
     <div className="leading-7">
       <p>
-        <span className="text-2xl font-black text-stone-950">{word.word}</span>{" "}
+        <TapWord word={word.word} className="text-2xl font-black text-stone-950" />{" "}
         <span className="font-bold text-rose-700">{word.reading}</span>{" "}
         <Speak say={word.reading} className="align-middle" />
       </p>

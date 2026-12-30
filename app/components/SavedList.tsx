@@ -7,7 +7,9 @@ import { kanjiItem, wordItem } from "../data/itemKeys";
 import { findKanji } from "../data/kanjiList";
 import { lessonHref } from "../data/lesson";
 import { allLevelWords } from "../data/levelWords";
+import { clearExplored, useExplored } from "../data/explore";
 import BookmarkButton from "./BookmarkButton";
+import ExploreButton from "./ExploreButton";
 import Meaning from "./Meaning";
 import { useText } from "./Text";
 
@@ -26,9 +28,12 @@ export default function SavedList() {
 
   if (!kanji.length && !words.length) {
     return (
-      <p className="mt-5 rounded-3xl border border-rose-200 bg-white p-5 leading-7 text-stone-700">
-        {text("savedEmpty")}
-      </p>
+      <>
+        <p className="mt-5 rounded-3xl border border-rose-200 bg-white p-5 leading-7 text-stone-700">
+          {text("savedEmpty")}
+        </p>
+        <Explored />
+      </>
     );
   }
 
@@ -73,8 +78,41 @@ export default function SavedList() {
           </ul>
         </section>
       ) : null}
+      <Explored />
     </>
   );
+}
+
+// The way back to something seen while looking around.
+function Explored() {
+  const text = useText();
+  const items = Object.keys(useExplored());
+
+  return items.length ? (
+    <details className="mt-6 rounded-3xl border border-rose-200 bg-white p-4">
+      <summary className="min-h-11 cursor-pointer py-2 font-black leading-7">
+        {text("exploredTitle")} ({items.length})
+      </summary>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {items.map((item) => (
+          <ExploreButton
+            key={item}
+            item={item}
+            className="min-h-11 rounded-full bg-rose-50 px-4 text-xl font-black hover:bg-rose-100"
+          >
+            {item.slice(item.indexOf(":") + 1)}
+          </ExploreButton>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={clearExplored}
+        className="mt-3 min-h-11 text-sm font-black text-rose-700 underline underline-offset-4"
+      >
+        {text("clearList")}
+      </button>
+    </details>
+  ) : null;
 }
 
 export function SavedLink() {

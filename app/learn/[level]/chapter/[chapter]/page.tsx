@@ -4,6 +4,7 @@ import ChapterTitle from "@/app/components/ChapterTitle";
 import StrokeOrder from "@/app/components/StrokeOrder";
 import BookmarkButton from "@/app/components/BookmarkButton";
 import Meaning, { MeaningIn } from "@/app/components/Meaning";
+import ExploreButton from "@/app/components/ExploreButton";
 import LearnedMark from "@/app/components/LearnedMark";
 import RememberLevel from "@/app/components/RememberLevel";
 import SiteHeader from "@/app/components/SiteHeader";
@@ -178,9 +179,12 @@ export default async function LearnChapterPage({ params }: Props) {
               >
                 <div className="flex items-start gap-4">
                   <div className="shrink-0 text-center">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-rose-100 text-5xl font-black text-stone-950">
+                    <ExploreButton
+                      item={kanjiItem(group)}
+                      className="flex h-20 w-20 items-center justify-center rounded-lg bg-rose-100 text-5xl font-black text-stone-950 hover:bg-rose-200"
+                    >
                       {group.kanji}
-                    </div>
+                    </ExploreButton>
                     <BookmarkButton item={kanjiItem(group)} className="mt-2" />
                   </div>
                   <div className="min-w-0 flex-1">

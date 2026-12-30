@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookmarkButton from "@/app/components/BookmarkButton";
@@ -18,6 +19,7 @@ import Text from "@/app/components/Text";
 import { wordItem } from "@/app/data/itemKeys";
 import { findKanji } from "@/app/data/kanjiList";
 import { levelThemes } from "@/app/data/levelThemes";
+import { pageMetadata } from "@/app/data/site";
 import { allLevelWords, findLevelWord, wordsByLevel } from "@/app/data/levelWords";
 
 type Props = {
@@ -30,6 +32,17 @@ export function generateStaticParams() {
   return allLevelWords.map((item) => ({
     id: item.slug,
   }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const word = findLevelWord((await params).id);
+  if (!word) return {};
+
+  return pageMetadata(
+    `/words/${word.slug}/`,
+    `${word.word} (${word.reading}) – JLPT ${word.level}`,
+    `${word.word} (${word.reading}): ${word.meaning}. JLPT ${word.level} word with stroke order, English and Myanmar meanings.`,
+  );
 }
 
 export default async function WordDetailPage({ params }: Props) {

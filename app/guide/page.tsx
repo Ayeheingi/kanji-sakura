@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import GuideContent from "../components/GuideContent";
 import SiteHeader from "../components/SiteHeader";
+import { pageMetadata } from "../data/site";
 
-export const metadata: Metadata = {
-  title: "How to Study",
-  description: "A simple way to learn JLPT kanji a little every day, from N5 to N1.",
-};
+export const metadata = pageMetadata(
+  "/guide/",
+  "How to Study",
+  "A simple way to learn JLPT kanji a little every day, from N5 to N1.",
+);
 
 export default function GuidePage() {
   return (

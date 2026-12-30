@@ -7,6 +7,7 @@ import OfflineSetup from "./components/OfflineSetup";
 import { PreferencesProvider } from "./components/PreferencesProvider";
 import UndoNote from "./components/UndoNote";
 import { ApplyTextSize } from "./components/TextSize";
+import { SITE_URL } from "./data/site";
 import "./globals.css";
 
 const rounded = M_PLUS_Rounded_1c({
@@ -30,6 +31,7 @@ const myanmar = Noto_Sans_Myanmar({
 const applyTheme = `try{var t=localStorage.getItem("kanji-sakura-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.dataset.textSize=JSON.parse(localStorage.getItem("kanji-sakura-view")||"{}").size||"normal";if(localStorage.getItem("kanji-sakura-level")||localStorage.getItem("kanji-sakura-plan"))document.documentElement.dataset.known="1"}catch(e){}`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Kanji Sakura | JLPT Kanji Learning",
     template: "%s | Kanji Sakura",
@@ -61,6 +63,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ja_JP",
     siteName: "Kanji Sakura",
+    images: [`${SITE_URL}/icons/icon-512.png`],
   },
 };
 

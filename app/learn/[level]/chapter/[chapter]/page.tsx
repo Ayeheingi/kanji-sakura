@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ChapterTitle from "@/app/components/ChapterTitle";
@@ -12,7 +13,10 @@ import ViewSwitch from "@/app/components/ViewSwitch";
 import Text from "@/app/components/Text";
 import { kanjiItem } from "@/app/data/itemKeys";
 import { jlptLevels, type JLPTLevel } from "@/app/data/kanjiData";
+import { chapterTitles } from "@/app/data/chapterTitles";
+import { kanjiList } from "@/app/data/kanjiList";
 import { levelThemes } from "@/app/data/levelThemes";
+import { pageMetadata } from "@/app/data/site";
 import {
   type LevelWord,
   wordLevels,
@@ -114,6 +118,21 @@ export function generateStaticParams() {
       chapter: String(chapter.chapter),
     }));
   });
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { level: levelParam, chapter: chapterParam } = await params;
+  const level = normalizeLevel(levelParam);
+  const chapter = Number(chapterParam);
+  const kanji = kanjiList.filter((item) => item.level === level && item.chapter === chapter);
+  if (!level || kanji.length === 0) return {};
+
+  const title = chapterTitles[level]?.[chapter - 1];
+  return pageMetadata(
+    `/learn/${level.toLowerCase()}/chapter/${chapter}/`,
+    `JLPT ${level} Kanji ${chapter}${title ? `: ${title.en}` : ""}`,
+    `${kanji.map((item) => item.kanji).join(" ")} – JLPT ${level} kanji${title ? ` (${title.my})` : ""} with readings, words and English and Myanmar meanings.`,
+  );
 }
 
 export default async function LearnChapterPage({ params }: Props) {

@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import KanjiOnlySearch from "../components/KanjiOnlySearch";
 import SiteHeader from "../components/SiteHeader";
 import Text from "../components/Text";
 import { kanjiList } from "../data/kanjiList";
 import { allLevelWords } from "../data/levelWords";
+import { pageMetadata } from "../data/site";
 
-export const metadata: Metadata = {
-  title: "Search Kanji and Words",
-  description:
-    "Search JLPT kanji, Japanese readings, English meanings, Myanmar meanings and vocabulary from N5 to N1.",
-};
+export const metadata = pageMetadata(
+  "/search/",
+  "Search Kanji and Words",
+  "Search JLPT kanji, Japanese readings, English meanings, Myanmar meanings and vocabulary from N5 to N1.",
+);
 
 export default function SearchPage() {
   return (

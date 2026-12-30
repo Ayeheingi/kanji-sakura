@@ -1,4 +1,7 @@
 import { share, type TestResult } from "./chapterTests";
+import { joinCollections } from "./collections";
+import { joinNotes } from "./notes";
+import { joinSkills } from "./skills";
 import { isRecord } from "./store";
 
 export type Saved = Record<string, unknown>;
@@ -89,5 +92,14 @@ export const savedParts: {
         ? local
         : remote,
   },
+  { name: "skills", key: "kanji-sakura-skills", resolve: joinSkills },
+  {
+    name: "mistakes",
+    key: "kanji-sakura-mistakes",
+    resolve: (local, remote) =>
+      isRecord(local) && isRecord(remote) && Number(local.at) > Number(remote.at) ? local : remote,
+  },
+  { name: "notes", key: "kanji-sakura-notes", resolve: joinNotes },
+  { name: "collections", key: "kanji-sakura-collections", resolve: joinCollections },
   { name: "settings", key: "kanji-sakura-settings", resolve: keepAccount },
 ];

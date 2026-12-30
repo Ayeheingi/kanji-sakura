@@ -19,6 +19,7 @@ import ChapterTitle from "./ChapterTitle";
 import ExploreButton, { TapWord } from "./ExploreButton";
 import LearnedButton from "./LearnedButton";
 import Meaning, { MeaningIn } from "./Meaning";
+import NoteEditor from "./NoteEditor";
 import ReportButton from "./ReportButton";
 import WordStateMark from "./WordStateMark";
 import Relations from "./Relations";
@@ -82,6 +83,9 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
               ))}
             </dl>
           </Hidden>
+        </div>
+        <div className="mt-3">
+          <NoteEditor item={kanjiItem(item)} cover={hideMeanings || hideReadings} />
         </div>
       </section>
 

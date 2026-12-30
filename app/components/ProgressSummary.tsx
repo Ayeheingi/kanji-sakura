@@ -15,7 +15,8 @@ import {
   quizModes,
 } from "../data/progress";
 import { useReviews } from "../data/reviews";
-import { countRemembered } from "../data/wordState";
+import { useSkills } from "../data/skills";
+import { countMastered, countRemembered } from "../data/wordState";
 import { useText } from "./Text";
 
 const modes = quizModes;
@@ -24,6 +25,7 @@ export default function ProgressSummary() {
   const text = useText();
   const progress = useProgress();
   const reviews = useReviews();
+  const skills = useSkills();
   const [asking, setAsking] = useState(false);
 
   return (
@@ -67,6 +69,14 @@ export default function ProgressSummary() {
                 {text("rememberedN", {
                   n: countRemembered(progress, reviews, wordsByLevel[level]),
                 })}
+                {countMastered(progress, reviews, skills, wordsByLevel[level]) ? (
+                  <>
+                    <br />
+                    {text("mastered", {
+                      n: countMastered(progress, reviews, skills, wordsByLevel[level]),
+                    })}
+                  </>
+                ) : null}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link

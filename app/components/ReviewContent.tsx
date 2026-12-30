@@ -7,6 +7,7 @@ import { allLevelWords } from "../data/levelWords";
 import { countMistakes, useProgress, type QuizMode } from "../data/progress";
 import { dueWords, useReviews } from "../data/reviews";
 import type { UiKey } from "../data/uiText";
+import { useSkills, weakestSkill, type Skill } from "../data/skills";
 import { DueCard } from "./StudyCards";
 import { useText } from "./Text";
 
@@ -20,6 +21,13 @@ const modes: { mode: QuizMode; label: UiKey }[] = [
   { mode: "kanji-meaning", label: "modeKanji" },
 ];
 
+const askedIn: Record<Exclude<Skill, "writing">, QuizMode> = {
+  shape: "kanji-choice",
+  reading: "word-reading",
+  meaning: "word-meaning",
+  context: "sentence-fill",
+};
+
 const card = "rounded-3xl border border-rose-200 bg-white p-5";
 
 export default function ReviewContent() {
@@ -30,6 +38,7 @@ export default function ReviewContent() {
   const level = useCurrentLevel() || "N5";
   const due = dueWords(useReviews(), today).length;
   const learned = newWords(days, today, allLevelWords).length;
+  const weakest = weakestSkill(useSkills());
   const mistakes = modes
     .map((item) => ({ ...item, count: countMistakes(progress, level, item.mode) }))
     .filter(({ count }) => count > 0);
@@ -65,6 +74,27 @@ export default function ReviewContent() {
         </section>
       ) : null}
 
+      {weakest ? (
+        <section className={card}>
+          <h2 className="text-xl font-black leading-8">
+            {text("weakTitle", { skill: text(`skill_${weakest.skill}`) })}
+          </h2>
+          <p className="mt-1 leading-7 text-stone-600">
+            {text("weakText", { n: weakest.weak, total: weakest.asked })}
+          </p>
+          <Link
+            href={
+              weakest.skill === "writing"
+                ? "/write?list=weak-writing"
+                : `/quiz?mode=${askedIn[weakest.skill]}&source=notebook&kanji=weak-${weakest.skill}`
+            }
+            className="mt-3 inline-block rounded-full border border-rose-200 px-5 py-3 text-sm font-black hover:bg-rose-50"
+          >
+            {text("practiseNow")}
+          </Link>
+        </section>
+      ) : null}
+
       <section className={card}>
         <h2 className="text-xl font-black">{text("mistakesTitle", { level })}</h2>
         {mistakes.length ? (
@@ -84,6 +114,12 @@ export default function ReviewContent() {
         ) : (
           <p className="mt-2 leading-7 text-stone-600">{text("noMistakes")}</p>
         )}
+        <Link
+          href="/saved?list=mistakes"
+          className="mt-2 inline-block py-3 text-sm font-black text-rose-700 underline underline-offset-4"
+        >
+          {text("openLists")}
+        </Link>
       </section>
     </div>
   );

@@ -11,7 +11,8 @@ service cloud.firestore {
       allow read, delete: if isOwner();
       allow create, update: if isOwner()
         && part in ['profile', 'plan', 'progress', 'days', 'reviews',
-                    'lesson', 'bookmarks', 'settings', 'difficult', 'tests']
+                    'lesson', 'bookmarks', 'settings', 'difficult', 'tests',
+                    'skills', 'mistakes', 'notes', 'collections']
         && request.resource.data.keys().hasOnly(['text', 'updated'])
         && request.resource.data.text is string
         && request.resource.data.text.size() < 900000

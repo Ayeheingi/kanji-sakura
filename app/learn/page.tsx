@@ -163,7 +163,7 @@ function LearnContent() {
               { href: `/practice?level=${selectedLevel}`, icon: "practice" as const, label: t("practice") },
               { href: `/quiz?mode=word-reading&level=${selectedLevel}`, icon: "quiz" as const, label: t("quiz") },
               { href: "/plan", icon: "plan" as const, label: text("planTitle") },
-              { href: "/saved", icon: "bookmark" as const, label: text("savedTitle") },
+              { href: "/saved", icon: "bookmark" as const, label: text("notebookTitle") },
             ].map((item) => (
               <Link
                 key={item.icon}

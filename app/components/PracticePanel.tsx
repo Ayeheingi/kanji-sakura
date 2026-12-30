@@ -131,7 +131,7 @@ export default function PracticePanel({
     }));
     if (field === "meaning") {
       setBefore(readBefore(kanjiKey(current.kanji)));
-      saveResult(kanjiKey(current.kanji), correct);
+      saveResult(kanjiKey(current.kanji), correct, answer);
     }
   }
 

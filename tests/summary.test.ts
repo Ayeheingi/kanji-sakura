@@ -26,7 +26,7 @@ test("only an item marked difficult starts its reviews again", () => {
   markItem(today, "word:二階", "good");
   expect(saved("reviews")).toEqual(reviews);
   markItem(today, "word:二つ", "hard");
-  expect(saved("reviews")).toEqual({ ...reviews, 二つ: { step: 0, due: "2026-12-31" } });
+  expect(saved("reviews")).toEqual({ ...reviews, 二つ: { step: 0, due: "2026-12-31", miss: 1 } });
   expect(Object.keys(saved("difficult"))).toEqual(["word:二つ"]);
   markItem(today, "word:二つ", "good");
   expect(saved("difficult")).toEqual({});

@@ -5,6 +5,7 @@ import AppUpdate from "./components/AppUpdate";
 import ExplorePanel from "./components/ExplorePanel";
 import OfflineSetup from "./components/OfflineSetup";
 import { PreferencesProvider } from "./components/PreferencesProvider";
+import UndoNote from "./components/UndoNote";
 import { ApplyTextSize } from "./components/TextSize";
 import "./globals.css";
 
@@ -87,6 +88,7 @@ export default function RootLayout({
         <PreferencesProvider>
           {children}
           <ExplorePanel />
+          <UndoNote />
           <ApplyTextSize />
           <AppUpdate />
         </PreferencesProvider>

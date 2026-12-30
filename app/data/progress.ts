@@ -11,6 +11,21 @@ import {
   startReview,
   type Reviews,
 } from "./reviews";
+import {
+  clearMistakes,
+  readMistake,
+  recordMistake,
+  restoreMistake,
+  type Mistake,
+} from "./mistakes";
+import {
+  clearSkills,
+  readItemSkills,
+  recordSkill,
+  restoreItemSkills,
+  type ItemSkills,
+  type Skill,
+} from "./skills";
 import { createStore, isRecord } from "./store";
 
 export type QuizMode =
@@ -42,7 +57,28 @@ const store = createStore<Progress>("kanji-sakura-progress", {}, (value) =>
 export const useProgress = store.use;
 
 // How a question stood before an answer, so that a result can be taken back.
-export type Before = { result: boolean | null; review: Reviews[string] | null };
+export type Before = {
+  result: boolean | null;
+  review: Reviews[string] | null;
+  mistake?: Mistake | null;
+  skills?: ItemSkills | null;
+};
+
+// What a question can show. Marks ("known:") show nothing.
+const skillOf: Partial<Record<string, Skill>> = {
+  "word-reading": "reading",
+  "reading-choice": "reading",
+  "word-meaning": "meaning",
+  "meaning-choice": "meaning",
+  "kanji-meaning": "meaning",
+  "kanji-choice": "shape",
+  "sentence-fill": "context",
+  writing: "writing",
+};
+
+const modeOf = (key: string) => key.slice(0, key.indexOf(":"));
+const skillItem = (key: string) =>
+  `${["kanji-meaning", "writing"].includes(modeOf(key)) ? "kanji" : "word"}:${itemOf(key)}`;
 
 const itemOf = (key: string) => key.slice(key.indexOf(":") + 1);
 
@@ -50,6 +86,8 @@ export function readBefore(key: string): Before {
   return {
     result: store.read()[key] ?? null,
     review: readReview(itemOf(key)),
+    mistake: readMistake(key),
+    skills: readItemSkills(skillItem(key)),
   };
 }
 
@@ -63,6 +101,8 @@ export function acceptResult(key: string, before: Before | null) {
       next[key] = before.result;
     }
     store.write(next);
+    restoreMistake(key, before.mistake ?? null);
+    restoreItemSkills(skillItem(key), before.skills ?? null);
     if (key.startsWith("word-")) {
       restoreReview(itemOf(key), before.review);
     }
@@ -70,7 +110,24 @@ export function acceptResult(key: string, before: Before | null) {
   saveResult(key, true);
 }
 
-export function saveResult(key: string, correct: boolean) {
+function recordEvidence(key: string, correct: boolean, given: string) {
+  const skill = skillOf[modeOf(key)];
+  if (skill) {
+    recordSkill(skillItem(key), skill, correct);
+    recordMistake(key, correct, given);
+  }
+}
+
+// Written from memory, without the guide. It says something about the hand, not
+// about knowing the word, so it moves no review.
+export function saveWriting(kanji: string, correct: boolean) {
+  recordEvidence(`writing:${kanji}`, correct, "");
+  if (correct) {
+    recordToday(kanji, "kanji");
+  }
+}
+
+export function saveResult(key: string, correct: boolean, given = "") {
   const saved = store.read();
   const next = { ...saved, [key]: correct };
   const item = itemOf(key);
@@ -84,6 +141,7 @@ export function saveResult(key: string, correct: boolean) {
   }
 
   store.write(next);
+  recordEvidence(key, correct, given);
   if (correct) {
     recordToday(
       item,
@@ -102,6 +160,8 @@ export function clearProgress() {
   store.write({});
   clearDays();
   clearReviews();
+  clearMistakes();
+  clearSkills();
 }
 
 // Keys use the text itself, so they stay right when chapters are reordered.

@@ -103,6 +103,8 @@ test("place, bookmarks and settings reach a second device, and a report is sent"
   await phone.getByRole("button", { name: "Myanmar", exact: true }).click();
   await phone.goto("/study?level=N5&kanji=三");
   await phone.getByRole("button", { name: "三: Save for later", exact: true }).click();
+  await phone.getByRole("button", { name: "Add a note" }).click();
+  await phone.getByLabel("My note").fill("three lines");
   await phone.getByRole("button", { name: "Next", exact: true }).click();
   await expect(phone.getByRole("heading", { level: 1 })).toHaveText("四");
 
@@ -134,7 +136,8 @@ test("place, bookmarks and settings reach a second device, and a report is sent"
   await computer.goto("/study?level=N5");
   await expect(computer.getByRole("heading", { level: 1 })).toHaveText("四");
   await computer.goto("/saved");
-  await expect(computer.getByRole("heading", { name: "1 kanji" })).toBeVisible();
+  await expect(computer.getByRole("button", { name: /^All saved 1/ })).toBeVisible();
+  await expect(computer.getByText("three lines")).toBeVisible();
 
   // Deleting the account takes the reports with it.
   await computer.goto("/profile");
@@ -147,7 +150,7 @@ test("place, bookmarks and settings reach a second device, and a report is sent"
 test("without the newest rules the rest is saved and signing out works", async ({ browser }) => {
   const page = await (await browser.newContext()).newPage();
   await page.route(/127\.0\.0\.1:8080/, async (route) => {
-    if (/saves\/(lesson|bookmarks|settings|difficult|tests)/.test(route.request().postData() ?? "")) {
+    if (/saves\/(lesson|bookmarks|settings|difficult|tests|skills|mistakes|notes|collections)/.test(route.request().postData() ?? "")) {
       await route.fulfill({
         status: 403,
         json: { error: { code: 403, message: "no", status: "PERMISSION_DENIED" } },

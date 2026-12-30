@@ -116,8 +116,10 @@ export function DueCard() {
       </span>
       <div className="min-w-0">
         <p className="font-black text-stone-950">{text("dueTitle", { n: count })}</p>
-        <p className="mt-1 text-sm leading-6 text-stone-600">{text("dueText")}</p>
-        <Link href="/quiz?mode=word-meaning&source=due" className={`mt-3 ${mainButton}`}>
+        <p className="mt-1 text-sm leading-6 text-stone-600">
+          {text(count > 20 ? "dueCalm" : "dueText")}
+        </p>
+        <Link href="/quiz?mode=mixed&source=due" className={`mt-3 ${mainButton}`}>
           {text("reviewNow")}
         </Link>
       </div>

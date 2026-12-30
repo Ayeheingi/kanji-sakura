@@ -4,6 +4,7 @@ import { createStore, isRecord } from "./store";
 
 // today = the words studied today, or the next ones of the study plan
 // due = words to review again, picked = the kanji in `kanji`
+// notebook = one list of My Notebook, its id in `kanji`
 // test = the test at the end of a chapter
 export type Source =
   | "all"
@@ -14,6 +15,7 @@ export type Source =
   | "today"
   | "due"
   | "picked"
+  | "notebook"
   | "test";
 
 export type RoundMode = QuizMode | "mixed";
@@ -25,11 +27,11 @@ export type Settings = {
   shuffled: boolean;
   source: Source;
   size: number; // questions in one round, 0 = all of them
-  kanji: string; // for "picked"
+  kanji: string; // for "picked", or the list of "notebook"
 };
 
 export const sources: Source[] = [
-  "all", "studied", "difficult", "saved", "mistakes", "today", "due", "picked", "test",
+  "all", "studied", "difficult", "saved", "mistakes", "today", "due", "picked", "notebook", "test",
 ];
 export const sizes = [5, 10, 20, 50, 0];
 export const DEFAULT_SIZE = 10;

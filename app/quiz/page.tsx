@@ -4,18 +4,23 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import BookmarkButton from "../components/BookmarkButton";
+import NoteEditor from "../components/NoteEditor";
 import Meaning from "../components/Meaning";
 import RememberLevel from "../components/RememberLevel";
 import SiteHeader from "../components/SiteHeader";
 import WordFacts from "../components/WordFacts";
 import Text, { ChapterOptions, useText } from "../components/Text";
-import { useBookmarks, type Bookmarks } from "../data/bookmarks";
+import { useBookmarks } from "../data/bookmarks";
+import { useCollections } from "../data/collections";
 import { isSubmitKey } from "../data/answers";
 import { isPassed, saveTest, share, testKey, TEST_SIZE, useTests } from "../data/chapterTests";
 import { newWords, useDays, useToday, type Days } from "../data/days";
 import { useCurrentLevel } from "../data/level";
-import { difficultWords, useDifficult, type Difficult } from "../data/difficult";
+import { difficultWords, useDifficult } from "../data/difficult";
 import { wordItem } from "../data/itemKeys";
+import { openMistakes, useMistakes } from "../data/mistakes";
+import { itemOfQuestion, notebookItems, wordsOfItems, type NotebookData } from "../data/notebook";
+import { useNotes } from "../data/notes";
 import { newToday, newWordsOf, usePlan, wordsToLearn, type Plan } from "../data/plan";
 import { dueWords, useReviews, type Reviews } from "../data/reviews";
 import { canAsk, findWord, getQuestion, mixedKeys } from "../data/questions";
@@ -39,7 +44,6 @@ import {
   saveResult,
   useProgress,
   wordKey,
-  type Progress,
   type QuizMode,
 } from "../data/progress";
 import {
@@ -56,6 +60,7 @@ import {
   type Settings,
   type Source,
 } from "../data/quizRound";
+import { weakerSkill, useSkills } from "../data/skills";
 import { useSettings } from "../data/settings";
 import type { UiKey } from "../data/uiText";
 
@@ -71,7 +76,8 @@ const modes: { value: RoundMode; label: UiKey }[] = [
 ];
 
 // Picking from four can be a guess, so only typed answers move a review on.
-const typedWordModes: RoundMode[] = ["word-reading", "word-meaning"];
+// "mixed" asks the reading or the meaning, whichever the learner knows less.
+const dueModes: RoundMode[] = ["mixed", "word-reading", "word-meaning"];
 
 const choiceTitles: Partial<Record<QuizMode, UiKey>> = {
   "reading-choice": "pickReading",
@@ -80,10 +86,7 @@ const choiceTitles: Partial<Record<QuizMode, UiKey>> = {
   "sentence-fill": "pickWord",
 };
 
-type Saved = {
-  difficult: Difficult;
-  bookmarks: Bookmarks;
-  progress: Progress;
+type Saved = NotebookData & {
   reviews: Reviews;
   plan: Plan | null;
   days: Days;
@@ -105,6 +108,10 @@ function getWords({ level, mode, source, kanji }: Settings, saved: Saved): Level
       );
     case "picked":
       return words.filter((word) => kanji.includes(word.sourceKanji ?? "-"));
+  }
+
+  if (source === "notebook") {
+    return wordsOfItems(notebookItems(kanji, saved));
   }
 
   if (source === "due") {
@@ -140,7 +147,29 @@ function getWords({ level, mode, source, kanji }: Settings, saved: Saved): Level
 function getKeys(settings: Settings, saved: Saved): string[] {
   const { level, mode, source, chapter } = settings;
   const inChapter = (item: { chapter?: number }) =>
-    source === "today" || source === "due" || chapter === 0 || (item.chapter ?? 1) === chapter;
+    source === "today" || source === "due" || source === "notebook" || chapter === 0 || (item.chapter ?? 1) === chapter;
+
+  // The most urgent words come first, so these are never shuffled.
+  if (source === "due") {
+    return getWords(settings, saved).map((word, index) =>
+      wordKey(
+        mode !== "mixed"
+          ? mode
+          : weakerSkill(saved.skills[wordItem(word)], ["reading", "meaning"], index) === "reading"
+            ? "word-reading"
+            : "word-meaning",
+        word,
+      ),
+    );
+  }
+
+  // Mistakes are asked again in the same way. Writing has its own page.
+  if (source === "notebook" && mode === "mixed" && settings.kanji === "mistakes") {
+    const wrong = openMistakes(saved.mistakes, saved.progress)
+      .map(([key]) => key)
+      .filter((key) => !key.startsWith("writing:") && getQuestion(key, "both"));
+    return settings.shuffled ? shuffle(wrong) : wrong;
+  }
 
   if (source === "mistakes") {
     const wrong = (mode === "mixed" ? quizModes : [mode])
@@ -194,7 +223,7 @@ function getSettings(params: URLSearchParams, current: WordLevel | ""): Settings
     mode:
       source === "test"
         ? "mixed"
-        : !mode || (source === "due" && !typedWordModes.includes(mode))
+        : !mode || (source === "due" && !dueModes.includes(mode))
           ? "word-reading"
           : mode,
     chapter: Number(params.get("chapter")) || 0,
@@ -250,7 +279,16 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   const difficult = useDifficult();
   const bookmarks = useBookmarks();
   const tests = useTests();
-  const saved = { progress, reviews, plan, days, today, difficult, bookmarks };
+  const mistakeList = useMistakes();
+  const collections = useCollections();
+  const notes = useNotes();
+  const skills = useSkills();
+  const saved = {
+    mistakes: mistakeList,
+    collections,
+    notes,
+    skills,
+    progress, reviews, plan, days, today, difficult, bookmarks };
   const [round, setRound] = useState<Round>(
     () => openRound(address, today) ?? newRound(initial, getKeys(initial, saved)),
   );
@@ -265,7 +303,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   const { settings, index, answer, checked, accepted, score } = round;
   const { level, mode, source, chapter } = settings;
   const isTest = source === "test";
-  const readySource = source === "due" || source === "today" || source === "picked" || isTest;
+  const readySource = source === "due" || source === "today" || source === "picked" || source === "notebook" || isTest;
   const theme = levelThemes[level];
   const length = roundLength(round);
   const key = index < length ? round.keys[round.from + index] : undefined;
@@ -277,7 +315,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   const left = questionsAfter(round);
   const nextLength = settings.size ? Math.min(settings.size, left) : left;
   const modeChoices = modes.filter(
-    (item) => source !== "due" || typedWordModes.includes(item.value),
+    (item) => source !== "due" || dueModes.includes(item.value),
   );
 
   function start(changes: Partial<Settings> = {}) {
@@ -299,7 +337,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
       score: { right: score.right + (right ? 1 : 0), total: score.total + 1 },
       wrong: right ? round.wrong : [...round.wrong, question.key],
     });
-    saveResult(question.key, right);
+    saveResult(question.key, right, value);
   }
 
   // Typed meanings can be right in many ways, so the learner has the last word.
@@ -339,7 +377,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={level} />
-      {source !== "due" ? <RememberLevel level={level} /> : null}
+      {source !== "due" && source !== "notebook" ? <RememberLevel level={level} /> : null}
       <div className="mx-auto max-w-4xl px-5 py-6 md:px-8">
         <header className="flex flex-wrap items-center justify-between gap-3 py-4">
           <h1 className={`text-3xl font-black md:text-5xl ${theme.text}`}>
@@ -364,6 +402,8 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                 ? text("dueToday", { n: due })
                 : source === "today"
                   ? text("todaysRound")
+                  : source === "notebook"
+                    ? text("source_notebook")
                   : [
                       source === "all" ? "" : text(`source_${source}`),
                       chapter ? text("chapterN", { n: chapter }) : text("allChapters"),
@@ -408,6 +448,9 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                   label: text("mistakesOnly", { n: mistakes }),
                 },
                 { value: "due", label: text("dueToday", { n: due }) },
+                ...(source === "notebook"
+                  ? [{ value: "notebook" as const, label: text("source_notebook") }]
+                  : []),
                 ...(plan || source === "today"
                   ? [{ value: "today" as const, label: text("todaysRound") }]
                   : []),
@@ -417,7 +460,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                 start({
                   source: value,
                   mode:
-                    (value === "due" && !typedWordModes.includes(mode)) ||
+                    (value === "due" && !dueModes.includes(mode)) ||
                     (value !== "all" && value !== "mistakes" && mode === "kanji-meaning")
                       ? "word-reading"
                       : mode,
@@ -433,6 +476,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               value={String(settings.size)}
               onChange={(value) => start({ size: Number(value) })}
             />
+            {source !== "due" ? (
             <Choices
               label={text("order")}
               options={[
@@ -442,6 +486,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               value={settings.shuffled ? "shuffled" : "order"}
               onChange={(value) => start({ shuffled: value === "shuffled" })}
             />
+            ) : null}
             {!readySource && source !== "mistakes" ? (
               <label className="block text-sm font-black text-stone-500 md:col-span-2">
                 {text("chooseChapter")}
@@ -596,6 +641,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               </div>
 
               {checked ? (
+                <>
                 <div className="mt-4 flex items-start justify-between gap-3 border-t border-rose-100 pt-4">
                   <div className="min-w-0">
                     {question.word ? <WordFacts word={question.word} /> : null}
@@ -608,6 +654,10 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                   </div>
                   <BookmarkButton item={question.item} className="shrink-0" />
                 </div>
+                <div className="mt-3">
+                  <NoteEditor key={question.key} item={question.item} />
+                </div>
+                </>
               ) : null}
             </div>
           </section>
@@ -654,13 +704,14 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                   {text("wrongList", { n: round.wrong.length })}
                 </h3>
                 <ul className="mt-3 grid gap-2">
-                  {[...new Set(round.wrong.map((item) => item.slice(item.indexOf(":") + 1)))].map(
-                    (item) => {
+                  {[...new Set(round.wrong.map(itemOfQuestion))].map(
+                    (question) => {
+                      const item = question.slice(question.indexOf(":") + 1);
                       const word = findWord(item);
-                      const kanji = mode === "kanji-meaning" ? findKanji(item) : undefined;
+                      const kanji = question.startsWith("kanji:") ? findKanji(item) : undefined;
                       const href = kanji ? kanjiHref(kanji) : word ? `/words/${word.slug}` : "/search";
                       return (
-                        <li key={item}>
+                        <li key={question}>
                           <Link
                             href={href}
                             className="block rounded-2xl bg-rose-50 px-4 py-3 leading-7 hover:bg-rose-100"

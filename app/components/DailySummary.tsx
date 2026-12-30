@@ -213,6 +213,9 @@ export default function DailySummary() {
         >
           {text("startExercises")}
         </Link>
+        <Link href="/write?today=1" className={lightButton}>
+          {text("writeTitle")}
+        </Link>
         {good.length + hard.length ? (
           <button
             type="button"

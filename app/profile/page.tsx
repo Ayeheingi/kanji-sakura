@@ -5,7 +5,7 @@ import SiteHeader from "../components/SiteHeader";
 import { DueCard, ExamCard, StreakCard, TodayCard } from "../components/StudyCards";
 import TextSizeChoice from "../components/TextSize";
 import MeaningChoice from "../components/MeaningChoice";
-import { SavedLink } from "../components/SavedList";
+import { SavedLink } from "../components/Notebook";
 import Text from "../components/Text";
 
 export const metadata: Metadata = {

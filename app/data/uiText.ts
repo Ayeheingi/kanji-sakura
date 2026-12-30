@@ -1612,6 +1612,506 @@ export const uiText = {
     ja: "もっと見る",
     my: "ထပ်ပြမယ်",
   },
+  state_mastered: {
+    en: "Mastered",
+    ja: "習得",
+    my: "ကျွမ်းကျင်ပြီ",
+  },
+  notebookTitle: {
+    en: "My Notebook",
+    ja: "マイノート",
+    my: "ကိုယ်ပိုင် မှတ်စုစာအုပ်",
+  },
+  notebookIntro: {
+    en: "Only you can see this. Saving something or writing a note does not count as studying.",
+    ja: "見られるのはあなただけです。保存やメモは学習した数に入りません。",
+    my: "ဒါကို ကိုယ်တစ်ယောက်တည်းပဲ မြင်ရပါတယ်။ မှတ်သားတာ၊ မှတ်စုရေးတာကို လေ့လာပြီးအဖြစ် မရေတွက်ပါ။",
+  },
+  list_saved: {
+    en: "All saved",
+    ja: "保存したもの",
+    my: "မှတ်သားထားတာ အားလုံး",
+  },
+  list_notes: {
+    en: "My notes",
+    ja: "自分のメモ",
+    my: "ကိုယ့်မှတ်စုများ",
+  },
+  list_difficult: {
+    en: "Difficult",
+    ja: "難しいもの",
+    my: "ခက်တာများ",
+  },
+  list_mistakes: {
+    en: "Mistakes",
+    ja: "まちがい",
+    my: "အမှားများ",
+  },
+  list_found: {
+    en: "Found while looking around",
+    ja: "見て回って保存",
+    my: "လိုက်ကြည့်ရင်း တွေ့ခဲ့တာ",
+  },
+  listEmpty_notes: {
+    en: "No notes yet. Tap \"Add a note\" under any kanji or word.",
+    ja: "まだメモがありません。漢字や単語の「メモを書く」を押してください。",
+    my: "မှတ်စု မရှိသေးပါ။ Kanji ဒါမှမဟုတ် စကားလုံးအောက်က \"မှတ်စုရေးမယ်\" ကို နှိပ်ပါ။",
+  },
+  listEmpty_difficult: {
+    en: "Nothing difficult right now.",
+    ja: "今は難しいものがありません。",
+    my: "အခု ခက်တာ မရှိပါ။",
+  },
+  listEmpty_mistakes: {
+    en: "No open mistakes.",
+    ja: "残っているまちがいはありません。",
+    my: "ကျန်နေတဲ့ အမှား မရှိပါ။",
+  },
+  listEmpty: {
+    en: "This list is empty.",
+    ja: "このリストは空です。",
+    my: "ဒီစာရင်းထဲမှာ ဘာမှ မရှိသေးပါ။",
+  },
+  newList: {
+    en: "New list",
+    ja: "新しいリスト",
+    my: "စာရင်းအသစ်",
+  },
+  listName: {
+    en: "Name of the list",
+    ja: "リストの名前",
+    my: "စာရင်းနာမည်",
+  },
+  listExample: {
+    en: "N1 study, exam...",
+    ja: "N1の勉強、試験…",
+    my: "N1 လေ့လာရန်၊ စာမေးပွဲ...",
+  },
+  saveIt: {
+    en: "Save",
+    ja: "保存",
+    my: "သိမ်းမယ်",
+  },
+  rename: {
+    en: "Rename",
+    ja: "名前を変える",
+    my: "နာမည်ပြောင်းမယ်",
+  },
+  removeList: {
+    en: "Delete this list",
+    ja: "このリストを消す",
+    my: "ဒီစာရင်းကို ဖျက်မယ်",
+  },
+  removeListSure: {
+    en: "Delete the list? The saved items stay in \"All saved\".",
+    ja: "リストを消しますか？保存したものは残ります。",
+    my: "စာရင်းကို ဖျက်မလား။ မှတ်သားထားတာတွေက \"မှတ်သားထားတာ အားလုံး\" ထဲမှာ ကျန်ပါမယ်။",
+  },
+  inLists: {
+    en: "Lists",
+    ja: "リスト",
+    my: "စာရင်းများ",
+  },
+  putInList: {
+    en: "Put in a list",
+    ja: "リストに入れる",
+    my: "စာရင်းထဲ ထည့်မယ်",
+  },
+  findInList: {
+    en: "Search in this list",
+    ja: "このリストの中を探す",
+    my: "ဒီစာရင်းထဲမှာ ရှာမယ်",
+  },
+  sortNewest: {
+    en: "Newest first",
+    ja: "新しい順",
+    my: "အသစ်ဆုံး အရင်",
+  },
+  sortLevel: {
+    en: "By level",
+    ja: "レベル順",
+    my: "Level အလိုက်",
+  },
+  sortReading: {
+    en: "By reading",
+    ja: "読み順",
+    my: "အသံထွက် အလိုက်",
+  },
+  kindAll: {
+    en: "All",
+    ja: "すべて",
+    my: "အားလုံး",
+  },
+  practiseList: {
+    en: "Questions about these ({n})",
+    ja: "問題で練習（{n}）",
+    my: "ဒါတွေကို မေးခွန်းနဲ့ လေ့ကျင့်မယ် ({n})",
+  },
+  writeList: {
+    en: "Write by hand",
+    ja: "手で書く",
+    my: "လက်နဲ့ ရေးမယ်",
+  },
+  addNote: {
+    en: "Add a note",
+    ja: "メモを書く",
+    my: "မှတ်စုရေးမယ်",
+  },
+  myNote: {
+    en: "My note",
+    ja: "自分のメモ",
+    my: "ကိုယ့်မှတ်စု",
+  },
+  noteHint: {
+    en: "A story to remember it by, a comparison, a reminder...",
+    ja: "覚え方、ほかの漢字との違いなど",
+    my: "မှတ်မိအောင် ပုံပြင်၊ တခြား Kanji နဲ့ နှိုင်းယှဉ်ချက်၊ သတိပေးချက်...",
+  },
+  noteSaved: {
+    en: "Saved on this device",
+    ja: "この端末に保存しました",
+    my: "ဒီဖုန်း/ကွန်ပျူတာမှာ သိမ်းပြီးပါပြီ",
+  },
+  noteSaving: {
+    en: "Saving...",
+    ja: "保存中…",
+    my: "သိမ်းနေတယ်...",
+  },
+  noteFull: {
+    en: "Not saved: the notebook is full. Shorten or remove some notes.",
+    ja: "保存できません。ノートがいっぱいです。メモを減らしてください。",
+    my: "မသိမ်းနိုင်ပါ။ မှတ်စုစာအုပ် ပြည့်နေပါပြီ။ မှတ်စုတချို့ကို လျှော့ပါ။",
+  },
+  noteDone: {
+    en: "Done",
+    ja: "完了",
+    my: "ပြီးပြီ",
+  },
+  savedNow: {
+    en: "Saved: {item}",
+    ja: "保存しました：{item}",
+    my: "မှတ်သားပြီး - {item}",
+  },
+  removedNow: {
+    en: "Removed: {item}",
+    ja: "外しました：{item}",
+    my: "ဖြုတ်ပြီး - {item}",
+  },
+  undo: {
+    en: "Undo",
+    ja: "元に戻す",
+    my: "နောက်ပြန်ဆုတ်မယ်",
+  },
+  kind_reading: {
+    en: "Reading",
+    ja: "読み",
+    my: "အသံထွက်",
+  },
+  kind_meaning: {
+    en: "Meaning",
+    ja: "意味",
+    my: "အဓိပ္ပာယ်",
+  },
+  kind_similar: {
+    en: "Look-alike kanji",
+    ja: "似た漢字",
+    my: "ပုံဆင်တူ Kanji",
+  },
+  kind_homophone: {
+    en: "Same sound",
+    ja: "同じ読み",
+    my: "အသံထွက်တူ",
+  },
+  kind_context: {
+    en: "In a sentence",
+    ja: "文の中",
+    my: "ဝါကျထဲ",
+  },
+  kind_writing: {
+    en: "Writing",
+    ja: "書き方",
+    my: "ရေးနည်း",
+  },
+  yourLast: {
+    en: "You answered: {answer}",
+    ja: "あなたの答え：{answer}",
+    my: "ဖြေခဲ့တာ - {answer}",
+  },
+  timesWrong: {
+    en: "Wrong {n} times",
+    ja: "{n}回まちがい",
+    my: "{n} ခါ မှား",
+  },
+  rightSince: {
+    en: "Right on {n} of 2 days since",
+    ja: "その後{n}/2日正解",
+    my: "နောက်ပိုင်း ၂ ရက်မှာ {n} ရက် မှန်",
+  },
+  mistakesHow: {
+    en: "A mistake leaves this list after two right answers on different days.",
+    ja: "別の日に二回正解すると、ここから消えます。",
+    my: "ရက်မတူဘဲ ၂ ခါ မှန်ရင် ဒီစာရင်းကနေ ထွက်သွားပါမယ်။",
+  },
+  skillsTitle: {
+    en: "What your answers show",
+    ja: "答えからわかること",
+    my: "ဖြေခဲ့တာတွေအရ",
+  },
+  skill_shape: {
+    en: "Kanji",
+    ja: "漢字",
+    my: "Kanji ပုံ",
+  },
+  skill_reading: {
+    en: "Reading",
+    ja: "読み",
+    my: "အသံထွက်",
+  },
+  skill_meaning: {
+    en: "Meaning",
+    ja: "意味",
+    my: "အဓိပ္ပာယ်",
+  },
+  skill_context: {
+    en: "Sentence",
+    ja: "文",
+    my: "ဝါကျ",
+  },
+  skill_writing: {
+    en: "Writing",
+    ja: "書く",
+    my: "ရေးခြင်း",
+  },
+  skillState_none: {
+    en: "not asked yet",
+    ja: "まだ",
+    my: "မမေးရသေး",
+  },
+  skillState_weak: {
+    en: "needs work",
+    ja: "要練習",
+    my: "လေ့ကျင့်ရန်",
+  },
+  skillState_growing: {
+    en: "going well",
+    ja: "順調",
+    my: "ကောင်းနေပြီ",
+  },
+  skillState_strong: {
+    en: "strong",
+    ja: "得意",
+    my: "ကျွမ်းကျင်",
+  },
+  weakTitle: {
+    en: "Worth practising: {skill}",
+    ja: "練習したい：{skill}",
+    my: "လေ့ကျင့်သင့်တာ - {skill}",
+  },
+  weakText: {
+    en: "{n} of {total} words were wrong the last time you were asked.",
+    ja: "最後に聞かれたとき、{total}語のうち{n}語がまちがいでした。",
+    my: "နောက်ဆုံးမေးတုန်းက စကားလုံး {total} လုံးမှာ {n} လုံး မှားခဲ့ပါတယ်။",
+  },
+  practiseNow: {
+    en: "Practise now",
+    ja: "練習する",
+    my: "အခု လေ့ကျင့်မယ်",
+  },
+  dueCalm: {
+    en: "The most important ones come first. A round or two a day is enough.",
+    ja: "大事なものから出ます。一日一、二回で十分です。",
+    my: "အရေးကြီးဆုံးတာတွေ အရင်လာပါမယ်။ တစ်ရက်ကို တစ်ကြိမ်နှစ်ကြိမ်ဆို လုံလောက်ပါတယ်။",
+  },
+  writeTitle: {
+    en: "Write by hand",
+    ja: "手で書く",
+    my: "လက်နဲ့ ရေးကြည့်မယ်",
+  },
+  watchStrokes: {
+    en: "Watch",
+    ja: "見る",
+    my: "ကြည့်မယ်",
+  },
+  writeStrokes: {
+    en: "Write",
+    ja: "書く",
+    my: "ရေးမယ်",
+  },
+  strokeOf: {
+    en: "Stroke {n} of {total}",
+    ja: "{total}画中{n}画目",
+    my: "{total} ချက်မှာ {n} ချက်မြောက်",
+  },
+  write_right: {
+    en: "Good.",
+    ja: "いいですね。",
+    my: "ကောင်းတယ်။",
+  },
+  write_order: {
+    en: "That stroke comes later.",
+    ja: "その線はあとで書きます。",
+    my: "အဲဒီမျဉ်းက နောက်မှ ရေးရမှာပါ။",
+  },
+  write_backwards: {
+    en: "Right place, but from the other end.",
+    ja: "場所は合っていますが、反対側から書きます。",
+    my: "နေရာမှန်တယ်၊ ဒါပေမဲ့ တခြားဘက်ကနေ စရေးပါ။",
+  },
+  write_shape: {
+    en: "Not quite. Try that stroke again.",
+    ja: "もう少しです。その線をもう一度。",
+    my: "မကိုက်သေးဘူး။ အဲဒီမျဉ်းကို ထပ်ရေးကြည့်ပါ။",
+  },
+  write_done: {
+    en: "Written! Strokes to try again: {n}",
+    ja: "書けました！まちがえた線：{n}",
+    my: "ရေးပြီးပါပြီ။ မှားခဲ့တဲ့ မျဉ်း - {n}",
+  },
+  writeCounts: {
+    en: "Without the guide this counts as writing practice.",
+    ja: "お手本なしで書くと、書く練習に数えます。",
+    my: "ပုံစံမပါဘဲ ရေးရင် ရေးနည်းလေ့ကျင့်မှုအဖြစ် မှတ်တမ်းတင်ပါတယ်။",
+  },
+  writeCheck: {
+    en: "The app checks the order, the direction and the place of each stroke, not how beautiful it is.",
+    ja: "書き順、向き、場所を確かめます。字のきれいさは見ません。",
+    my: "အစဉ်၊ ဦးတည်ရာ၊ နေရာ ကိုပဲ စစ်ပေးပါတယ်။ လှ၊ မလှ မစစ်ပါ။",
+  },
+  guideOn: {
+    en: "Guide",
+    ja: "お手本",
+    my: "ပုံစံပြမယ်",
+  },
+  hintStroke: {
+    en: "Show the next stroke",
+    ja: "次の線を見る",
+    my: "နောက်မျဉ်းကို ပြပါ",
+  },
+  startOver: {
+    en: "Start over",
+    ja: "書き直す",
+    my: "အစကနေ ပြန်ရေးမယ်",
+  },
+  drawHere: {
+    en: "Draw here",
+    ja: "ここに書く",
+    my: "ဒီမှာ ရေးပါ",
+  },
+  nextKanji: {
+    en: "Next kanji",
+    ja: "次の漢字",
+    my: "နောက် Kanji",
+  },
+  writeEmpty: {
+    en: "No kanji to write here yet.",
+    ja: "ここには書く漢字がまだありません。",
+    my: "ဒီမှာ ရေးစရာ Kanji မရှိသေးပါ။",
+  },
+  slowly: {
+    en: "Slowly",
+    ja: "ゆっくり",
+    my: "ဖြည်းဖြည်း",
+  },
+  numbers: {
+    en: "Numbers",
+    ja: "番号",
+    my: "နံပါတ်",
+  },
+  stepBack: {
+    en: "One stroke back",
+    ja: "一画戻る",
+    my: "တစ်ချက် နောက်ဆုတ်",
+  },
+  stepOn: {
+    en: "One stroke on",
+    ja: "一画進む",
+    my: "တစ်ချက် ရှေ့တိုး",
+  },
+  hideNotes: {
+    en: "Hide notes",
+    ja: "メモを隠す",
+    my: "မှတ်စု ဖျောက်",
+  },
+  source_notebook: {
+    en: "From my notebook",
+    ja: "マイノートから",
+    my: "မှတ်စုစာအုပ်ထဲက",
+  },
+  modeDue: {
+    en: "Reading and meaning",
+    ja: "読みと意味",
+    my: "အသံထွက်နဲ့ အဓိပ္ပာယ်",
+  },
+  edit: {
+    en: "Edit",
+    ja: "編集",
+    my: "ပြင်မယ်",
+  },
+  cards: {
+    en: "Cards",
+    ja: "カード",
+    my: "ကတ်",
+  },
+  cardOf: {
+    en: "{n} of {total}",
+    ja: "{total}枚中{n}枚目",
+    my: "{total} ခုမှာ {n} ခုမြောက်",
+  },
+  showAnswer: {
+    en: "Show the answer",
+    ja: "答えを見る",
+    my: "အဖြေ ကြည့်မယ်",
+  },
+  showNote: {
+    en: "Show my note",
+    ja: "メモを見る",
+    my: "ကိုယ့်မှတ်စု ကြည့်မယ်",
+  },
+  asList: {
+    en: "List",
+    ja: "一覧",
+    my: "စာရင်း",
+  },
+  oldMistake: {
+    en: "The last answer was wrong",
+    ja: "最後の答えがまちがい",
+    my: "နောက်ဆုံးဖြေတာ မှားခဲ့တယ်",
+  },
+  sortBy: {
+    en: "Order",
+    ja: "並び順",
+    my: "အစဉ်လိုက်ပုံ",
+  },
+  kindOf: {
+    en: "Show",
+    ja: "表示",
+    my: "ပြမယ့်အမျိုးအစား",
+  },
+  openLists: {
+    en: "Open the notebook",
+    ja: "ノートを開く",
+    my: "မှတ်စုစာအုပ် ဖွင့်မယ်",
+  },
+  writeAsk: {
+    en: "Write the kanji",
+    ja: "漢字を書いてください",
+    my: "Kanji ကို ရေးပါ",
+  },
+  writeWord: {
+    en: "Used in: {word}",
+    ja: "使う言葉：{word}",
+    my: "သုံးတဲ့ စကားလုံး - {word}",
+  },
+  writeAllDone: {
+    en: "You wrote everything here.",
+    ja: "全部書きました。",
+    my: "ဒီမှာရှိတာ အကုန် ရေးပြီးပါပြီ။",
+  },
+  mastered: {
+    en: "{n} mastered",
+    ja: "{n}語を習得",
+    my: "{n} လုံး ကျွမ်းကျင်ပြီ",
+  },
 } satisfies Record<string, Record<AppLanguage, string>>;
 
 export type UiKey = keyof typeof uiText;

@@ -11,9 +11,13 @@ import { allLevelWords, type LevelWord } from "../data/levelWords";
 import BookmarkButton from "./BookmarkButton";
 import { TapWord } from "./ExploreButton";
 import Meaning, { MeaningIn } from "./Meaning";
+import ListMenu from "./ListMenu";
+import NoteEditor from "./NoteEditor";
 import Relations, { SameSoundWords } from "./Relations";
+import SkillMarks from "./SkillMarks";
 import StrokeOrder from "./StrokeOrder";
 import { useText } from "./Text";
+import UndoNote from "./UndoNote";
 import WordFacts from "./WordFacts";
 
 const wordsByText = new Map(allLevelWords.map((word) => [word.word, word]));
@@ -43,7 +47,7 @@ function KanjiDetail({ item }: { item: KanjiEntry }) {
             <p className="font-bold leading-7 text-stone-600">{item.meaning}</p>
           </MeaningIn>
         </div>
-        <BookmarkButton item={kanjiItem(item)} className="shrink-0" />
+        <BookmarkButton found item={kanjiItem(item)} className="shrink-0" />
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
         {(["on", "kun"] as const).map((kind) => (
@@ -57,6 +61,11 @@ function KanjiDetail({ item }: { item: KanjiEntry }) {
       </dl>
       <div className="mt-3">
         <StrokeOrder kanji={item.kanji} />
+      </div>
+      <div className="mt-4 grid gap-3">
+        <NoteEditor item={kanjiItem(item)} />
+        <ListMenu item={kanjiItem(item)} />
+        <SkillMarks item={kanjiItem(item)} />
       </div>
       <h3 className="mt-5 font-black leading-7 text-stone-950">{text("mainWords")}</h3>
       <ul className="mt-2 grid gap-2">
@@ -100,7 +109,12 @@ function WordPanel({ word }: { word: LevelWord }) {
           <h2 className="sr-only">{word.word}</h2>
           <WordFacts word={word} />
         </div>
-        <BookmarkButton item={wordItem(word)} className="shrink-0" />
+        <BookmarkButton found item={wordItem(word)} className="shrink-0" />
+      </div>
+      <div className="mt-4 grid gap-3">
+        <NoteEditor item={wordItem(word)} />
+        <ListMenu item={wordItem(word)} />
+        <SkillMarks item={wordItem(word)} />
       </div>
       <h3 className="mt-5 font-black leading-7 text-stone-950">{text("kanjiInWord")}</h3>
       <ul className="mt-2 grid gap-2">
@@ -234,6 +248,7 @@ function Panel({ trail }: { trail: string[] }) {
           {leave}
         </footer>
       </div>
+      <UndoNote inPanel />
     </dialog>
   );
 }

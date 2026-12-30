@@ -27,11 +27,15 @@ const deviceOnly = [
   "kanji-sakura-quiz",
   "kanji-sakura-level",
   "kanji-sakura-summary",
+  "kanji-sakura-explored",
 ];
 
 // Refused until the owner publishes the newest firestore.rules. That must not
 // stop a learner from saving the rest, signing out or deleting the account.
-const newParts = ["lesson", "bookmarks", "settings", "difficult", "tests"];
+const newParts = [
+  "lesson", "bookmarks", "settings", "difficult", "tests",
+  "skills", "mistakes", "notes", "collections",
+];
 const isRefused = (error: unknown) =>
   isRecord(error) && error.code === "permission-denied";
 

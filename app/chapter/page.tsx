@@ -136,6 +136,9 @@ function ChapterPractice() {
                 {text("practiceSaved", { n: saved.length })}
               </Link>
             ) : null}
+            <Link href={`/write?${place}`} className={lightButton}>
+              {text("writeTitle")}
+            </Link>
             <Link href={quiz("all")} className={lightButton}>
               {text("practiceAll", { n: words.length })}
             </Link>

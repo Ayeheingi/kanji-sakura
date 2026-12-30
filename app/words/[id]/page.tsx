@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookmarkButton from "@/app/components/BookmarkButton";
 import Meaning, { MeaningIn } from "@/app/components/Meaning";
+import ListMenu from "@/app/components/ListMenu";
+import NoteEditor from "@/app/components/NoteEditor";
+import SkillMarks from "@/app/components/SkillMarks";
 import ReportButton from "@/app/components/ReportButton";
 import WordStateMark from "@/app/components/WordStateMark";
 import ExploreButton from "@/app/components/ExploreButton";
@@ -94,6 +97,11 @@ export default async function WordDetailPage({ params }: Props) {
                 <LearnedButton word={word} label />
                 <BookmarkButton item={wordItem(word)} label />
                 <WordStateMark word={word} />
+              </div>
+              <div className="mt-3 grid gap-3">
+                <NoteEditor item={wordItem(word)} />
+                <ListMenu item={wordItem(word)} />
+                <SkillMarks item={wordItem(word)} />
               </div>
               <div className="mt-3">
                 <ReportButton item={wordItem(word)} />

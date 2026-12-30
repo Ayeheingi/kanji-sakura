@@ -30,7 +30,7 @@ export default function SiteHeader({ level: pageLevel }: Props) {
   const tabs: { href: string; paths: string[]; icon: IconName; label: string }[] = [
     { href: "/", paths: [], icon: "home", label: t("home") },
     { href: studyHref, paths: studyPaths, icon: "learn", label: t("learn") },
-    { href: "/review", paths: ["/review", "/today"], icon: "review", label: text("reviewTitle") },
+    { href: "/review", paths: ["/review", "/today", "/write"], icon: "review", label: text("reviewTitle") },
     { href: "/search", paths: ["/search"], icon: "search", label: t("search") },
     {
       href: "/profile",

@@ -91,7 +91,7 @@ test("a wrong answer that is not accepted starts the word again", () => {
   const { word } = n5[0];
   writeSaved("kanji-sakura-reviews", { [word]: { step: 4, due: "2026-12-29" } });
   saveResult(`word-reading:${word}`, false);
-  expect(reviews()[word]).toEqual({ step: 0, due: "2026-12-31" });
+  expect(reviews()[word]).toEqual({ step: 0, due: "2026-12-31", miss: 1 });
 });
 
 test("saves from before the kinds existed still count", () => {

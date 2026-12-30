@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { pathPoints } from "../app/data/strokes";
 import { wordsByLevel, type WordLevel } from "../app/data/levelWords";
 
 const wordOf = (level: WordLevel, text: string) =>
@@ -152,7 +154,7 @@ test("an accepted answer keeps the review step, also after a reload", async ({ p
   await page.locator("summary").click();
   await expect(
     page.getByRole("group", { name: "Quiz type" }).getByRole("button"),
-  ).toHaveCount(2);
+  ).toHaveCount(3);
 });
 
 test("saves from the last live version open unchanged", async ({ page }) => {
@@ -267,12 +269,14 @@ test("one tap saves a kanji and a word, without counting them", async ({ page })
   await expect(page.getByText("0 of 14 kanji studied")).toBeVisible();
 
   await page.goto("/profile");
-  await page.getByRole("link", { name: /^Saved/ }).click();
-  await expect(page.getByRole("heading", { name: "1 kanji" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "1 words" })).toBeVisible();
+  await page.getByRole("link", { name: /^My Notebook/ }).click();
+  const all = page.getByRole("button", { name: /^All saved/ });
+  await expect(all).toHaveText("All saved 2");
   await page.getByRole("button", { name: "二つ: Save for later" }).click();
-  await expect(page.getByRole("heading", { name: "1 words" })).toHaveCount(0);
-  await page.getByRole("link", { name: /二/ }).click();
+  await expect(all).toHaveText("All saved 1");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(all).toHaveText("All saved 2");
+  await page.getByRole("link", { name: "二", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("二");
 });
 
@@ -449,7 +453,11 @@ test("looking around never moves the lesson", async ({ page }) => {
   const kept = await page.evaluate(() => ({ ...localStorage }));
   const old = JSON.parse(before[1] as string);
   const changed = Object.keys(kept).filter((key) => kept[key] !== old[key]);
-  expect(changed.sort()).toEqual(["kanji-sakura-bookmarks", "kanji-sakura-explored"]);
+  expect(changed.sort()).toEqual([
+    "kanji-sakura-bookmarks",
+    "kanji-sakura-collections",
+    "kanji-sakura-explored",
+  ]);
 });
 
 test("the lesson stays at the same height under the panel", async ({ page }) => {
@@ -478,4 +486,122 @@ test("search narrows by level and radical", async ({ page }) => {
   await page.getByRole("searchbox").fill("うみ");
   await results.getByRole("button", { name: /^海/ }).first().click();
   await expect(page.getByRole("dialog").getByRole("heading", { level: 2 })).toHaveText("海");
+});
+
+test("a note, a list and a wrong answer meet in the notebook", async ({ page }) => {
+  const [first] = wordsByLevel.N5;
+  await withSaves(page, {
+    "kanji-sakura-reviews": { [first.word]: { step: 1, due: dayBefore(0) } },
+    "kanji-sakura-progress": { [`word-reading:${first.word}`]: true },
+  });
+  await page.goto("/study?level=N5&kanji=一");
+  await page.getByRole("button", { name: "Add a note" }).click();
+  await page.getByLabel("My note").fill("one line, like a finger");
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+  // Leaving right after typing keeps the rest.
+  await page.getByLabel("My note").fill("one line, like one finger");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("二");
+  await page.getByRole("button", { name: "Previous" }).click();
+  await expect(page.getByText("one line, like one finger")).toBeVisible();
+  await page.getByRole("button", { name: "Hide meanings" }).click();
+  await expect(page.getByText("one line, like one finger")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show my note" }).click();
+  await expect(page.getByText("one line, like one finger")).toBeVisible();
+
+  // A wrong answer; the note of the word is offered only after it.
+  await page.goto("/quiz?mode=word-meaning&source=due");
+  await expect(question(page)).toHaveText(first.word);
+  await expect(page.getByRole("button", { name: "Add a note" })).toHaveCount(0);
+  await page.locator("#quiz-answer").fill("umbrella");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Add a note" })).toBeVisible();
+
+  await page.goto("/saved?list=mistakes");
+  await expect(page.getByText("You answered: umbrella")).toBeVisible();
+  await expect(page.getByText(/Wrong 1 times/)).toBeVisible();
+  await page.getByText("Put in a list").click();
+  await page.getByLabel("Name of the list").fill("N5 hard");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByLabel("N5 hard")).toBeChecked();
+
+  // My notes: search in the text of the note, then hide it.
+  await page.getByRole("button", { name: /^My notes 1/ }).click();
+  await page.getByLabel("Search in this list").fill("finger");
+  await expect(page.getByRole("link", { name: "一", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Hide notes" }).click();
+  await expect(page.getByRole("button", { name: "Show my note" })).toBeVisible();
+  await page.getByLabel("Search in this list").fill("elephant");
+  await expect(page.getByRole("link", { name: "一", exact: true })).toHaveCount(0);
+
+  // The own list: practise from it, rename it, delete it.
+  await page.getByRole("button", { name: /^N5 hard 1/ }).click();
+  await page.getByRole("link", { name: "Questions about these (1)" }).click();
+  await expect(page.getByText("1 of 4", { exact: true })).toBeVisible();
+  await page.goBack();
+  await page.locator("main").getByText("Edit", { exact: true }).click();
+  await page.getByRole("button", { name: "Delete this list" }).click();
+  await page.getByRole("alert").getByRole("button", { name: "Delete this list" }).click();
+  await expect(page.getByRole("button", { name: /^N5 hard/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^All saved 1/ })).toBeVisible();
+  expect(Object.keys(await saved(page, "notes"))).toEqual(["kanji:一"]);
+});
+
+test("a kanji is written by hand, and only writing from memory counts", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/write?kanji=二三");
+  const pad = page.getByRole("img", { name: "Draw here" });
+  const strokes = (kanji: string) =>
+    (
+      JSON.parse(
+        readFileSync(`public/strokes/${kanji.codePointAt(0)!.toString(16)}.json`, "utf8"),
+      ) as string[]
+    ).map(pathPoints);
+  async function draw(points: [number, number][]) {
+    const box = (await pad.boundingBox())!;
+    const at = ([x, y]: [number, number]) =>
+      [box.x + (x / 109) * box.width, box.y + (y / 109) * box.height] as const;
+    await page.mouse.move(...at(points[0]));
+    await page.mouse.down();
+    for (const point of points.slice(1)) {
+      await page.mouse.move(...at(point));
+    }
+    await page.mouse.up();
+  }
+  const [one, two] = strokes("二");
+  await expect(page.getByText("Stroke 1 of 2")).toBeVisible();
+  await draw(two);
+  await expect(page.getByText("That stroke comes later.")).toBeVisible();
+  await draw([...one].reverse());
+  await expect(page.getByText("Right place, but from the other end.")).toBeVisible();
+  await draw(one);
+  await draw(two);
+  await expect(page.getByText("Written! Strokes to try again: 1")).toBeVisible();
+  expect((await saved(page, "skills"))["kanji:二"].writing.slice(0, 2)).toEqual([0, 1]);
+
+  await page.getByRole("button", { name: "Next kanji" }).click();
+  await page.getByRole("button", { name: "Guide" }).click();
+  for (const stroke of strokes("三")) {
+    await draw(stroke);
+  }
+  await expect(page.getByText("Written! Strokes to try again: 0")).toBeVisible();
+  expect(await saved(page, "skills")).not.toHaveProperty("kanji:三");
+  await page.getByRole("button", { name: "Next kanji" }).click();
+  await expect(page.getByText("You wrote everything here.")).toBeVisible();
+});
+
+test("strokes can be watched one by one", async ({ page }) => {
+  await page.goto("/study?level=N5&kanji=三");
+  await page.getByRole("button", { name: "Stroke order", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "One stroke on" }).click();
+  await expect(dialog.getByText("Stroke 1 of 3")).toBeVisible();
+  await expect(dialog.locator(".stroke-draw")).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Numbers" }).click();
+  await dialog.getByRole("button", { name: "One stroke on" }).click();
+  await expect(dialog.locator("svg text")).toHaveText(["1", "2"]);
+  await dialog.getByRole("button", { name: "Slowly" }).click();
+  await expect(dialog.locator(".stroke-draw")).toHaveCount(3);
+  await dialog.getByRole("button", { name: "Write", exact: true }).click();
+  await expect(dialog.getByRole("img", { name: "Draw here" })).toBeVisible();
 });

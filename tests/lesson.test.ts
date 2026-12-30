@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { findKanji } from "../app/data/kanjiList";
 import { isKanjiStudied, kanjiOf, lessonStart } from "../app/data/lesson";
-import { allLevelWords } from "../app/data/levelWords";
+import { allLevelWords, wordsByLevel } from "../app/data/levelWords";
 import { studyWords, type Progress } from "../app/data/progress";
 import { sentences } from "../app/data/sentences";
 import { readSaved } from "../app/data/store";
@@ -23,6 +23,9 @@ test("without a saved place it opens the first kanji not studied yet", () => {
 
 test("every sentence belongs to a word and uses it", () => {
   const words = new Set(allLevelWords.map(({ word }) => word));
+  for (const { word } of [...wordsByLevel.N5, ...wordsByLevel.N4]) {
+    expect(sentences[word], word).toBeTruthy();
+  }
   for (const [word, sentence] of Object.entries(sentences)) {
     expect(words.has(word), word).toBe(true);
     expect(sentence.ja).toContain(word);

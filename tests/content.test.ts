@@ -32,3 +32,28 @@ test("every kanji has strokes and every chapter has a title", () => {
     ),
   );
 });
+
+test("readings are kana only, and every kanji has a meaning in both languages", () => {
+  const kana = /^[\u3040-\u30ffー]+$/;
+  expect(allLevelWords.filter(({ reading }) => !kana.test(reading)).map(({ word }) => word)).toEqual([]);
+  const parts = (text: string) => text.split(/[、,\s]+/).filter(Boolean);
+  const broken = kanjiList.filter(
+    (item) =>
+      !/[a-z]/i.test(item.meaning) ||
+      !/[\u1000-\u109f]/.test(item.meaningMM) ||
+      (!item.onyomi && !item.kunyomi) ||
+      parts(item.onyomi).some((reading) => !/^[\u30a0-\u30ff]+$/.test(reading)) ||
+      parts(item.kunyomi).some((reading) => !/^[\u3040-\u309fー.-]+$/.test(reading)) ||
+      !item.words.length,
+  );
+  expect(broken.map(({ kanji }) => kanji)).toEqual([]);
+  expect(new Set(kanjiList.map(({ kanji }) => kanji)).size).toBe(kanjiList.length);
+});
+
+test("okurigana of a word is also in its reading", () => {
+  const broken = allLevelWords.filter(({ word, reading }) => {
+    const end = word.match(/[\u3041-\u309f]+$/)?.[0] ?? "";
+    return !reading.endsWith(end);
+  });
+  expect(broken.map(({ word }) => word)).toEqual([]);
+});

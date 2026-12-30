@@ -37,7 +37,7 @@ const guides: Record<AppLanguage, Guide> = {
     steps: [
       { title: "Open the plan", text: "See today's words. If they feel like too many, choose a smaller number." },
       { title: "Read the kanji", text: "Look at the shape, the meaning and two example words. Read the words aloud." },
-      { title: "Write it", text: "Watch the stroke order, then write the kanji three times on paper." },
+      { title: "Write it", text: "Watch the stroke order, then write the kanji from memory, in the app or on paper." },
       { title: "Test yourself", text: "Take the quiz without looking back. A mistake shows you what to study next." },
       { title: "Review", text: "Words come back after 1, 3, 7 and more days. Do the review before new words." },
     ],
@@ -63,7 +63,7 @@ const guides: Record<AppLanguage, Guide> = {
     steps: [
       { title: "プランを開く", text: "今日の単語を見ます。多いと感じたら、数を減らしましょう。" },
       { title: "漢字を読む", text: "形、意味、例の言葉を2つ見て、声に出して読みます。" },
-      { title: "書いてみる", text: "書き順を見てから、紙に3回書きます。" },
+      { title: "書いてみる", text: "書き順を見てから、アプリか紙に、見ないで書きます。" },
       { title: "確かめる", text: "見ないでクイズに答えます。間違いは、次に学ぶことを教えてくれます。" },
       { title: "復習する", text: "単語は1日、3日、7日と間をあけて戻ってきます。新しい単語より先に復習しましょう。" },
     ],
@@ -89,7 +89,7 @@ const guides: Record<AppLanguage, Guide> = {
     steps: [
       { title: "အစီအစဉ်ကို ဖွင့်ပါ", text: "ဒီနေ့ လေ့လာမယ့် စကားလုံးတွေကို ကြည့်ပါ။ များတယ်ထင်ရင် အရေအတွက်ကို လျှော့ပါ။" },
       { title: "Kanji ကို ဖတ်ပါ", text: "ပုံစံ၊ အဓိပ္ပာယ်နဲ့ ဥပမာစကားလုံး ၂ လုံးကို ကြည့်ပြီး အသံထွက်ဖတ်ပါ။" },
-      { title: "ရေးကြည့်ပါ", text: "ရေးနည်းအစဉ်ကို ကြည့်ပြီး စာရွက်ပေါ်မှာ ၃ ခါ ရေးပါ။" },
+      { title: "ရေးကြည့်ပါ", text: "ရေးနည်းအစဉ်ကို ကြည့်ပြီး app ထဲမှာဖြစ်ဖြစ်၊ စာရွက်ပေါ်မှာဖြစ်ဖြစ် မကြည့်ဘဲ ရေးကြည့်ပါ။" },
       { title: "ကိုယ့်ကိုယ်ကိုယ် စစ်ပါ", text: "ပြန်မကြည့်ဘဲ စာမေးပွဲ ဖြေပါ။ မှားတာက နောက်ဘာလေ့လာရမလဲဆိုတာ ပြပေးပါတယ်။" },
       { title: "ပြန်နွှေးပါ", text: "စကားလုံးတွေက ၁ ရက်၊ ၃ ရက်၊ ၇ ရက် စသဖြင့် ခြားပြီး ပြန်လာပါမယ်။ အသစ်မလေ့လာခင် အရင်ပြန်နွှေးပါ။" },
     ],

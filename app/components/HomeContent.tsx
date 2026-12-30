@@ -108,7 +108,9 @@ export default function HomeContent({
           <NextStep level={level} />
         </div>
       ) : (
-      <section className="bg-rose-100">
+      <>
+      {!ready ? <div className="known-only min-h-screen" /> : null}
+      <section className={`bg-rose-100 ${ready ? "" : "new-only"}`}>
         <div className="mx-auto grid max-w-5xl items-center gap-4 px-5 pb-10 pt-6 md:grid-cols-[1fr_20rem] md:gap-10 md:py-16">
           <SakuraFlower face className="sakura-bob mx-auto w-48 md:order-2 md:w-80" />
           <div className="text-center md:text-left">
@@ -135,6 +137,7 @@ export default function HomeContent({
           </div>
         </div>
       </section>
+      </>
       )}
 
       <div className="mx-auto max-w-5xl px-5 py-10">

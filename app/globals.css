@@ -313,3 +313,9 @@ nav::-webkit-scrollbar {
     stroke-dashoffset: 0;
   }
 }
+
+/* Until the app has started, only the saved data can tell who is here. */
+html:not([data-known]) .known-only,
+html[data-known] .new-only {
+  display: none;
+}

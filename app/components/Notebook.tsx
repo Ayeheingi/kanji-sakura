@@ -327,7 +327,7 @@ export default function Notebook() {
       onClick={() => open(id)}
       className={`${chip} max-w-full break-words ${list === id ? on : "border border-rose-200 bg-white text-stone-950"}`}
     >
-      {name} <span className="opacity-80">{count}</span>
+      {name} <span>{count}</span>
     </button>
   );
   const select = "mt-1 min-h-11 w-full rounded-xl border border-rose-200 bg-white px-3 text-base font-bold leading-7 text-stone-950";

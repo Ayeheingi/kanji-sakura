@@ -26,7 +26,12 @@ Kanji Sakura は、JLPT N5〜N1レベルの漢字と語彙を学習するため�
 - Quiz: readings, meanings, and picking the right kanji among lookalikes
 - Daily target, study schedule, JLPT countdown and study streak
 - Spaced review, learned marks and a guest profile saved on the device
-- Stroke order animation
+- One kanji at a time, chapter book or cards, always at the same place
+- Daily summary with covered answers, daily exercises, chapter practice and test
+- Kanji relations: parts, radicals, lookalikes, same readings, families
+- My Notebook: saved items, private notes, own lists, mistakes, practice from any list
+- Stroke order animation, and writing by hand with the stroke order checked
+- Home answers "what to study next"; quick, normal or deep sessions
 - Guest use, or sign in with Google or email (Firebase) to keep progress on every device
 
 Stroke order data: [KanjiVG](https://kanjivg.tagaini.net) © Ulrich Apel, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
@@ -41,6 +46,12 @@ Stroke order data: [KanjiVG](https://kanjivg.tagaini.net) © Ulrich Apel, [CC BY
 - `/words` - Word bank and search
 - `/practice?level=N5` - Typing practice
 - `/quiz?mode=word-reading&level=N5` - Quiz practice
+- `/study` - One kanji at a time
+- `/today` - Today's summary
+- `/review` - Reviews and mistakes
+- `/saved` - My Notebook
+- `/write` - Writing by hand
+- `/stats` - Learning in numbers
 - `/search` - Kanji and vocabulary search
 
 ---

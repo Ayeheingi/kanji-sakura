@@ -301,6 +301,7 @@ export default function PracticePanel({
             }
           }}
           className={`mt-4 w-full rounded-xl border bg-white px-4 py-4 text-lg text-stone-950 outline-none read-only:bg-stone-100 ${theme.focus}`}
+          aria-label={text(field === "meaning" ? "typeMeaning" : "typeReading")}
           placeholder={text(field === "meaning" ? "typeMeaning" : "typeReading")}
         />
 

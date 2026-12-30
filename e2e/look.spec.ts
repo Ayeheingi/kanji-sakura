@@ -154,3 +154,35 @@ test("a new release does not interrupt a quiz", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Update", exact: true })).toBeVisible();
   await expect(page.getByText("1 of 10", { exact: true })).toBeVisible();
 });
+
+test("a returning learner never sees the welcome of a new one", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kanji-sakura-level", '"N3"'));
+  await page.route("**/*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.locator(".known-only")).toBeAttached();
+  await expect(page.getByText("Little by little, kanji will bloom")).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What to study next");
+});
+
+test("the main steps work with the keyboard alone", async ({ page }) => {
+  await page.goto("/study?level=N5&kanji=二");
+  const button = page.getByRole("button", { name: "Stroke order", exact: true });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  const word = page.getByRole("button", { name: "About this word" }).first();
+  await word.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Look around" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(word).toBeFocused();
+  const ring = await word.evaluate((element) => getComputedStyle(element).outlineStyle);
+  expect(ring).not.toBe("none");
+});

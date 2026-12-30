@@ -25,8 +25,9 @@ const myanmar = Noto_Sans_Myanmar({
   preload: false,
 });
 
-// Runs before the page is drawn, so a dark app never opens white.
-const applyTheme = `try{var t=localStorage.getItem("kanji-sakura-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.dataset.textSize=JSON.parse(localStorage.getItem("kanji-sakura-view")||"{}").size||"normal"}catch(e){}`;
+// Runs before the page is drawn, so a dark app never opens white and a returning
+// learner never sees the welcome of a new one.
+const applyTheme = `try{var t=localStorage.getItem("kanji-sakura-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.dataset.textSize=JSON.parse(localStorage.getItem("kanji-sakura-view")||"{}").size||"normal";if(localStorage.getItem("kanji-sakura-level")||localStorage.getItem("kanji-sakura-plan"))document.documentElement.dataset.known="1"}catch(e){}`;
 
 export const metadata: Metadata = {
   title: {

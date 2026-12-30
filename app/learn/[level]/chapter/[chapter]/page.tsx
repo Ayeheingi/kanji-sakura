@@ -2,11 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ChapterTitle from "@/app/components/ChapterTitle";
 import StrokeOrder from "@/app/components/StrokeOrder";
+import BookmarkButton from "@/app/components/BookmarkButton";
+import Meaning, { MeaningIn } from "@/app/components/Meaning";
 import LearnedMark from "@/app/components/LearnedMark";
 import RememberLevel from "@/app/components/RememberLevel";
 import SiteHeader from "@/app/components/SiteHeader";
 import ViewSwitch from "@/app/components/ViewSwitch";
 import Text from "@/app/components/Text";
+import { kanjiItem } from "@/app/data/itemKeys";
 import { jlptLevels, type JLPTLevel } from "@/app/data/kanjiData";
 import { levelThemes } from "@/app/data/levelThemes";
 import {
@@ -168,8 +171,11 @@ export default async function LearnChapterPage({ params }: Props) {
                 className={`scroll-mt-24 rounded-lg border border-rose-100 bg-white p-4 shadow-sm transition hover:border-stone-300 hover:bg-white ${theme.hoverBorder}`}
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-5xl font-black text-stone-950">
-                    {group.kanji}
+                  <div className="shrink-0 text-center">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-rose-100 text-5xl font-black text-stone-950">
+                      {group.kanji}
+                    </div>
+                    <BookmarkButton item={kanjiItem(group)} className="mt-2" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap gap-2">
@@ -177,14 +183,16 @@ export default async function LearnChapterPage({ params }: Props) {
                         {level}
                       </span>
                     </div>
-                    <p className="mt-3 text-lg font-black text-stone-950">
-                      {group.meaning}
-                    </p>
-                    {group.meaningMM ? (
+                    <MeaningIn language="en">
+                      <p className="mt-3 text-lg font-black text-stone-950">
+                        {group.meaning}
+                      </p>
+                    </MeaningIn>
+                    <MeaningIn language="my">
                       <p className="mt-1 font-semibold leading-7 text-stone-700">
                         {group.meaningMM}
                       </p>
-                    ) : null}
+                    </MeaningIn>
                     <div className="mt-3">
                       <StrokeOrder kanji={group.kanji} />
                     </div>
@@ -227,7 +235,7 @@ export default async function LearnChapterPage({ params }: Props) {
                           </span>
                         </div>
                         <p className="mt-1 text-sm leading-6 text-stone-600">
-                          {word.meaning}
+                          <Meaning of={word.meanings} />
                         </p>
                       </Link>
                     ))}

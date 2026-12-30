@@ -10,11 +10,29 @@ service cloud.firestore {
 
       allow read, delete: if isOwner();
       allow create, update: if isOwner()
-        && part in ['profile', 'plan', 'progress', 'days', 'reviews']
+        && part in ['profile', 'plan', 'progress', 'days', 'reviews',
+                    'lesson', 'bookmarks', 'settings']
         && request.resource.data.keys().hasOnly(['text', 'updated'])
         && request.resource.data.text is string
         && request.resource.data.text.size() < 900000
         && request.resource.data.updated == request.time;
+    }
+
+    // A learner reports a mistake in a kanji or a word: one report for each.
+    // The owner of the app reads the reports in the Firebase console.
+    match /reports/{id} {
+      allow read, delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+      allow create, update: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.item
+        && request.resource.data.keys().hasOnly(['uid', 'item', 'part', 'note', 'created'])
+        && request.resource.data.item.matches('(kanji|word):.{1,20}')
+        && request.resource.data.part in ['reading', 'meaning', 'sentence', 'strokes', 'other']
+        && request.resource.data.note is string
+        && request.resource.data.note.size() > 0
+        && request.resource.data.note.size() <= 500
+        && request.resource.data.created == request.time;
     }
   }
 }

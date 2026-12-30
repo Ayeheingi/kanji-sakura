@@ -67,4 +67,15 @@ export const savedParts: {
         ? local
         : remote,
   },
+  {
+    // The place the learner was at last.
+    name: "lesson",
+    key: "kanji-sakura-lesson",
+    resolve: (local, remote) =>
+      isRecord(local) && isRecord(remote) && Number(local.at) > Number(remote.at)
+        ? local
+        : remote,
+  },
+  { name: "bookmarks", key: "kanji-sakura-bookmarks", resolve: keepAccount },
+  { name: "settings", key: "kanji-sakura-settings", resolve: keepAccount },
 ];

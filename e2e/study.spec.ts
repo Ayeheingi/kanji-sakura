@@ -64,7 +64,7 @@ test("the daily target counts new words of the plan only", async ({ page }) => {
 
   await page.goto("/profile");
   await expect(page.getByText("1 of 318 words")).toBeVisible();
-  await expect(page.getByText("1 of 1,778 words")).toBeVisible();
+  await expect(page.getByText("1 of 1,816 words")).toBeVisible();
   await expect(page.getByText("Kanji meanings answered right: 1 of 159")).toBeVisible();
 });
 
@@ -128,7 +128,7 @@ test("a quiz has ten questions and keeps its place", async ({ page }) => {
     .getByRole("group", { name: "Questions in one round" })
     .getByRole("button", { name: "All" })
     .click();
-  await expect(page.getByText("1 of 1,778", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 of 1,816", { exact: true })).toBeVisible();
 });
 
 test("an accepted answer keeps the review step, also after a reload", async ({ page }) => {
@@ -258,4 +258,42 @@ test("a larger text size stays after a reload", async ({ page }) => {
   await expect(page.locator("html")).toHaveCSS("font-size", "20px");
   await page.reload();
   await expect(page.locator("html")).toHaveCSS("font-size", "20px");
+});
+
+test("one tap saves a kanji and a word, without counting them", async ({ page }) => {
+  await page.goto("/study?level=N5&kanji=二");
+  await page.getByRole("button", { name: "二: Save for later", exact: true }).click();
+  await page.getByRole("button", { name: "二つ: Save for later" }).click();
+  await expect(page.getByText("0 of 14 kanji studied")).toBeVisible();
+
+  await page.goto("/profile");
+  await page.getByRole("link", { name: /^Saved/ }).click();
+  await expect(page.getByRole("heading", { name: "1 kanji" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "1 words" })).toBeVisible();
+  await page.getByRole("button", { name: "二つ: Save for later" }).click();
+  await expect(page.getByRole("heading", { name: "1 words" })).toHaveCount(0);
+  await page.getByRole("link", { name: /二/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("二");
+});
+
+test("meanings show only the chosen language", async ({ page }) => {
+  const myanmar = page
+    .locator("main")
+    .getByText(/[\u1000-\u109f]/)
+    .and(page.locator(":not(option)"));
+  await page.goto("/study?level=N5&kanji=二");
+  await expect(myanmar.first()).toBeVisible();
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  for (const path of ["/study?level=N5&kanji=二", "/learn/n5/chapter/1", "/words/n5-3", "/search"]) {
+    await page.goto(path);
+    await expect(page.locator("main").getByText(/two/).first()).toBeVisible();
+    await expect(myanmar, path).toHaveCount(0);
+  }
+});
+
+test("a guest is asked to sign in before reporting a mistake", async ({ page }) => {
+  await page.goto("/words/n5-3");
+  await page.getByRole("button", { name: "Report a mistake in 二つ" }).click();
+  await expect(page.getByText("Sign in to send a report.")).toBeVisible();
 });

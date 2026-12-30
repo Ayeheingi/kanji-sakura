@@ -1042,6 +1042,136 @@ export const uiText = {
     ja: "更新する",
     my: "Update လုပ်မယ်",
   },
+  bookmark: {
+    en: "Save for later",
+    ja: "あとで見る",
+    my: "မှတ်သားမယ်",
+  },
+  bookmarked: {
+    en: "Saved",
+    ja: "保存済み",
+    my: "မှတ်သားပြီး",
+  },
+  bookmarkRemove: {
+    en: "Remove from saved",
+    ja: "保存を外す",
+    my: "မှတ်သားထားတာ ဖြုတ်မယ်",
+  },
+  savedTitle: {
+    en: "Saved",
+    ja: "保存したもの",
+    my: "မှတ်သားထားတာများ",
+  },
+  savedEmpty: {
+    en: "Nothing saved yet. Tap the ribbon next to a kanji or a word to keep it here. Saving does not count as studying.",
+    ja: "まだありません。漢字や単語の横のしおりを押すと、ここに残ります。保存しても学習した数には入りません。",
+    my: "ဘာမှ မမှတ်သားရသေးပါ။ Kanji ဒါမှမဟုတ် စကားလုံးဘေးက ဖဲကြိုးပုံလေးကို နှိပ်ရင် ဒီမှာ သိမ်းထားပါမယ်။ မှတ်သားရုံနဲ့ လေ့လာပြီးအဖြစ် မရေတွက်ပါ။",
+  },
+  meaningLanguage: {
+    en: "Show meanings in",
+    ja: "意味の言語",
+    my: "အဓိပ္ပာယ်ကို ပြမယ့် ဘာသာစကား",
+  },
+  meaning_both: {
+    en: "Both",
+    ja: "両方",
+    my: "နှစ်မျိုးလုံး",
+  },
+  meaning_my: {
+    en: "Myanmar",
+    ja: "ミャンマー語",
+    my: "မြန်မာ",
+  },
+  meaning_en: {
+    en: "English",
+    ja: "英語",
+    my: "အင်္ဂလိပ်",
+  },
+  rememberedN: {
+    en: "{n} words remembered well",
+    ja: "よく覚えている単語: {n}",
+    my: "ကောင်းကောင်းမှတ်မိတဲ့ စကားလုံး {n} လုံး",
+  },
+  state_studied: {
+    en: "Studied",
+    ja: "学習した",
+    my: "လေ့လာပြီး",
+  },
+  state_due: {
+    en: "Review today",
+    ja: "今日復習",
+    my: "ဒီနေ့ ပြန်နွှေးရန်",
+  },
+  state_remembered: {
+    en: "Remembered",
+    ja: "覚えた",
+    my: "မှတ်မိပြီ",
+  },
+  report: {
+    en: "Report a mistake in {item}",
+    ja: "「{item}」の間違いを知らせる",
+    my: "{item} မှာ အမှားတွေ့ရင် ပြောပါ",
+  },
+  reportWhat: {
+    en: "What is wrong?",
+    ja: "どこが違いますか。",
+    my: "ဘယ်အပိုင်း မှားနေလဲ။",
+  },
+  report_reading: {
+    en: "Reading",
+    ja: "読み方",
+    my: "အသံထွက်",
+  },
+  report_meaning: {
+    en: "Meaning",
+    ja: "意味",
+    my: "အဓိပ္ပာယ်",
+  },
+  report_sentence: {
+    en: "Example sentence",
+    ja: "例文",
+    my: "ဥပမာဝါကျ",
+  },
+  report_strokes: {
+    en: "Stroke order",
+    ja: "書き順",
+    my: "ရေးပုံအစဉ်",
+  },
+  report_other: {
+    en: "Something else",
+    ja: "その他",
+    my: "အခြား",
+  },
+  reportNote: {
+    en: "What should it be?",
+    ja: "正しい内容を教えてください。",
+    my: "ဘယ်လို ဖြစ်သင့်လဲ။",
+  },
+  reportPrivacy: {
+    en: "Only the person who runs this app reads this. Please do not write personal details.",
+    ja: "このアプリの管理者だけが読みます。個人情報は書かないでください。",
+    my: "ဒီ app ကို စီမံသူပဲ ဖတ်ပါမယ်။ ကိုယ်ရေးအချက်အလက် မရေးပါနဲ့။",
+  },
+  reportSend: {
+    en: "Send",
+    ja: "送る",
+    my: "ပို့မယ်",
+  },
+  reportSent: {
+    en: "Thank you. Your report was sent.",
+    ja: "ありがとうございます。送信しました。",
+    my: "ကျေးဇူးတင်ပါတယ်။ ပို့ပြီးပါပြီ။",
+  },
+  reportFailed: {
+    en: "It was not sent. Check your connection and try again. Your text is still here.",
+    ja: "送信できませんでした。接続を確認してもう一度お試しください。入力した文は残っています。",
+    my: "မပို့နိုင်ပါ။ Internet ကို စစ်ပြီး ပြန်စမ်းပါ။ ရေးထားတာ ကျန်ပါတယ်။",
+  },
+  reportSignIn: {
+    en: "Sign in to send a report.",
+    ja: "知らせるにはログインしてください。",
+    my: "ပို့ဖို့ အကောင့်ဝင်ပါ။",
+  },
 } satisfies Record<string, Record<AppLanguage, string>>;
 
 export type UiKey = keyof typeof uiText;

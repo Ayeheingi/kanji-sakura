@@ -3,14 +3,17 @@ import type { WordLevel } from "./levelWords";
 import { isLearned, type Progress } from "./progress";
 import { createStore, isRecord } from "./store";
 
-// The kanji that was on screen last, for each level.
-type Places = Partial<Record<WordLevel, string>>;
+// The kanji that was on screen last, for each level, and when that was.
+type Places = Partial<Record<WordLevel, { kanji: string; at: number }>>;
 
 const store = createStore<Places>("kanji-sakura-lesson", {}, (value) =>
   isRecord(value)
     ? Object.fromEntries(
         Object.entries(value).filter(
-          ([level, kanji]) => findKanji(String(kanji))?.level === level,
+          ([level, place]) =>
+            isRecord(place) &&
+            typeof place.at === "number" &&
+            findKanji(String(place.kanji))?.level === level,
         ),
       )
     : {},
@@ -19,8 +22,11 @@ const store = createStore<Places>("kanji-sakura-lesson", {}, (value) =>
 export const usePlaces = store.use;
 
 export function savePlace(item: KanjiEntry) {
-  if (store.read()[item.level] !== item.kanji) {
-    store.write({ ...store.read(), [item.level]: item.kanji });
+  if (store.read()[item.level]?.kanji !== item.kanji) {
+    store.write({
+      ...store.read(),
+      [item.level]: { kanji: item.kanji, at: Date.now() },
+    });
   }
 }
 
@@ -49,7 +55,7 @@ export function lessonStart(
 
   const inChapter = kanjiOf(level, asked.chapter);
   const list = inChapter.length ? inChapter : kanjiOf(level);
-  const left = places[level] ? findKanji(places[level]) : undefined;
+  const left = findKanji(places[level]?.kanji ?? "");
   return (
     (left && list.includes(left) ? left : undefined) ??
     list.find((item) => !isKanjiStudied(progress, item)) ??

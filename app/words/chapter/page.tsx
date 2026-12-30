@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ChapterTitle from "../../components/ChapterTitle";
+import Meaning from "../../components/Meaning";
 import LearnedButton from "../../components/LearnedButton";
 import RememberLevel from "../../components/RememberLevel";
 import SiteHeader from "../../components/SiteHeader";
@@ -139,7 +140,7 @@ function ChapterWordsContent() {
                   </div>
                 </div>
                 <p className="mt-3 text-sm leading-6 text-stone-600">
-                  {word.meaning}
+                  <Meaning of={word.meanings} />
                 </p>
               </Link>
               <LearnedButton word={word} className="absolute right-3 top-3" />

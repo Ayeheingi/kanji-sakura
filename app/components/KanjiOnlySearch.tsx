@@ -6,6 +6,7 @@ import { normalize, normalizeReading } from "../data/answers";
 import { kanjiHref, kanjiList } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
 import { allLevelWords } from "../data/levelWords";
+import Meaning, { MeaningIn } from "./Meaning";
 import { useText } from "./Text";
 
 const LIMIT = 30;
@@ -111,12 +112,14 @@ export default function KanjiOnlySearch() {
                   {item.kanji}
                 </span>
                 <span>
-                  <span className="block font-bold text-stone-950">
-                    {item.meaning}
-                  </span>
-                  <span className="block text-sm font-semibold leading-7 text-stone-700">
-                    {item.meaningMM}
-                  </span>
+                  <MeaningIn language="en">
+                    <span className="block font-bold text-stone-950">{item.meaning}</span>
+                  </MeaningIn>
+                  <MeaningIn language="my">
+                    <span className="block text-sm font-semibold leading-7 text-stone-700">
+                      {item.meaningMM}
+                    </span>
+                  </MeaningIn>
                   <span className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-bold ${levelThemes[item.level].badge}`}>
                     {item.level}
                   </span>
@@ -160,7 +163,7 @@ export default function KanjiOnlySearch() {
                   </span>
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm text-stone-600">
-                  {item.meaning}
+                  <Meaning of={item.meanings} />
                 </p>
               </Link>
             ))}

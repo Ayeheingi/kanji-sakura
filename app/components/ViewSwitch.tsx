@@ -22,7 +22,7 @@ export default function ViewSwitch({
 }) {
   const text = useText();
   const places = usePlaces();
-  const left = findKanji(kanji ?? places[level] ?? "");
+  const left = findKanji(kanji ?? places[level]?.kanji ?? "");
   const item = left?.level === level && left.chapter === chapter ? left : undefined;
   const place = `level=${level}&chapter=${chapter}`;
   const views: { id: View; href: string }[] = [

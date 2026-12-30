@@ -33,3 +33,13 @@ test("the further review step wins when both devices changed it", () => {
   expect(join("reviews", {}, { a: far }, { a: near })).toEqual({ a: far });
   expect(join("reviews", {}, { a: near }, { a: far })).toEqual({ a: far });
 });
+
+test("the place visited last wins, and a removed bookmark stays removed", () => {
+  const old = { N5: { kanji: "一", at: 1 } };
+  const late = { N5: { kanji: "三", at: 2 } };
+  expect(join("lesson", {}, late, old)).toEqual(late);
+  expect(join("lesson", {}, old, late)).toEqual(late);
+  expect(join("bookmarks", { "kanji:一": 1 }, {}, { "kanji:一": 1, "word:一人": 2 })).toEqual({
+    "word:一人": 2,
+  });
+});

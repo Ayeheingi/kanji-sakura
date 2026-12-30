@@ -18,6 +18,7 @@ import {
   type Plan,
 } from "../data/plan";
 import { useProgress } from "../data/progress";
+import Meaning from "./Meaning";
 import LearnedButton from "./LearnedButton";
 import { usePreferences } from "./PreferencesProvider";
 import { DueCard, ExamCard, TodayCard } from "./StudyCards";
@@ -183,7 +184,7 @@ function PlanView({ plan, today }: { plan: Plan; today: string }) {
                   <span className="text-xl font-black">{word.word}</span>{" "}
                   <span className="font-bold text-rose-700">{word.reading}</span>
                   <span className="block text-sm leading-6 text-stone-600">
-                    {word.meaning}
+                    <Meaning of={word.meanings} />
                   </span>
                 </Link>
                 <LearnedButton word={word} />

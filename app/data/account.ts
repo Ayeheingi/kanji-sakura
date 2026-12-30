@@ -16,6 +16,7 @@ import { readAccount, setSyncState, writeAccount } from "./accountState";
 import { auth, db } from "./firebase";
 import { merge, savedParts, type Saved } from "./merge";
 import { NAME_LENGTH } from "./profile";
+import { deleteReports } from "./reports";
 import { isRecord, onEdit, readSaved, writeSaved } from "./store";
 
 const EDIT_DELAY = 3_000;
@@ -25,8 +26,13 @@ const OPEN_DELAY = 60_000;
 const deviceOnly = [
   "kanji-sakura-quiz",
   "kanji-sakura-level",
-  "kanji-sakura-lesson",
 ];
+
+// Refused until the owner publishes the newest firestore.rules. That must not
+// stop a learner from saving the rest, signing out or deleting the account.
+const newParts = ["lesson", "bookmarks", "settings"];
+const isRefused = (error: unknown) =>
+  isRecord(error) && error.code === "permission-denied";
 
 const OWNER_KEY = "kanji-sakura-sync-owner";
 const baseKey = (name: string) => `kanji-sakura-sync-${name}`;
@@ -88,6 +94,7 @@ async function syncPart(uid: string, { name, key, resolve }: (typeof savedParts)
 }
 
 async function syncNow(user: User) {
+  let complete = true;
   setSyncState("saving");
   try {
     await alone(async () => {
@@ -97,9 +104,20 @@ async function syncNow(user: User) {
         clearDevice();
       }
       writeSaved(OWNER_KEY, { uid: user.uid });
-      await Promise.all(savedParts.map((part) => syncPart(user.uid, part)));
+      // One part that fails must not hold back the others.
+      const results = await Promise.allSettled(
+        savedParts.map((part) => syncPart(user.uid, part)),
+      );
+      for (const [index, result] of results.entries()) {
+        if (result.status === "rejected") {
+          if (!isRefused(result.reason) || !newParts.includes(savedParts[index].name)) {
+            throw result.reason;
+          }
+          complete = false;
+        }
+      }
     });
-    setSyncState("saved");
+    setSyncState(complete ? "saved" : "failed");
   } catch (error) {
     setSyncState("failed");
     throw error;
@@ -224,6 +242,11 @@ export async function removeAccount() {
   }
 
   await alone(async () => {
+    await deleteReports(user.uid).catch((error) => {
+      if (!isRefused(error)) {
+        throw error;
+      }
+    });
     const batch = writeBatch(db);
     savedParts.forEach(({ name }) => batch.delete(partDoc(user.uid, name)));
     await batch.commit();

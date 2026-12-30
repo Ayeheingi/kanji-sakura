@@ -157,12 +157,13 @@ function LearnContent() {
         ) : (
           <>
           <ContinueLesson level={selectedLevel} />
-          <nav aria-label={text("waysToStudy")} className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <nav aria-label={text("waysToStudy")} className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {[
               { href: `/words?level=${selectedLevel}`, icon: "words" as const, label: t("words") },
               { href: `/practice?level=${selectedLevel}`, icon: "practice" as const, label: t("practice") },
               { href: `/quiz?mode=word-reading&level=${selectedLevel}`, icon: "quiz" as const, label: t("quiz") },
               { href: "/plan", icon: "plan" as const, label: text("planTitle") },
+              { href: "/saved", icon: "bookmark" as const, label: text("savedTitle") },
             ].map((item) => (
               <Link
                 key={item.icon}

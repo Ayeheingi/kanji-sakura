@@ -13,9 +13,13 @@ import { newToday, usePlan } from "../data/plan";
 import { studyWords, useProgress } from "../data/progress";
 import { sentences } from "../data/sentences";
 import { saveStudyView, useStudyView } from "../data/studyView";
+import { kanjiItem, wordItem } from "../data/itemKeys";
+import BookmarkButton from "./BookmarkButton";
 import ChapterTitle from "./ChapterTitle";
 import LearnedButton from "./LearnedButton";
-import { usePreferences } from "./PreferencesProvider";
+import Meaning, { MeaningIn } from "./Meaning";
+import ReportButton from "./ReportButton";
+import WordStateMark from "./WordStateMark";
 import RememberLevel from "./RememberLevel";
 import SiteHeader from "./SiteHeader";
 import StrokeOrder from "./StrokeOrder";
@@ -42,20 +46,24 @@ function Hidden({ hide, children }: { hide: boolean; children: ReactNode }) {
 
 function KanjiLesson({ item }: { item: KanjiEntry }) {
   const text = useText();
-  const { language } = usePreferences();
   const { hideReadings, hideMeanings } = useStudyView();
 
   return (
     <>
-      <section className="mt-4 rounded-3xl border border-rose-200 bg-white p-5 text-center">
+      <section className="relative mt-4 rounded-3xl border border-rose-200 bg-white p-5 text-center">
+        <BookmarkButton item={kanjiItem(item)} className="absolute right-3 top-3" />
         <h1 className="text-9xl font-black leading-tight text-stone-950">{item.kanji}</h1>
         <div className="mt-2">
           <StrokeOrder kanji={item.kanji} />
         </div>
         <div className="mt-4">
           <Hidden hide={hideMeanings}>
-            <p className="text-2xl font-black text-stone-950">{item.meaningMM}</p>
-            <p className="mt-1 text-lg font-bold text-stone-600">{item.meaning}</p>
+            <MeaningIn language="my">
+              <p className="text-2xl font-black text-stone-950">{item.meaningMM}</p>
+            </MeaningIn>
+            <MeaningIn language="en">
+              <p className="mt-1 text-lg font-bold text-stone-600">{item.meaning}</p>
+            </MeaningIn>
           </Hidden>
         </div>
         <div className="mt-4">
@@ -95,11 +103,17 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
                   </div>
                   <div className="mt-1">
                     <Hidden hide={hideMeanings}>
-                      <p className="leading-7 text-stone-700">{word.meaning}</p>
+                      <p className="leading-7 text-stone-700"><Meaning of={word.meanings} /></p>
                     </Hidden>
                   </div>
+                  <div className="mt-2">
+                    <WordStateMark word={word} />
+                  </div>
                 </div>
-                <LearnedButton word={word} />
+                <div className="flex shrink-0 flex-col gap-2">
+                  <LearnedButton word={word} />
+                  <BookmarkButton item={wordItem(word)} />
+                </div>
               </div>
               {sentence ? (
                 <div className="mt-3 border-t border-rose-100 pt-3">
@@ -115,12 +129,12 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
                   </div>
                   <div className="mt-1">
                     <Hidden hide={hideMeanings}>
-                      <p className="leading-7 text-stone-700">
-                        {language === "my" ? sentence.my : sentence.en}
-                      </p>
-                      {language === "ja" ? (
+                      <MeaningIn language="my">
                         <p className="leading-7 text-stone-700">{sentence.my}</p>
-                      ) : null}
+                      </MeaningIn>
+                      <MeaningIn language="en">
+                        <p className="leading-7 text-stone-700">{sentence.en}</p>
+                      </MeaningIn>
                     </Hidden>
                   </div>
                 </div>
@@ -129,6 +143,9 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
           );
         })}
       </ul>
+      <div className="mt-3">
+        <ReportButton item={kanjiItem(item)} />
+      </div>
     </>
   );
 }
@@ -161,7 +178,14 @@ export default function FocusLesson() {
   const following = levelList[levelList.indexOf(item) + 1];
   const previous = levelList[levelList.indexOf(item) - 1];
 
-  useEffect(() => savePlace(item), [item]);
+  // A first look at the page is not a place yet: on a new device it would hide
+  // the place that the account still has to bring.
+  const chosen = params.has("kanji") || params.has("chapter");
+  useEffect(() => {
+    if (chosen) {
+      savePlace(item);
+    }
+  }, [chosen, item]);
 
   function open(next: KanjiEntry | undefined) {
     if (!next) {

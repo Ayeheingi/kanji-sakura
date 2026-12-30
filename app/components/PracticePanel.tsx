@@ -16,6 +16,7 @@ import {
 } from "../data/progress";
 import type { UiKey } from "../data/uiText";
 import { ChapterOptions, useText } from "./Text";
+import Meaning, { MeaningIn } from "./Meaning";
 import ViewSwitch from "./ViewSwitch";
 
 type Props = {
@@ -189,12 +190,16 @@ export default function PracticePanel({
           <h3 className="mt-8 text-3xl font-black text-stone-800">
             {text("meaning")}
           </h3>
-          <p className="mt-4 text-3xl font-semibold leading-relaxed text-rose-700">
-            {current.meaning}
-          </p>
-          <p className="text-2xl font-semibold leading-relaxed text-emerald-700">
-            {current.meaningMM}
-          </p>
+          <MeaningIn language="en">
+            <p className="mt-4 text-3xl font-semibold leading-relaxed text-rose-700">
+              {current.meaning}
+            </p>
+          </MeaningIn>
+          <MeaningIn language="my">
+            <p className="text-2xl font-semibold leading-relaxed text-emerald-700">
+              {current.meaningMM}
+            </p>
+          </MeaningIn>
 
           <div className="mx-auto mt-8 grid max-w-xl gap-4 text-left">
             {current.words.map((word) => (
@@ -212,7 +217,7 @@ export default function PracticePanel({
                   </div>
                 </div>
                 <div className="self-end text-xl font-black leading-8 text-stone-950">
-                  {word.meaning}
+                  <Meaning of={word.meanings} />
                 </div>
               </Link>
             ))}

@@ -46,6 +46,7 @@ import {
   type Settings,
   type Source,
 } from "../data/quizRound";
+import { pickMeaning, useSettings, type MeaningChoice } from "../data/settings";
 import type { UiKey } from "../data/uiText";
 
 type Question = {
@@ -122,7 +123,7 @@ function getKeys(settings: Settings, saved: Saved): string[] {
   return settings.shuffled ? shuffle(asked) : asked;
 }
 
-function getQuestion(key: string | undefined): Question | null {
+function getQuestion(key: string | undefined, language: MeaningChoice): Question | null {
   const [mode, item] = (key ?? "").split(":") as [QuizMode, string | undefined];
   if (!key || !item) {
     return null;
@@ -134,7 +135,7 @@ function getQuestion(key: string | undefined): Question | null {
       ? {
           key,
           text: kanji.kanji,
-          answer: [kanji.meaning, kanji.meaningMM].filter(Boolean).join(" / "),
+          answer: pickMeaning([kanji.meaning, kanji.meaningMM], language).join(" / "),
           href: kanjiHref(kanji),
           isCorrect: (answer) =>
             meaningMatches(answer, [kanji.meaning, kanji.meaningMM]),
@@ -147,13 +148,14 @@ function getQuestion(key: string | undefined): Question | null {
     return null;
   }
 
+  const meaning = pickMeaning(word.meanings, language).join("; ");
   const base = { key, href: `/words/${word.slug}` };
 
   if (mode === "kanji-choice") {
     return {
       ...base,
       text: word.reading,
-      hint: word.meaning,
+      hint: meaning,
       choices: shuffle([
         word.word,
         ...lookalikeWords(word.word, word.sourceKanji ?? "").slice(0, 3),
@@ -177,7 +179,7 @@ function getQuestion(key: string | undefined): Question | null {
     : {
         ...base,
         text: word.word,
-        answer: word.meaning,
+        answer: meaning,
         isCorrect: (answer) => meaningMatches(answer, word.meanings),
       };
 }
@@ -275,7 +277,8 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   const theme = levelThemes[level];
   const length = roundLength(round);
   const key = index < length ? round.keys[round.from + index] : undefined;
-  const question = useMemo(() => getQuestion(key), [key]);
+  const { meaning: language } = useSettings();
+  const question = useMemo(() => getQuestion(key, language), [key, language]);
   const correct = accepted || (question?.isCorrect(answer) ?? false);
   const mistakes = countMistakes(progress, level, mode);
   const due = dueWords(reviews, today).length;

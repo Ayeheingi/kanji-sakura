@@ -8,9 +8,9 @@ import { readSaved } from "../app/data/store";
 
 test("a lesson opens where it was left", () => {
   expect(lessonStart("N5", {}, {}, {}).kanji).toBe("一");
-  expect(lessonStart("N5", {}, { N5: "三" }, {}).kanji).toBe("三");
-  expect(lessonStart("N5", { kanji: "五" }, { N5: "三" }, {}).kanji).toBe("五");
-  expect(lessonStart("N5", { chapter: 2 }, { N5: "三" }, {})).toBe(kanjiOf("N5", 2)[0]);
+  expect(lessonStart("N5", {}, { N5: { kanji: "三", at: 1 } }, {}).kanji).toBe("三");
+  expect(lessonStart("N5", { kanji: "五" }, { N5: { kanji: "三", at: 1 } }, {}).kanji).toBe("五");
+  expect(lessonStart("N5", { chapter: 2 }, { N5: { kanji: "三", at: 1 } }, {})).toBe(kanjiOf("N5", 2)[0]);
   expect(lessonStart("N5", { chapter: 99 }, {}, {}).kanji).toBe("一");
 });
 

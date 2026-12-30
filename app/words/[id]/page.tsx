@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BookmarkButton from "@/app/components/BookmarkButton";
+import Meaning, { MeaningIn } from "@/app/components/Meaning";
+import ReportButton from "@/app/components/ReportButton";
+import WordStateMark from "@/app/components/WordStateMark";
 import LearnedButton from "@/app/components/LearnedButton";
 import StrokeOrder from "@/app/components/StrokeOrder";
 import SiteHeader from "@/app/components/SiteHeader";
 import ChapterTitle from "@/app/components/ChapterTitle";
 import Text from "@/app/components/Text";
+import { wordItem } from "@/app/data/itemKeys";
 import { findKanji, kanjiHref } from "@/app/data/kanjiList";
 import { levelThemes } from "@/app/data/levelThemes";
 import { allLevelWords, findLevelWord, wordsByLevel } from "@/app/data/levelWords";
@@ -80,9 +85,16 @@ export default async function WordDetailPage({ params }: Props) {
                 {word.reading}
               </h1>
               <p className="mt-3 text-lg leading-8 text-stone-700">
-                {word.meaning}
+                <Meaning of={word.meanings} />
               </p>
-              <LearnedButton word={word} label className="mt-4" />
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <LearnedButton word={word} label />
+                <BookmarkButton item={wordItem(word)} label />
+                <WordStateMark word={word} />
+              </div>
+              <div className="mt-3">
+                <ReportButton item={wordItem(word)} />
+              </div>
             </div>
           </div>
         </section>
@@ -120,12 +132,16 @@ export default async function WordDetailPage({ params }: Props) {
                       {entry.level}
                     </span>
                   </div>
-                  <div className="mt-3 text-lg font-bold text-stone-950">
-                    {entry.meaning}
-                  </div>
-                  <div className="mt-1 font-semibold leading-7 text-stone-700">
-                    {entry.meaningMM}
-                  </div>
+                  <MeaningIn language="en">
+                    <div className="mt-3 text-lg font-bold text-stone-950">
+                      {entry.meaning}
+                    </div>
+                  </MeaningIn>
+                  <MeaningIn language="my">
+                    <div className="mt-1 font-semibold leading-7 text-stone-700">
+                      {entry.meaningMM}
+                    </div>
+                  </MeaningIn>
                   <div className="mt-2 text-sm font-bold leading-6 text-stone-600">
                     <Text k="on" />: {entry.onyomi || <Text k="none" />}
                     <br />
@@ -158,7 +174,7 @@ export default async function WordDetailPage({ params }: Props) {
                     {item.reading}
                   </div>
                   <div className="mt-2 line-clamp-2 text-sm text-stone-600">
-                    {item.meaning}
+                    <Meaning of={item.meanings} />
                   </div>
                 </Link>
               ))}

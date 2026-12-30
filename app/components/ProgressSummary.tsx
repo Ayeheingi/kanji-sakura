@@ -14,6 +14,8 @@ import {
   useProgress,
   type QuizMode,
 } from "../data/progress";
+import { useReviews } from "../data/reviews";
+import { countRemembered } from "../data/wordState";
 import { useText } from "./Text";
 
 const modes: QuizMode[] = ["word-reading", "word-meaning", "kanji-choice", "kanji-meaning"];
@@ -21,6 +23,7 @@ const modes: QuizMode[] = ["word-reading", "word-meaning", "kanji-choice", "kanj
 export default function ProgressSummary() {
   const text = useText();
   const progress = useProgress();
+  const reviews = useReviews();
   const [asking, setAsking] = useState(false);
 
   return (
@@ -59,6 +62,10 @@ export default function ProgressSummary() {
                 {text("kanjiKnown", {
                   n: countKanjiKnown(progress, level),
                   total: countKanji(level),
+                })}
+                <br />
+                {text("rememberedN", {
+                  n: countRemembered(progress, reviews, wordsByLevel[level]),
                 })}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">

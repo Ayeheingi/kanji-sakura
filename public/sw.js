@@ -26,6 +26,9 @@ const CORE_PAGES = [
   "guide/",
 ].map((path) => scope + path);
 
+// Example sentences, which a page loads only when it needs them.
+const SENTENCES = ["n4", "n3"].map((level) => `${scope}sentences/${level}.json`);
+
 const OFFLINE_PAGE = `<!DOCTYPE html>
 <html lang="my"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,6 +62,8 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       for (const path of CORE_PAGES) await savePage(path);
+      const cache = await caches.open(CACHE);
+      await cache.addAll(SENTENCES.map((path) => new Request(path, { cache: "reload" })));
       await self.skipWaiting();
     })(),
   );
@@ -145,6 +150,7 @@ self.addEventListener("fetch", (event) => {
   } else if (
     url.pathname.includes("/_next/static/") ||
     url.pathname.startsWith(`${scope}icons/`) ||
+    url.pathname.startsWith(`${scope}sentences/`) ||
     url.pathname.startsWith(`${scope}strokes/`)
   ) {
     event.respondWith(openAsset(request));

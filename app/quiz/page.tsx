@@ -61,6 +61,7 @@ import {
   type Source,
 } from "../data/quizRound";
 import { weakerSkill, useSkills } from "../data/skills";
+import { useSentences } from "../data/sentences";
 import { useSettings } from "../data/settings";
 import type { UiKey } from "../data/uiText";
 
@@ -308,7 +309,14 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   const length = roundLength(round);
   const key = index < length ? round.keys[round.from + index] : undefined;
   const { meaning: language } = useSettings();
-  const question = useMemo(() => getQuestion(key, language), [key, language]);
+  const askedWord = findWord(key?.slice(key.indexOf(":") + 1) ?? "");
+  const sentences = useSentences(askedWord?.level ?? level);
+  const sentence = askedWord && sentences?.[askedWord.word];
+  const isWaiting = !sentences && Boolean(key?.startsWith("sentence-fill:"));
+  const question = useMemo(
+    () => (isWaiting ? null : getQuestion(key, language, sentence)),
+    [isWaiting, key, language, sentence],
+  );
   const correct = accepted || (question?.isCorrect(answer) ?? false);
   const mistakes = countMistakes(progress, level, mode);
   const due = dueWords(reviews, today).length;
@@ -661,6 +669,10 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               ) : null}
             </div>
           </section>
+        ) : isWaiting ? (
+          <p role="status" className="mt-6 rounded-3xl bg-white px-6 py-12 text-center font-bold text-stone-600">
+            {text("loading")}
+          </p>
         ) : (
           <section className="mt-6 rounded-3xl bg-white px-6 py-12 text-center">
             <h2 className="text-3xl font-black leading-relaxed text-stone-950">

@@ -11,7 +11,7 @@ import { levelThemes } from "../data/levelThemes";
 import { wordLevels, type WordLevel } from "../data/levelWords";
 import { newToday, targetOn, usePlan } from "../data/plan";
 import { studyWords, useProgress } from "../data/progress";
-import { sentences } from "../data/sentences";
+import { useSentences } from "../data/sentences";
 import { saveStudyView, useStudyView } from "../data/studyView";
 import { kanjiItem, wordItem } from "../data/itemKeys";
 import BookmarkButton from "./BookmarkButton";
@@ -51,6 +51,7 @@ function Hidden({ hide, children }: { hide: boolean; children: ReactNode }) {
 function KanjiLesson({ item }: { item: KanjiEntry }) {
   const text = useText();
   const { hideReadings, hideMeanings } = useStudyView();
+  const sentences = useSentences(item.level);
 
   return (
     <>
@@ -92,7 +93,7 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
       <h2 className="mt-6 text-lg font-black text-stone-950">{text("mainWords")}</h2>
       <ul className="mt-2 grid gap-3">
         {item.words.map((word) => {
-          const sentence = sentences[word.word];
+          const sentence = sentences?.[word.word];
           return (
             <li key={word.slug} className="rounded-3xl border border-rose-200 bg-white p-4">
               <div className="flex items-start gap-3">

@@ -1,14 +1,14 @@
 "use client";
 
 import type { LevelWord } from "../data/levelWords";
-import { sentences } from "../data/sentences";
+import { useSentences } from "../data/sentences";
 import { TapWord } from "./ExploreButton";
 import Meaning, { MeaningIn } from "./Meaning";
 import Speak from "./Speak";
 
 // The full answer after a question: reading, meaning and a sentence.
 export default function WordFacts({ word }: { word: LevelWord }) {
-  const sentence = sentences[word.word];
+  const sentence = useSentences(word.level)?.[word.word];
 
   return (
     <div className="leading-7">

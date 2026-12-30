@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { allLevelWords, wordsByLevel } from "../app/data/levelWords";
 import type { QuizMode } from "../app/data/progress";
 import { getQuestion, mixedKeys } from "../app/data/questions";
-import { sentences } from "../app/data/sentences";
+import { hasSentence } from "../app/data/sentences";
+import { sentences } from "./sentences";
 
 const modes: QuizMode[] = ["reading-choice", "meaning-choice", "sentence-fill"];
 
@@ -10,11 +11,11 @@ test("every question to pick from has four different answers and one is right", 
   const broken: string[] = [];
   for (const word of allLevelWords) {
     for (const mode of modes) {
-      if (mode === "sentence-fill" && !sentences[word.word]) {
+      if (mode === "sentence-fill" && !hasSentence(word)) {
         continue;
       }
       for (const language of ["my", "en"] as const) {
-        const question = getQuestion(`${mode}:${word.word}`, language)!;
+        const question = getQuestion(`${mode}:${word.word}`, language, sentences[word.word])!;
         const choices = question.choices!;
         if (
           new Set(choices).size !== 4 ||
@@ -30,10 +31,14 @@ test("every question to pick from has four different answers and one is right", 
 
 test("a sentence with a gap does not show the word", () => {
   for (const word of Object.keys(sentences)) {
-    const { text } = getQuestion(`sentence-fill:${word}`, "en")!;
+    const { text } = getQuestion(`sentence-fill:${word}`, "en", sentences[word])!;
     expect(text).toContain("＿");
     expect(text).not.toContain(word);
   }
+});
+
+test("without its sentence, a word is asked in another way", () => {
+  expect(getQuestion("sentence-fill:魚", "en")!.key).toBe("word-reading:魚");
 });
 
 test("a question keeps the same answers after a reload", () => {

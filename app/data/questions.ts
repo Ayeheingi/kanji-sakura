@@ -4,7 +4,7 @@ import { findKanji, kanjiHref } from "./kanjiList";
 import { allLevelWords, wordsByLevel, type LevelWord } from "./levelWords";
 import { lookalikeWords } from "./lookalikes";
 import type { QuizMode } from "./progress";
-import { sentences } from "./sentences";
+import { hasSentence, type Sentence } from "./sentences";
 import { pickMeaning, type MeaningChoice } from "./settings";
 
 export type Question = {
@@ -82,6 +82,7 @@ const ending = (text: string) => text.match(/[\u3041-\u3096]$/)?.[0] ?? "";
 export function getQuestion(
   key: string | undefined,
   language: MeaningChoice,
+  sentence?: Sentence,
 ): Question | null {
   const [mode, text] = (key ?? "").split(":") as [QuizMode, string | undefined];
   if (!key || !text) {
@@ -151,9 +152,9 @@ export function getQuestion(
         ...pick(meaningOf(word), others(word, key, () => true).map(meaningOf)),
       };
     case "sentence-fill": {
-      const sentence = sentences[text];
+      // The sentences could not be loaded: ask for the reading instead.
       if (!sentence) {
-        return null;
+        return getQuestion(`word-reading:${text}`, language);
       }
       const wrong = others(word, key, (other) => !sentence.ja.includes(other.word));
       const same = wrong.filter((other) => ending(other.word) === ending(text));
@@ -189,7 +190,7 @@ const mixedModes: QuizMode[] = [
 ];
 
 export const canAsk = (mode: QuizMode, word: LevelWord) =>
-  mode !== "sentence-fill" || word.word in sentences;
+  mode !== "sentence-fill" || hasSentence(word);
 
 // Every word once with one kind of question, then again with the next kind.
 // Words without a sentence are typed instead.

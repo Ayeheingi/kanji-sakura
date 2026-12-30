@@ -12,6 +12,7 @@ import {
   useSummary,
   type SummaryRow,
 } from "../data/summary";
+import BookmarkButton from "./BookmarkButton";
 import Meaning from "./Meaning";
 import Speak from "./Speak";
 import { useText } from "./Text";
@@ -162,6 +163,7 @@ export default function DailySummary() {
                   {covered("reading", row)}
                   {covered("meaning", row)}
                 </div>
+                <BookmarkButton item={row.item} className="shrink-0" />
                 {row.word ? <Speak say={row.reading} className="shrink-0" /> : null}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">

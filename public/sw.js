@@ -27,7 +27,7 @@ const CORE_PAGES = [
 ].map((path) => scope + path);
 
 // Example sentences, which a page loads only when it needs them.
-const SENTENCES = ["n4", "n3"].map((level) => `${scope}sentences/${level}.json`);
+const SENTENCES = ["n4", "n3", "n2", "n1"].map((level) => `${scope}sentences/${level}.json`);
 
 const OFFLINE_PAGE = `<!DOCTYPE html>
 <html lang="my"><head><meta charset="utf-8">

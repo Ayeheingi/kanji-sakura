@@ -52,6 +52,6 @@ test("mixed questions ask each word once before any word again", () => {
   const texts = keys.map((key) => key.slice(key.indexOf(":") + 1));
   expect(new Set(keys).size).toBe(28);
   expect(new Set(texts.slice(0, 7)).size).toBe(7);
-  // No sentence yet: typed instead, and never an empty question.
+  // Sentence not loaded yet: typed instead, and never an empty question.
   expect(mixedKeys(wordsByLevel.N1.slice(0, 9)).every((key) => getQuestion(key, "my"))).toBe(true);
 });

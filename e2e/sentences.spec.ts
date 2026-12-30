@@ -10,7 +10,7 @@ test("a lesson shows the sentences of its level, online and offline", async ({ p
     await navigator.serviceWorker.ready;
   });
   await expect
-    .poll(() => page.evaluate(async () => Boolean(await caches.match("/sentences/n3.json"))), {
+    .poll(() => page.evaluate(async () => Boolean(await caches.match("/sentences/n1.json"))), {
       timeout: 60_000,
     })
     .toBe(true);
@@ -19,8 +19,8 @@ test("a lesson shows the sentences of its level, online and offline", async ({ p
   await expect(page.getByText(n4["魚"].ja)).toBeVisible();
 });
 
-test("a sentence question works above N5", async ({ page }) => {
-  await page.goto("/quiz/?level=N3&mode=sentence-fill");
+test("a sentence question works in N1", async ({ page }) => {
+  await page.goto("/quiz/?level=N1&mode=sentence-fill");
   await expect(page.getByText("＿＿")).toBeVisible();
   await expect(page.locator("fieldset button")).toHaveCount(4);
 });

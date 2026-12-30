@@ -12,7 +12,7 @@ export type Sentences = Record<string, Sentence>;
 // N5 is part of the app. The other levels are files in public/sentences that
 // load when they are needed, so that they do not slow down every page.
 // sw.js saves the same files for offline use.
-export const sentenceLevels: readonly WordLevel[] = ["N5", "N4", "N3"];
+export const sentenceLevels: readonly WordLevel[] = ["N5", "N4", "N3", "N2", "N1"];
 
 const none: Sentences = {};
 const loaded: Partial<Record<WordLevel, Sentences>> = { N5: n5Sentences };

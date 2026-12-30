@@ -2112,6 +2112,321 @@ export const uiText = {
     ja: "{n}語を習得",
     my: "{n} လုံး ကျွမ်းကျင်ပြီ",
   },
+  nextTitle: {
+    en: "What to study next",
+    ja: "次にすること",
+    my: "နောက်ထပ် ဘာလေ့လာမလဲ",
+  },
+  nextDone: {
+    en: "Today is done. Rest well!",
+    ja: "今日の分は終わりです。ゆっくり休んでね。",
+    my: "ဒီနေ့အတွက် ပြီးပါပြီ။ ကောင်းကောင်းနားပါ!",
+  },
+  nextNothing: {
+    en: "Nothing to review now. New words are waiting whenever you like.",
+    ja: "今は復習がありません。好きなときに新しい単語をどうぞ。",
+    my: "အခု ပြန်နွှေးစရာ မရှိပါ။ စိတ်ပါတဲ့အချိန် စကားလုံးအသစ် လေ့လာနိုင်ပါတယ်။",
+  },
+  sessionTitle: {
+    en: "How much today?",
+    ja: "今日はどのくらい？",
+    my: "ဒီနေ့ ဘယ်လောက် လေ့လာမလဲ",
+  },
+  session_quick: {
+    en: "Quick",
+    ja: "さっと",
+    my: "ခဏလေး",
+  },
+  session_normal: {
+    en: "Normal",
+    ja: "ふつう",
+    my: "ပုံမှန်",
+  },
+  session_deep: {
+    en: "Deep",
+    ja: "じっくり",
+    my: "အသေးစိတ်",
+  },
+  sessionText_quick: {
+    en: "Only a short review of what you know.",
+    ja: "習ったことの短い復習だけ。",
+    my: "သိပြီးသားတွေကို ခဏ ပြန်နွှေးမယ်။",
+  },
+  sessionText_normal: {
+    en: "Review, new words, summary and a few questions.",
+    ja: "復習、新しい単語、まとめ、少しの問題。",
+    my: "ပြန်နွှေး၊ စကားလုံးအသစ်၊ အနှစ်ချုပ်၊ မေးခွန်းအနည်းငယ်။",
+  },
+  sessionText_deep: {
+    en: "Also mistakes, writing by hand and related kanji.",
+    ja: "まちがい、手書き、関係のある漢字まで。",
+    my: "အမှားတွေ၊ လက်ရေးနဲ့ ဆက်စပ် Kanji တွေပါ ပါမယ်။",
+  },
+  sessionPause: {
+    en: "You can stop at any time. The steps stay as they are.",
+    ja: "いつでもやめられます。続きから始められます。",
+    my: "ကြိုက်တဲ့အချိန် ရပ်လို့ရပါတယ်။ ရောက်တဲ့နေရာက ပြန်ဆက်နိုင်ပါတယ်။",
+  },
+  step_review: {
+    en: "Review",
+    ja: "復習",
+    my: "ပြန်နွှေးမယ်",
+  },
+  step_recall: {
+    en: "Questions about words you know",
+    ja: "習った単語の問題",
+    my: "သိပြီးသား စကားလုံး မေးခွန်းများ",
+  },
+  step_lesson: {
+    en: "New words",
+    ja: "新しい単語",
+    my: "စကားလုံးအသစ်",
+  },
+  step_summary: {
+    en: "Today's summary",
+    ja: "今日のまとめ",
+    my: "ဒီနေ့ အနှစ်ချုပ်",
+  },
+  step_exercises: {
+    en: "Today's exercises",
+    ja: "今日の練習",
+    my: "ဒီနေ့ လေ့ကျင့်ခန်း",
+  },
+  step_mistakes: {
+    en: "Mistakes again",
+    ja: "まちがいをもう一度",
+    my: "အမှားတွေ ပြန်ဖြေမယ်",
+  },
+  step_writing: {
+    en: "Write by hand",
+    ja: "手で書く",
+    my: "လက်နဲ့ ရေးမယ်",
+  },
+  step_relations: {
+    en: "Look at related kanji",
+    ja: "関係のある漢字を見る",
+    my: "ဆက်စပ် Kanji ကြည့်မယ်",
+  },
+  step_test: {
+    en: "Chapter test",
+    ja: "章のテスト",
+    my: "အခန်း စစ်ဆေးမှု",
+  },
+  stepOf: {
+    en: "{n} of {total}",
+    ja: "{n} / {total}",
+    my: "{n} / {total}",
+  },
+  stepDone: {
+    en: "Done",
+    ja: "完了",
+    my: "ပြီးပြီ",
+  },
+  allLevelsPick: {
+    en: "Change the level",
+    ja: "レベルを変える",
+    my: "Level ပြောင်းမယ်",
+  },
+  manyDue: {
+    en: "{n} words are waiting for review. Fewer new words today makes it easier.",
+    ja: "復習が{n}語あります。今日は新しい単語を減らすと楽です。",
+    my: "ပြန်နွှေးစရာ {n} လုံး ရှိနေပါတယ်။ ဒီနေ့ စကားလုံးအသစ် လျှော့ရင် ပိုသက်သာပါတယ်။",
+  },
+  onlyToday: {
+    en: "Only today",
+    ja: "今日だけ",
+    my: "ဒီနေ့ တစ်ရက်တည်း",
+  },
+  restToday: {
+    en: "Rest today",
+    ja: "今日は休む",
+    my: "ဒီနေ့ နားမယ်",
+  },
+  nNew: {
+    en: "{n} new",
+    ja: "新しい{n}語",
+    my: "အသစ် {n} လုံး",
+  },
+  asUsual: {
+    en: "As usual ({n})",
+    ja: "いつも通り（{n}）",
+    my: "ပုံမှန်အတိုင်း ({n})",
+  },
+  eachDay: {
+    en: "Different for each day",
+    ja: "曜日ごとに変える",
+    my: "ရက်အလိုက် သတ်မှတ်မယ်",
+  },
+  eachDayHelp: {
+    en: "0 is a rest day.",
+    ja: "0は休みの日です。",
+    my: "0 ဆိုရင် နားရက်ပါ။",
+  },
+  sameEveryDay: {
+    en: "The same every day",
+    ja: "毎日同じ",
+    my: "နေ့တိုင်း အတူတူ",
+  },
+  ownDate: {
+    en: "Another date",
+    ja: "ほかの日",
+    my: "တခြားရက်",
+  },
+  ownDateNote: {
+    en: "The date you chose yourself.",
+    ja: "自分で決めた日です。",
+    my: "ကိုယ်တိုင် ရွေးထားတဲ့ ရက်ပါ။",
+  },
+  noCatchUp: {
+    en: "Words from a missed day are not piled onto the next one. Only the last day moves.",
+    ja: "休んだ日の単語は次の日に重なりません。終わる日が動くだけです。",
+    my: "လွတ်သွားတဲ့ရက်က စကားလုံးတွေကို နောက်ရက်မှာ ထပ်မပေါင်းပါ။ ပြီးမယ့်ရက်ပဲ ရွှေ့သွားပါတယ်။",
+  },
+  realPace: {
+    en: "In the last two weeks you learned about {n} words a day. At that pace: around {date}.",
+    ja: "この二週間は1日約{n}語です。このペースなら{date}ごろです。",
+    my: "ပြီးခဲ့တဲ့ ၂ ပတ်မှာ တစ်ရက် {n} လုံးလောက် လေ့လာခဲ့ပါတယ်။ ဒီအတိုင်းဆိုရင် {date} ဝန်းကျင်ပါ။",
+  },
+  paceNote: {
+    en: "This is an estimate and says nothing about passing an exam.",
+    ja: "これは目安で、試験の合格を約束するものではありません。",
+    my: "ဒါက ခန့်မှန်းချက်ပါ။ စာမေးပွဲအောင်မယ်လို့ အာမခံတာ မဟုတ်ပါ။",
+  },
+  statsTitle: {
+    en: "My learning in numbers",
+    ja: "学習の記録",
+    my: "ကိုယ့်လေ့လာမှု မှတ်တမ်း",
+  },
+  statsIntro: {
+    en: "Each number counts one thing only.",
+    ja: "それぞれの数字は一つのことだけを数えます。",
+    my: "ဂဏန်းတစ်ခုစီက တစ်မျိုးတည်းကိုပဲ ရေတွက်ပါတယ်။",
+  },
+  stat_words: {
+    en: "Words studied",
+    ja: "学習した単語",
+    my: "လေ့လာပြီး စကားလုံး",
+  },
+  stat_kanji: {
+    en: "Kanji studied",
+    ja: "学習した漢字",
+    my: "လေ့လာပြီး Kanji",
+  },
+  stat_reviews: {
+    en: "Reviews answered right on time",
+    ja: "復習の正解",
+    my: "အချိန်မှန် ပြန်နွှေးပြီး မှန်ခဲ့တာ",
+  },
+  stat_recalls: {
+    en: "Right answers, one a day for each skill",
+    ja: "正解（力ごとに1日1回）",
+    my: "မှန်ခဲ့တဲ့ အဖြေ (တစ်မျိုးကို တစ်ရက်တစ်ခါပဲ ရေတွက်)",
+  },
+  stat_remembered: {
+    en: "Still right after two weeks or more",
+    ja: "二週間以上あとも正解",
+    my: "၂ ပတ်နဲ့အထက် ကြာလည်း မှတ်မိနေတာ",
+  },
+  stat_mastered: {
+    en: "Mastered",
+    ja: "習得",
+    my: "ကျွမ်းကျင်ပြီ",
+  },
+  last14: {
+    en: "The last 14 days",
+    ja: "この14日間",
+    my: "ပြီးခဲ့တဲ့ ၁၄ ရက်",
+  },
+  newWordsDay: {
+    en: "New words",
+    ja: "新しい単語",
+    my: "စကားလုံးအသစ်",
+  },
+  reviewsDay: {
+    en: "Reviews",
+    ja: "復習",
+    my: "ပြန်နွှေးတာ",
+  },
+  bySkill: {
+    en: "How each skill stands",
+    ja: "力ごとの様子",
+    my: "ကျွမ်းကျင်မှု တစ်ခုစီရဲ့ အခြေအနေ",
+  },
+  skillCounts: {
+    en: "{strong} strong, {growing} going well, {weak} to practise",
+    ja: "得意{strong}、順調{growing}、要練習{weak}",
+    my: "ကျွမ်းကျင် {strong}၊ ကောင်းနေ {growing}၊ လေ့ကျင့်ရန် {weak}",
+  },
+  notAsked: {
+    en: "Not asked yet",
+    ja: "まだ聞かれていません",
+    my: "မမေးရသေးပါ",
+  },
+  chaptersOf: {
+    en: "{level}: chapters",
+    ja: "{level} の章",
+    my: "{level} အခန်းများ",
+  },
+  openStats: {
+    en: "See my numbers",
+    ja: "記録を見る",
+    my: "မှတ်တမ်း ကြည့်မယ်",
+  },
+  flowersTitle: {
+    en: "My sakura",
+    ja: "わたしの桜",
+    my: "ကိုယ့် ဆာကူရာပန်းများ",
+  },
+  flowersIntro: {
+    en: "Petals open from what you learned. Resting never closes them.",
+    ja: "学んだことで花びらが開きます。休んでも閉じません。",
+    my: "လေ့လာခဲ့တာတွေနဲ့ ပွင့်ချပ်တွေ ပွင့်ပါတယ်။ နားလည်း ပြန်မပိတ်ပါ။",
+  },
+  flower_days: {
+    en: "Study days",
+    ja: "学習した日",
+    my: "လေ့လာခဲ့တဲ့ ရက်",
+  },
+  flower_reviews: {
+    en: "Reviews",
+    ja: "復習",
+    my: "ပြန်နွှေးမှု",
+  },
+  flower_chapters: {
+    en: "Chapters studied",
+    ja: "学習した章",
+    my: "လေ့လာပြီး အခန်း",
+  },
+  flower_tests: {
+    en: "Chapter tests passed",
+    ja: "合格した章のテスト",
+    my: "အောင်ပြီး အခန်းစစ်ဆေးမှု",
+  },
+  flower_fixed: {
+    en: "Mistakes put right",
+    ja: "直したまちがい",
+    my: "ပြင်နိုင်ခဲ့တဲ့ အမှား",
+  },
+  flower_recall: {
+    en: "Remembered for weeks",
+    ja: "何週間も覚えている",
+    my: "ရက်သတ္တပတ်ချီ မှတ်မိနေတာ",
+  },
+  flowerNext: {
+    en: "{n}, next petal at {total}",
+    ja: "{n}、次の花びらは{total}",
+    my: "{n} - နောက်ပွင့်ချပ်က {total} မှာ",
+  },
+  flowerFull: {
+    en: "{n}, in full bloom",
+    ja: "{n}、満開",
+    my: "{n} - အပြည့်ပွင့်ပြီ",
+  },
+  petalsOpen: {
+    en: "{n} of 5 petals open",
+    ja: "5枚のうち{n}枚",
+    my: "ပွင့်ချပ် ၅ ချပ်မှာ {n} ချပ် ပွင့်",
+  },
 } satisfies Record<string, Record<AppLanguage, string>>;
 
 export type UiKey = keyof typeof uiText;

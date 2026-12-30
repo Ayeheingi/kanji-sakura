@@ -34,6 +34,12 @@ export function parseDay(key: string) {
   return new Date(year, month - 1, day);
 }
 
+// The day as a number, for short records.
+export const dayNumber = (key: string) => {
+  const day = parseDay(key);
+  return Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000);
+};
+
 export function addDays(key: string, count: number) {
   const date = parseDay(key);
   date.setDate(date.getDate() + count);
@@ -125,7 +131,7 @@ export function forgetToday(word: string) {
 
 // Study days in a row. A planned rest day does not break the row, and today
 // only counts once something has been answered.
-export function countStreak(days: Days, today: string, weekdays: number[]) {
+export function countStreak(days: Days, today: string, isStudyDay: (day: string) => boolean) {
   const studied = (day: string) => (days[day]?.length ?? 0) > 0;
   let streak = studied(today) ? 1 : 0;
 
@@ -133,7 +139,7 @@ export function countStreak(days: Days, today: string, weekdays: number[]) {
     const day = addDays(today, -back);
     if (studied(day)) {
       streak += 1;
-    } else if (weekdays.includes(parseDay(day).getDay())) {
+    } else if (isStudyDay(day)) {
       break;
     }
   }

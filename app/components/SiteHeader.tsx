@@ -34,7 +34,7 @@ export default function SiteHeader({ level: pageLevel }: Props) {
     { href: "/search", paths: ["/search"], icon: "search", label: t("search") },
     {
       href: "/profile",
-      paths: ["/profile", "/account", "/summary", "/saved"],
+      paths: ["/profile", "/account", "/summary", "/saved", "/stats"],
       icon: "profile",
       label: text("profileTab"),
     },

@@ -8,7 +8,16 @@ export type Plan = {
   perDay: number;
   weekdays: number[]; // 0 = Sunday
   exam: string; // the day of the exam, or "" for none
+  // New words for each weekday, Sunday first, 0 = rest. perDay and weekdays say
+  // the same in short, so an older version of the app can still read the plan.
+  targets?: number[];
+  // What was changed for one day only: { "2026-12-30": 0 }
+  changes?: Record<string, number>;
 };
+
+export const MOST_PER_DAY = 100;
+const isTarget = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= MOST_PER_DAY;
 
 export const everyDay = [0, 1, 2, 3, 4, 5, 6];
 
@@ -33,8 +42,61 @@ const store = createStore<Plan | null>("kanji-sakura-plan", null, (value) => {
       typeof value.exam === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.exam)
         ? value.exam
         : "",
+    ...(Array.isArray(value.targets) &&
+    value.targets.length === 7 &&
+    value.targets.every(isTarget) &&
+    value.targets.some(Boolean)
+      ? { targets: value.targets }
+      : {}),
+    ...(isRecord(value.changes)
+      ? {
+          changes: Object.fromEntries(
+            Object.entries(value.changes).filter((entry): entry is [string, number] =>
+              isTarget(entry[1]),
+            ),
+          ),
+        }
+      : {}),
   };
 });
+
+export const weekTargets = (plan: Plan) =>
+  plan.targets ?? everyDay.map((day) => (plan.weekdays.includes(day) ? plan.perDay : 0));
+
+// The new words of one day: its own change first, then its weekday.
+export function targetOn(plan: Plan, day: string) {
+  return plan.changes?.[day] ?? weekTargets(plan)[parseDay(day).getDay()];
+}
+
+// Sets the week, and the short form of it for older versions.
+export function withTargets(plan: Plan, targets: number[]): Plan {
+  const most = Math.max(...targets);
+  return {
+    ...plan,
+    targets,
+    weekdays: everyDay.filter((day) => targets[day] > 0),
+    perDay: [...perDayChoices].reverse().find((choice) => choice <= most) ?? perDayChoices[0],
+  };
+}
+
+// null takes the change back. Changes are kept for a while, so that a day off
+// still counts as one later.
+export function changeDay(day: string, target: number | null) {
+  const plan = store.read();
+  if (plan) {
+    const { [day]: _old, ...rest } = plan.changes ?? {};
+    void _old;
+    const next = target === null ? rest : { ...rest, [day]: target };
+    store.write({
+      ...plan,
+      changes: Object.fromEntries(
+        Object.entries(next)
+          .sort(([left], [right]) => left.localeCompare(right))
+          .slice(-60),
+      ),
+    });
+  }
+}
 
 export const usePlan = store.use;
 export const readPlan = store.read;
@@ -70,11 +132,8 @@ export function makeSchedule(
   let lastDay = today;
 
   for (let day = today; used < left.length; day = addDays(day, 1)) {
-    if (!plan.weekdays.includes(parseDay(day).getDay())) {
-      continue;
-    }
-
-    const count = day === today ? Math.max(0, plan.perDay - doneToday) : plan.perDay;
+    const target = targetOn(plan, day);
+    const count = day === today ? Math.max(0, target - doneToday) : target;
     if (count > 0) {
       const words = left.slice(used, used + count);
       used += words.length;
@@ -112,7 +171,24 @@ export function daysUntil(today: string, day: string) {
 export function wordsPerDayFor(plan: Plan, left: number, today: string) {
   let studyDays = 0;
   for (let day = today; day < plan.exam; day = addDays(day, 1)) {
-    studyDays += plan.weekdays.includes(parseDay(day).getDay()) ? 1 : 0;
+    studyDays += targetOn(plan, day) ? 1 : 0;
   }
   return studyDays ? Math.ceil(left / studyDays) : left;
+}
+
+// New words a day, rest days included, over the last two weeks. Nothing is said
+// before there is a week to look at.
+const LOOK_BACK = 14;
+
+export function realPace(level: WordLevel, days: Days, today: string) {
+  const first = Object.keys(days).sort()[0];
+  if (!first || daysUntil(first, today) < 7) {
+    return null;
+  }
+  const length = Math.min(LOOK_BACK, daysUntil(first, today));
+  let words = 0;
+  for (let back = 1; back <= length; back += 1) {
+    words += newWordsOf(level, days, addDays(today, -back)).length;
+  }
+  return words / length;
 }

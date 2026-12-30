@@ -1,4 +1,4 @@
-import { dayKey, parseDay } from "./days";
+import { dayKey, dayNumber } from "./days";
 import { createStore, isRecord } from "./store";
 
 // What the answers show about each word ("word:海外") or kanji ("kanji:海"), one
@@ -42,11 +42,6 @@ export function restoreItemSkills(item: string, skills: ItemSkills | null) {
     store.write(skills ? { ...rest, [item]: skills } : rest);
   }
 }
-
-const dayNumber = (key: string) => {
-  const day = parseDay(key);
-  return Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000);
-};
 
 export function recordSkill(item: string, skill: Skill, ok: boolean) {
   const today = dayNumber(dayKey(new Date()));

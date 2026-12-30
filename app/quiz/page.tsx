@@ -21,7 +21,7 @@ import { wordItem } from "../data/itemKeys";
 import { openMistakes, useMistakes } from "../data/mistakes";
 import { itemOfQuestion, notebookItems, wordsOfItems, type NotebookData } from "../data/notebook";
 import { useNotes } from "../data/notes";
-import { newToday, newWordsOf, usePlan, wordsToLearn, type Plan } from "../data/plan";
+import { newToday, newWordsOf, targetOn, usePlan, wordsToLearn, type Plan } from "../data/plan";
 import { dueWords, useReviews, type Reviews } from "../data/reviews";
 import { canAsk, findWord, getQuestion, mixedKeys } from "../data/questions";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
@@ -134,7 +134,7 @@ function getWords({ level, mode, source, kanji }: Settings, saved: Saved): Level
     if (!saved.plan) {
       return newWordsOf(level, saved.days, saved.today);
     }
-    const missing = saved.plan.perDay - newToday(saved.plan, saved.days, saved.today);
+    const missing = targetOn(saved.plan, saved.today) - newToday(saved.plan, saved.days, saved.today);
     // The target is reached: offer a small extra round.
     const count = missing > 0 ? missing : 5;
     return wordsToLearn(saved.plan, saved.progress).slice(0, count);

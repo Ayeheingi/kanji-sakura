@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const pages = [
   "/", "/search", "/plan", "/profile", "/quiz", "/practice", "/guide", "/account",
-  "/study?level=N5", "/review", "/saved", "/saved?list=mistakes", "/write?kanji=海", "/today", "/chapter?level=N5&chapter=1", "/learn", "/learn?level=N5", "/words?level=N5", "/words/chapter?level=N5&chapter=1",
+  "/study?level=N5", "/review", "/saved", "/saved?list=mistakes", "/write?kanji=海", "/stats", "/today", "/chapter?level=N5&chapter=1", "/learn", "/learn?level=N5", "/words?level=N5", "/words/chapter?level=N5&chapter=1",
   "/learn/n5/chapter/1", "/words/n5-1",
 ];
 

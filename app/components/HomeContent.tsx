@@ -2,18 +2,15 @@
 
 import Link from "next/link";
 import { jlptLevels } from "../data/kanjiData";
-import { chapterTitles } from "../data/chapterTitles";
 import { useToday } from "../data/days";
 import { useCurrentLevel } from "../data/level";
 import { levelThemes } from "../data/levelThemes";
-import { lessonStart, usePlaces } from "../data/lesson";
-import { useProgress } from "../data/progress";
 import Icon, { type IconName } from "./Icon";
 import { DueCard, TodayCard } from "./StudyCards";
+import NextStep from "./NextStep";
 import InstallApp from "./InstallApp";
 import { usePreferences, type AppLanguage } from "./PreferencesProvider";
 import SakuraFlower from "./SakuraFlower";
-import { useText } from "./Text";
 
 type HomeText = {
   title: string;
@@ -101,19 +98,16 @@ export default function HomeContent({
 }) {
   const { language } = usePreferences();
   const text = copy[language];
-  const ui = useText();
   const ready = useToday() !== "";
-  const progress = useProgress();
-  const places = usePlaces();
   const level = useCurrentLevel();
   const features = featureLinks(level || "N5");
-  const lesson = level ? lessonStart(level, {}, places, progress) : null;
-  const chapterTitle = lesson
-    ? chapterTitles[lesson.level]?.[lesson.chapter - 1]?.[language]
-    : "";
-
   return (
     <>
+      {ready && level ? (
+        <div className="mx-auto max-w-2xl px-5 pt-5">
+          <NextStep level={level} />
+        </div>
+      ) : (
       <section className="bg-rose-100">
         <div className="mx-auto grid max-w-5xl items-center gap-4 px-5 pb-10 pt-6 md:grid-cols-[1fr_20rem] md:gap-10 md:py-16">
           <SakuraFlower face className="sakura-bob mx-auto w-48 md:order-2 md:w-80" />
@@ -126,13 +120,10 @@ export default function HomeContent({
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
               <Link
-                href={level ? `/study?level=${level}` : "/study?level=N5"}
+                href="/study?level=N5"
                 className={`rounded-full bg-rose-700 px-7 py-3.5 font-black text-white transition hover:bg-rose-800 ${ready ? "" : "invisible"}`}
               >
-                {!level
-                  ? text.start
-                  : ui("continueLevel", { level }) +
-                    (chapterTitle ? `: ${chapterTitle}` : "")}
+                {text.start}
               </Link>
               <Link
                 href="/search"
@@ -144,13 +135,16 @@ export default function HomeContent({
           </div>
         </div>
       </section>
+      )}
 
       <div className="mx-auto max-w-5xl px-5 py-10">
         <InstallApp />
-        <div className="mb-10 grid items-start gap-4 md:grid-cols-2">
-          <TodayCard />
-          <DueCard />
-        </div>
+        {!level ? (
+          <div className="mb-10 grid items-start gap-4 md:grid-cols-2">
+            <TodayCard />
+            <DueCard />
+          </div>
+        ) : null}
 
         <h2 className="text-2xl font-black text-stone-950">{text.level}</h2>
         {ready && !level ? (

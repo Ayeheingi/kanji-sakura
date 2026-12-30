@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { addDays, countDone, countReviews, countStreak, newWords, useDays, useToday } from "../data/days";
 import { formatDay } from "../data/dates";
-import { daysUntil, everyDay, newToday, usePlan } from "../data/plan";
+import { changeDay, daysUntil, newToday, targetOn, usePlan } from "../data/plan";
 import { allLevelWords } from "../data/levelWords";
 import { dueWords, useReviews } from "../data/reviews";
+import { MANY_DUE } from "../data/session";
 import Icon from "./Icon";
 import { usePreferences } from "./PreferencesProvider";
 import SakuraFlower from "./SakuraFlower";
@@ -19,6 +20,7 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
   const text = useText();
   const plan = usePlan();
   const days = useDays();
+  const reviews = useReviews();
   const today = useToday();
 
   if (!plan) {
@@ -40,18 +42,22 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
   const done = newToday(plan, days, today);
   const reviewed = countReviews(days, today);
   const studied = newWords(days, today, allLevelWords).length > 0;
-  const reached = done >= plan.perDay;
-  const resting =
-    today !== "" &&
-    done === 0 &&
-    !plan.weekdays.includes(new Date(`${today}T12:00`).getDay());
+  const target = today ? targetOn(plan, today) : 0;
+  const usual = today ? targetOn({ ...plan, changes: {} }, today) : 0;
+  const due = dueWords(reviews, today).length;
+  const reached = target > 0 && done >= target;
+  const resting = today !== "" && done === 0 && !target;
+  // One tap changes today only; the week stays as planned.
+  const todayChoices = [...new Set([0, 5, 10, usual])]
+    .filter((count) => count < usual || count === usual)
+    .sort((left, right) => left - right);
 
   return (
     <section className={card}>
       <div className="flex items-center gap-4">
         <SakuraFlower
           face
-          petals={Math.min(5, Math.floor((done / plan.perDay) * 5))}
+          petals={Math.min(5, Math.floor((done / Math.max(target, 1)) * 5))}
           className="h-24 w-24 shrink-0"
         />
         <div className="min-w-0 flex-1">
@@ -59,12 +65,12 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
           <p className="mt-1 font-bold leading-7 text-stone-700">
             {resting
               ? text("restDay")
-              : text("todayGoal", { n: done, total: plan.perDay })}
+              : text("todayGoal", { n: done, total: target })}
           </p>
           <progress
-            aria-label={text("todayGoal", { n: done, total: plan.perDay })}
-            value={Math.min(done, plan.perDay)}
-            max={plan.perDay}
+            aria-label={text("todayGoal", { n: done, total: target })}
+            value={Math.min(done, target)}
+            max={target || 1}
             className="sakura-progress mt-2 block h-3 w-full"
           />
         </div>
@@ -101,6 +107,33 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
           </Link>
         ) : null}
       </div>
+      {onPlanPage && (usual || target) ? (
+        <div role="group" aria-label={text("onlyToday")} className="mt-4 border-t border-rose-100 pt-3">
+          <p className="text-sm font-black leading-7 text-stone-600">{text("onlyToday")}</p>
+          {due >= MANY_DUE && target > 5 && !reached ? (
+            <p className="text-sm leading-7 text-stone-700">{text("manyDue", { n: due })}</p>
+          ) : null}
+          <div className="mt-1 flex flex-wrap gap-2">
+            {todayChoices.map((count) => (
+              <button
+                key={count}
+                type="button"
+                aria-pressed={target === count}
+                onClick={() => changeDay(today, count === usual ? null : count)}
+                className={`min-h-11 rounded-xl px-4 py-2 text-sm font-black leading-6 ${
+                  target === count ? "bg-rose-700 text-white" : "bg-rose-50 text-stone-950"
+                }`}
+              >
+                {!count
+                  ? text("restToday")
+                  : count === usual
+                    ? text("asUsual", { n: count })
+                    : text("nNew", { n: count })}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -158,7 +191,7 @@ export function StreakCard() {
   const days = useDays();
   const today = useToday();
   const plan = usePlan();
-  const streak = countStreak(days, today, plan?.weekdays ?? everyDay);
+  const streak = countStreak(days, today, (day) => !plan || targetOn(plan, day) > 0);
   const finished = Math.floor(streak / 5);
   const petals = streak > 0 && streak % 5 === 0 ? 5 : streak % 5;
   const week = today

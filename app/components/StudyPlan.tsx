@@ -9,11 +9,15 @@ import { jlptLevels } from "../data/kanjiData";
 import {
   everyDay,
   makeSchedule,
+  MOST_PER_DAY,
   newToday,
   nextExams,
   perDayChoices,
+  realPace,
   savePlan,
   usePlan,
+  weekTargets,
+  withTargets,
   wordsPerDayFor,
   type Plan,
 } from "../data/plan";
@@ -46,6 +50,15 @@ function PlanForm({
   const text = useText();
   const { language } = usePreferences();
   const [draft, setDraft] = useState(start);
+  const [targets, setTargets] = useState(() => weekTargets(start));
+  const most = Math.max(...targets);
+  const [eachDay, setEachDay] = useState(
+    () => new Set(targets.filter(Boolean)).size > 1 || !perDayChoices.includes(most),
+  );
+  const setDay = (day: number, count: number) => {
+    const next = Math.min(MOST_PER_DAY, Math.max(0, Math.trunc(count) || 0));
+    setTargets(targets.map((old, at) => (at === day ? next : old)));
+  };
   const exams = Array.from(
     new Set([...nextExams(today), ...(draft.exam >= today ? [draft.exam] : [])]),
   ).sort();
@@ -57,7 +70,7 @@ function PlanForm({
       className={`${panel} mt-6 grid gap-6`}
       onSubmit={(event) => {
         event.preventDefault();
-        savePlan(draft);
+        savePlan(withTargets(draft, targets));
         onDone();
       }}
     >
@@ -78,50 +91,99 @@ function PlanForm({
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend className="font-black">{text("perDay")}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {perDayChoices.map((perDay) => (
-            <button
-              key={perDay}
-              type="button"
-              aria-pressed={draft.perDay === perDay}
-              onClick={() => setDraft({ ...draft, perDay })}
-              className={choiceClass(draft.perDay === perDay)}
-            >
-              {perDay}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {!eachDay ? (
+        <>
+          <fieldset>
+            <legend className="font-black">{text("perDay")}</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {perDayChoices.map((perDay) => (
+                <button
+                  key={perDay}
+                  type="button"
+                  aria-pressed={most === perDay}
+                  onClick={() => setTargets(targets.map((count) => (count ? perDay : 0)))}
+                  className={choiceClass(most === perDay)}
+                >
+                  {perDay}
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
-      <fieldset>
-        <legend className="font-black">{text("studyDays")}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {everyDay.map((day) => {
-            const selected = draft.weekdays.includes(day);
-            return (
-              <button
-                key={day}
-                type="button"
-                aria-pressed={selected}
-                disabled={selected && draft.weekdays.length === 1}
-                onClick={() =>
-                  setDraft({
-                    ...draft,
-                    weekdays: selected
-                      ? draft.weekdays.filter((item) => item !== day)
-                      : [...draft.weekdays, day],
-                  })
-                }
-                className={choiceClass(selected)}
-              >
-                {formatDay(addDays(sunday, day), language, "weekday")}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+          <fieldset>
+            <legend className="font-black">{text("studyDays")}</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {everyDay.map((day) => {
+                const selected = targets[day] > 0;
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    aria-pressed={selected}
+                    disabled={selected && targets.filter(Boolean).length === 1}
+                    onClick={() =>
+                      setTargets(targets.map((count, at) => (at === day ? (selected ? 0 : most) : count)))
+                    }
+                    className={choiceClass(selected)}
+                  >
+                    {formatDay(addDays(sunday, day), language, "weekday")}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        </>
+      ) : (
+        <fieldset>
+          <legend className="font-black">{text("perDay")}</legend>
+          <p className="mt-1 text-sm leading-7 text-stone-600">{text("eachDayHelp")}</p>
+          <div className="mt-2 grid gap-2">
+            {everyDay.map((day) => {
+              const name = formatDay(addDays(sunday, day), language, "weekday");
+              return (
+                <div key={day} className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 font-bold leading-7">{name}</span>
+                  {([-5, 5] as const).map((step) => (
+                    <button
+                      key={step}
+                      type="button"
+                      aria-label={`${name} ${step > 0 ? "+5" : "−5"}`}
+                      disabled={step < 0 ? targets[day] === 0 : targets[day] >= MOST_PER_DAY}
+                      onClick={() => setDay(day, targets[day] + step)}
+                      className={`${choiceClass(false)} min-w-11 disabled:opacity-40 ${step > 0 ? "order-3" : ""}`}
+                    >
+                      {step > 0 ? "+" : "−"}
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={MOST_PER_DAY}
+                    aria-label={name}
+                    value={targets[day]}
+                    onChange={(event) => setDay(day, Number(event.target.value))}
+                    className="order-2 min-h-11 w-20 rounded-xl border border-rose-200 bg-white px-3 text-center text-base font-black"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          if (eachDay) {
+            const same = [...perDayChoices].reverse().find((count) => count <= most) ?? perDayChoices[0];
+            setTargets(targets.map((count) => (count ? same : 0)));
+          }
+          setEachDay(!eachDay);
+        }}
+        className="min-h-11 justify-self-start text-sm font-black text-rose-700 underline underline-offset-4"
+      >
+        {text(eachDay ? "sameEveryDay" : "eachDay")}
+      </button>
 
       <fieldset>
         <legend className="font-black">{text("exam")}</legend>
@@ -140,6 +202,19 @@ function PlanForm({
             </button>
           ))}
         </div>
+        <label className="mt-3 flex flex-wrap items-center gap-3 text-sm font-black leading-7 text-stone-600">
+          {text("ownDate")}
+          <input
+            type="date"
+            min={addDays(today, 1)}
+            value={draft.exam && !nextExams(today).includes(draft.exam) ? draft.exam : ""}
+            onChange={(event) => setDraft({ ...draft, exam: event.target.value })}
+            className="min-h-11 rounded-xl border border-rose-200 bg-white px-3 text-base font-bold text-stone-950"
+          />
+        </label>
+        {draft.exam && !nextExams(today).includes(draft.exam) ? (
+          <p className="mt-1 text-sm leading-7 text-stone-700">{text("ownDateNote")}</p>
+        ) : null}
         <p className="mt-2 text-sm leading-6 text-stone-600">
           {text("examNote")}{" "}
           <a href="https://www.jlpt.jp/" className="font-bold text-rose-700 underline">
@@ -150,7 +225,8 @@ function PlanForm({
 
       <button
         type="submit"
-        className="rounded-full bg-rose-700 px-6 py-4 font-black text-white hover:bg-rose-800"
+        disabled={!most}
+        className="rounded-full bg-rose-700 px-6 py-4 font-black text-white hover:bg-rose-800 disabled:opacity-50"
       >
         {text("savePlan")}
       </button>
@@ -162,7 +238,9 @@ function PlanView({ plan, today }: { plan: Plan; today: string }) {
   const text = useText();
   const { language } = usePreferences();
   const progress = useProgress();
-  const done = newToday(plan, useDays(), today);
+  const studyDays = useDays();
+  const done = newToday(plan, studyDays, today);
+  const pace = realPace(plan.level, studyDays, today);
   const { days, lastDay, left } = makeSchedule(plan, progress, today, done, 7);
   const todayWords = days[0]?.day === today ? days[0].words : [];
   const coming = days.filter((item) => item.day !== today);
@@ -232,6 +310,17 @@ function PlanView({ plan, today }: { plan: Plan; today: string }) {
                 level: plan.level,
                 date: formatDay(lastDay, language, "date"),
               })}
+            </p>
+            {pace && pace > 0 ? (
+              <p className="mt-2 leading-7 text-stone-700">
+                {text("realPace", {
+                  n: Math.max(1, Math.round(pace)),
+                  date: formatDay(addDays(today, Math.ceil(left / pace)), language, "date"),
+                })}
+              </p>
+            ) : null}
+            <p className="mt-2 text-sm leading-7 text-stone-600">
+              {text("noCatchUp")} {text("paceNote")}
             </p>
             {plan.exam > today && lastDay >= plan.exam ? (
               <p className="mt-2 font-bold leading-7 text-rose-700">

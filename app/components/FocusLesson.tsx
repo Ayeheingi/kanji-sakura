@@ -9,7 +9,7 @@ import { isKanjiStudied, kanjiOf, lessonHref, lessonStart, savePlace, usePlaces 
 import { useCurrentLevel } from "../data/level";
 import { levelThemes } from "../data/levelThemes";
 import { wordLevels, type WordLevel } from "../data/levelWords";
-import { newToday, usePlan } from "../data/plan";
+import { newToday, targetOn, usePlan } from "../data/plan";
 import { studyWords, useProgress } from "../data/progress";
 import { sentences } from "../data/sentences";
 import { saveStudyView, useStudyView } from "../data/studyView";
@@ -220,7 +220,7 @@ export default function FocusLesson() {
     const added = studyWords(item.words);
     const inPlan = plan?.level === item.level;
 
-    if (plan && inPlan && before < plan.perDay && before + added >= plan.perDay) {
+    if (plan && inPlan && before < targetOn(plan, today) && before + added >= targetOn(plan, today)) {
       setEnded("goal");
       window.scrollTo({ top: 0, behavior: "instant" });
     } else if (index === list.length - 1) {

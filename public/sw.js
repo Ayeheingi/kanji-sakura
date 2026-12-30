@@ -11,6 +11,7 @@ const CORE_PAGES = [
   "review/",
   "saved/",
   "write/",
+  "stats/",
   "today/",
   "chapter/",
   "words/",

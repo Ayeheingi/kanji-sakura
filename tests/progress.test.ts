@@ -98,7 +98,7 @@ test("saves from before the kinds existed still count", () => {
   const old: Days = { "2026-12-29": ["x"], [today]: [n5[0].word, n5[1].word, "一"] };
   expect(newWords(old, today, n5)).toHaveLength(2);
   expect(countDone(old, today)).toBe(3);
-  expect(countStreak(old, today, plan.weekdays)).toBe(2);
+  expect(countStreak(old, today, () => true)).toBe(2);
 });
 
 test("a word saved by an old and a new version is counted once", () => {

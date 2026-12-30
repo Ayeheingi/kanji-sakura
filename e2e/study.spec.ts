@@ -605,3 +605,76 @@ test("strokes can be watched one by one", async ({ page }) => {
   await dialog.getByRole("button", { name: "Write", exact: true }).click();
   await expect(dialog.getByRole("img", { name: "Draw here" })).toBeVisible();
 });
+
+test("home answers what to study next, step by step", async ({ page }) => {
+  const known = wordsByLevel.N5[60].word;
+  await withSaves(page, {
+    "kanji-sakura-plan": { level: "N5", perDay: 5, weekdays: [0, 1, 2, 3, 4, 5, 6], exam: "" },
+    "kanji-sakura-reviews": { [known]: { step: 1, due: dayBefore(0) } },
+    "kanji-sakura-progress": { [`known:${known}`]: true },
+  });
+  const steps = page.locator("main ol").first();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What to study next");
+  await expect(page.getByText("Review: 0 of 1")).toBeVisible();
+  await page.locator("main a.bg-rose-700").first().click();
+  await expect(page).toHaveURL(/source=due/);
+
+  await page.goto("/study?level=N5&kanji=一");
+  for (let count = 0; count < 3; count += 1) {
+    await page.getByRole("button", { name: "I studied this, next" }).click();
+  }
+  await page.goto("/");
+  await expect(steps.getByRole("link", { name: /New words/ })).toContainText("Done");
+  await expect(steps.getByRole("link", { name: /Today's summary/ })).toContainText(/0 of \d/);
+
+  // Quick keeps only the review, and the choice stays after a reload.
+  await page.getByRole("button", { name: "Quick" }).click();
+  await expect(steps.getByRole("listitem")).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Quick" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Deep" }).click();
+  await steps.getByRole("button", { name: /related kanji/ }).click();
+  await expect(page.getByRole("dialog", { name: "Look around" })).toBeVisible();
+});
+
+test("a week can have a different target for each day", async ({ page }) => {
+  await withSaves(page, plan("N5"));
+  await page.goto("/plan");
+  await expect(page.getByText("0 of 10 new words today")).toBeVisible();
+  await page.getByRole("button", { name: "Change the plan" }).click();
+  await page.getByRole("button", { name: "Different for each day" }).click();
+  for (const day of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
+    await page.getByLabel(day, { exact: true }).fill(day === "Sun" ? "0" : "7");
+  }
+  await page.getByRole("button", { name: "Start this plan" }).click();
+  const kept = await saved(page, "plan");
+  expect(kept.targets).toEqual([0, 7, 7, 7, 7, 7, 7]);
+  expect(kept.weekdays).toEqual([1, 2, 3, 4, 5, 6]);
+
+  // Only today is a day off; the week stays.
+  if (new Date().getDay() !== 0) {
+    await page.getByRole("button", { name: "Rest today" }).click();
+    await expect(page.getByText("No study planned today. Rest well!")).toBeVisible();
+    await page.getByRole("button", { name: "As usual (7)" }).click();
+    await expect(page.getByText("0 of 7 new words today")).toBeVisible();
+  }
+});
+
+test("every number on the numbers page counts one thing", async ({ page }) => {
+  const [first, second] = wordsByLevel.N5;
+  await withSaves(page, {
+    "kanji-sakura-progress": { [`known:${first.word}`]: true, [`word-reading:${second.word}`]: true },
+    "kanji-sakura-days": { [dayBefore(1)]: [`new:${first.word}`], [dayBefore(0)]: [`new:${second.word}`, `review:${first.word}`] },
+    "kanji-sakura-skills": { [`word:${second.word}`]: { reading: [2, 1, 1, 1] } },
+  });
+  await page.goto("/profile");
+  await page.getByRole("link", { name: "My learning in numbers" }).click();
+  const number = (name: string) =>
+    page.locator("main dl").first().locator("div", { hasText: name }).locator("dd");
+  await expect(number("Words studied")).toHaveText("2");
+  await expect(number("Reviews answered right on time")).toHaveText("1");
+  await expect(number("Right answers, one a day for each skill")).toHaveText("2");
+  await expect(number("Mastered")).toHaveText("0");
+  await expect(page.getByText("0 strong, 1 going well, 0 to practise")).toBeVisible();
+});

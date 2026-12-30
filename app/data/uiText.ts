@@ -517,6 +517,11 @@ export const uiText = {
     ja: "意味が正解だった漢字: {total}字中{n}字",
     my: "အဓိပ္ပာယ် မှန်အောင်ဖြေပြီး Kanji: {total} လုံးမှာ {n} လုံး",
   },
+  profileTab: {
+    en: "My page",
+    ja: "マイページ",
+    my: "ကိုယ်ပိုင်",
+  },
   viewSwitch: {
     en: "How to see this chapter",
     ja: "この章の見方",

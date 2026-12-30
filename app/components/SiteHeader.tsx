@@ -36,7 +36,7 @@ export default function SiteHeader({ level: pageLevel }: Props) {
       href: "/profile",
       paths: ["/profile", "/account", "/summary"],
       icon: "profile",
-      label: text("profileTitle"),
+      label: text("profileTab"),
     },
   ];
   const isActive = ({ href, paths }: { href: string; paths: string[] }) =>

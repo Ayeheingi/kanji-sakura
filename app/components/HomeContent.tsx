@@ -2,12 +2,18 @@
 
 import Link from "next/link";
 import { jlptLevels } from "../data/kanjiData";
+import { chapterTitles } from "../data/chapterTitles";
+import { useToday } from "../data/days";
+import { useCurrentLevel } from "../data/level";
 import { levelThemes } from "../data/levelThemes";
+import type { WordLevel } from "../data/levelWords";
+import { nextChapter, useProgress } from "../data/progress";
 import Icon, { type IconName } from "./Icon";
 import { DueCard, TodayCard } from "./StudyCards";
 import InstallApp from "./InstallApp";
 import { usePreferences, type AppLanguage } from "./PreferencesProvider";
 import SakuraFlower from "./SakuraFlower";
+import { useText } from "./Text";
 
 type HomeText = {
   title: string;
@@ -79,10 +85,10 @@ const copy: Record<AppLanguage, HomeText> = {
   },
 };
 
-const features: { icon: IconName; href: string }[] = [
-  { icon: "learn", href: "/learn?level=N5" },
-  { icon: "practice", href: "/practice?level=N5" },
-  { icon: "quiz", href: "/quiz?mode=word-reading&level=N5" },
+const featureLinks = (level: string): { icon: IconName; href: string }[] => [
+  { icon: "learn", href: `/learn?level=${level}` },
+  { icon: "practice", href: `/practice?level=${level}` },
+  { icon: "quiz", href: `/quiz?mode=word-reading&level=${level}` },
   { icon: "plan", href: "/plan" },
   { icon: "guide", href: "/guide" },
   { icon: "profile", href: "/profile" },
@@ -95,6 +101,13 @@ export default function HomeContent({
 }) {
   const { language } = usePreferences();
   const text = copy[language];
+  const ui = useText();
+  const ready = useToday() !== "";
+  const progress = useProgress();
+  const level = useCurrentLevel();
+  const features = featureLinks(level || "N5");
+  const next = level ? nextChapter(progress, level) : null;
+  const chapterTitle = next ? chapterTitles[level as WordLevel]?.[next - 1]?.[language] : "";
 
   return (
     <>
@@ -110,10 +123,19 @@ export default function HomeContent({
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
               <Link
-                href="/learn?level=N5"
-                className="rounded-full bg-rose-700 px-7 py-3.5 font-black text-white transition hover:bg-rose-800"
+                href={
+                  !level
+                    ? "/learn?level=N5"
+                    : next
+                      ? `/learn/${level.toLowerCase()}/chapter/${next}`
+                      : `/learn?level=${level}`
+                }
+                className={`rounded-full bg-rose-700 px-7 py-3.5 font-black text-white transition hover:bg-rose-800 ${ready ? "" : "invisible"}`}
               >
-                {text.start}
+                {!level
+                  ? text.start
+                  : ui("continueLevel", { level }) +
+                    (chapterTitle ? `: ${chapterTitle}` : "")}
               </Link>
               <Link
                 href="/search"
@@ -134,7 +156,9 @@ export default function HomeContent({
         </div>
 
         <h2 className="text-2xl font-black text-stone-950">{text.level}</h2>
-        <p className="mt-1 text-stone-600">{text.levelIntro}</p>
+        {ready && !level ? (
+          <p className="mt-1 leading-7 text-stone-600">{text.levelIntro}</p>
+        ) : null}
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
           {jlptLevels.map((level, index) => (
             <Link

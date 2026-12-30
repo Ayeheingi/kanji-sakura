@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import ChapterTitle from "../components/ChapterTitle";
+import RememberLevel from "../components/RememberLevel";
 import SiteHeader from "../components/SiteHeader";
 import { useText } from "../components/Text";
 import { countLearned, useProgress } from "../data/progress";
@@ -106,6 +107,7 @@ function LearnContent() {
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={headerLevel} />
+      {headerLevel ? <RememberLevel level={headerLevel} /> : null}
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
           <p className={`text-sm font-black ${theme.accentText}`}>

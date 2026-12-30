@@ -54,6 +54,21 @@ export function markReview(word: string, learned: boolean) {
   );
 }
 
+export function readReview(word: string): Reviews[string] | null {
+  return store.read()[word] ?? null;
+}
+
+export function restoreReview(word: string, review: Reviews[string] | null) {
+  const rest = { ...store.read() };
+  delete rest[word];
+  store.write(review ? { ...rest, [word]: review } : rest);
+}
+
+export function isDue(word: string) {
+  const review = readReview(word);
+  return review !== null && review.due <= dayKey(new Date());
+}
+
 export function dueWords(reviews: Reviews, today: string) {
   return today
     ? allLevelWords.filter((word) => {

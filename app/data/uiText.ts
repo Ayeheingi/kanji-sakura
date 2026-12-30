@@ -503,9 +503,34 @@ export const uiText = {
     my: "ဒီနေ့",
   },
   todayGoal: {
-    en: "{n} of {total} right today",
-    ja: "今日の正解 {n} / {total}",
-    my: "ဒီနေ့ {total} ခုမှာ {n} ခု မှန်ပြီး",
+    en: "{n} of {total} new words today",
+    ja: "今日の新しい単語 {n} / {total}",
+    my: "ဒီနေ့ စကားလုံးအသစ် {total} လုံးမှာ {n} လုံး ပြီး",
+  },
+  reviewsToday: {
+    en: "Reviews right today: {n}",
+    ja: "今日の復習の正解: {n}",
+    my: "ဒီနေ့ ပြန်နွှေးပြီး မှန်တာ: {n}",
+  },
+  kanjiKnown: {
+    en: "Kanji meanings answered right: {n} of {total}",
+    ja: "意味が正解だった漢字: {total}字中{n}字",
+    my: "အဓိပ္ပာယ် မှန်အောင်ဖြေပြီး Kanji: {total} လုံးမှာ {n} လုံး",
+  },
+  continueLevel: {
+    en: "Continue {level}",
+    ja: "{level}の続き",
+    my: "{level} ဆက်လေ့လာမယ်",
+  },
+  roundSize: {
+    en: "Questions in one round",
+    ja: "1回の問題数",
+    my: "တစ်ကြိမ်မှာ မေးခွန်းဘယ်နှစ်ခု",
+  },
+  nextRound: {
+    en: "Next {n} questions",
+    ja: "次の{n}問",
+    my: "နောက်ထပ် မေးခွန်း {n} ခု",
   },
   goalReached: {
     en: "Goal reached! Well done.",

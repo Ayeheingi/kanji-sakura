@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { addDays, countStreak, useDays, useToday } from "../data/days";
+import { addDays, countDone, countReviews, countStreak, useDays, useToday } from "../data/days";
 import { formatDay } from "../data/dates";
-import { daysUntil, everyDay, usePlan } from "../data/plan";
+import { daysUntil, everyDay, newToday, usePlan } from "../data/plan";
 import { dueWords, useReviews } from "../data/reviews";
 import Icon from "./Icon";
 import { usePreferences } from "./PreferencesProvider";
@@ -36,7 +36,8 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
     );
   }
 
-  const done = days[today]?.length ?? 0;
+  const done = newToday(plan, days, today);
+  const reviewed = countReviews(days, today);
   const reached = done >= plan.perDay;
   const resting =
     today !== "" &&
@@ -66,6 +67,11 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
           />
         </div>
       </div>
+      {reviewed > 0 ? (
+        <p className="mt-3 font-bold leading-7 text-stone-700">
+          {text("reviewsToday", { n: reviewed })}
+        </p>
+      ) : null}
       {reached ? (
         <p className="mt-3 font-black text-rose-700">{text("goalReached")}</p>
       ) : null}
@@ -173,7 +179,7 @@ export function StreakCard() {
       <h2 className="mt-4 text-sm font-black text-stone-500">{text("thisWeek")}</h2>
       <ol className="mt-2 grid min-h-16 grid-cols-7 gap-1 text-center">
         {week.map((day) => {
-          const count = days[day]?.length ?? 0;
+          const count = countDone(days, day);
           return (
             <li
               key={day}

@@ -154,8 +154,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    // Colours must change together: half-way, light text can lie on a light card.
+    const root = document.documentElement;
+    root.classList.add("theme-changing");
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", theme === "dark");
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => root.classList.remove("theme-changing"));
     window.localStorage.setItem("kanji-sakura-theme", theme);
   }, [ready, theme]);
 

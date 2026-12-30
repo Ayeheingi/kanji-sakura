@@ -1,10 +1,16 @@
 import { useSyncExternalStore } from "react";
 import { createStore, isRecord } from "./store";
 
-// What was answered right on each day: { "2026-12-29": ["食べる", ...] }
+// What was done on each day: { "2026-12-29": ["new:食べる", "kanji:一", ...] }
+// Days saved before the kinds existed hold the plain word or kanji.
 export type Days = Record<string, string[]>;
 
+// new = learned for the first time, review = was due and answered right,
+// practice = any other right answer about a word
+export type DayKind = "new" | "review" | "practice" | "kanji";
+
 const KEPT_DAYS = 400;
+const wordKinds = ["practice", "review", "new"]; // the later one is kept
 
 const store = createStore<Days>("kanji-sakura-days", {}, (value) =>
   isRecord(value)
@@ -52,16 +58,68 @@ export function useToday() {
   );
 }
 
-export function recordToday(item: string) {
+function readEntry(entry: string) {
+  const [, kind, item] = entry.match(/^(new|review|practice|kanji):(.+)$/) ?? [];
+  return kind ? { kind: kind as DayKind, item } : { kind: "old" as const, item: entry };
+}
+
+// A kanji and a word can be written the same, so they are told apart.
+const itemKey = (entry: string) => {
+  const { kind, item } = readEntry(entry);
+  return kind === "kanji" ? entry : item;
+};
+
+export function countDone(days: Days, day: string) {
+  return new Set((days[day] ?? []).map(itemKey)).size;
+}
+
+export function countReviews(days: Days, day: string) {
+  return new Set((days[day] ?? []).filter((entry) => entry.startsWith("review:"))).size;
+}
+
+// The words learned for the first time on this day, out of `words`.
+export function countNew(days: Days, day: string, words: { word: string }[]) {
+  const learned = new Set(
+    (days[day] ?? [])
+      .map(readEntry)
+      .filter(({ kind }) => kind === "new" || kind === "old")
+      .map(({ item }) => item),
+  );
+  return learned.size ? words.filter(({ word }) => learned.has(word)).length : 0;
+}
+
+export function recordToday(item: string, kind: DayKind) {
   const days = store.read();
   const today = dayKey(new Date());
   const items = days[today] ?? [];
+  const entry = `${kind}:${item}`;
+  const same = items.find((other) => itemKey(other) === itemKey(entry));
 
-  if (!items.includes(item)) {
-    const kept = Object.entries({ ...days, [today]: [...items, item] })
-      .sort(([left], [right]) => left.localeCompare(right))
-      .slice(-KEPT_DAYS);
-    store.write(Object.fromEntries(kept));
+  if (same) {
+    const old = readEntry(same).kind;
+    if (wordKinds.indexOf(kind) <= wordKinds.indexOf(old) || old === "old") {
+      return;
+    }
+  }
+
+  const kept = Object.entries({
+    ...days,
+    [today]: [...items.filter((other) => other !== same), entry],
+  })
+    .sort(([left], [right]) => left.localeCompare(right))
+    .slice(-KEPT_DAYS);
+  store.write(Object.fromEntries(kept));
+}
+
+// The learner took back the mark on a word that was new today.
+export function forgetToday(word: string) {
+  const days = store.read();
+  const today = dayKey(new Date());
+  const items = days[today] ?? [];
+  const kept = items.filter((entry) => entry !== `new:${word}` && entry !== word);
+
+  if (kept.length < items.length) {
+    store.write({ ...days, [today]: kept });
   }
 }
 

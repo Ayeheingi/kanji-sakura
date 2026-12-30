@@ -73,9 +73,46 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans:
-    var(--font-rounded), "Noto Sans Myanmar", "Myanmar Sangam MN",
+    var(--font-rounded), var(--font-myanmar), "Noto Sans Myanmar", "Myanmar Sangam MN",
     "Hiragino Maru Gothic ProN", sans-serif;
   --font-serif: var(--font-sans);
+}
+
+.theme-changing,
+.theme-changing *,
+.theme-changing *::before,
+.theme-changing *::after {
+  transition: none !important;
+}
+
+/* Burmese letters stack above and below the line, so they need taller lines */
+:root {
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.65;
+}
+
+:root:lang(my) {
+  line-height: 1.8;
+  --text-xs--line-height: 1.8;
+  --text-sm--line-height: 1.8;
+  --text-base--line-height: 1.8;
+  --text-lg--line-height: 1.75;
+  --text-xl--line-height: 1.7;
+  --text-2xl--line-height: 1.65;
+  --text-3xl--line-height: 1.6;
+  --text-4xl--line-height: 1.6;
+}
+
+:root:lang(my) :is(h1, h2, h3) {
+  line-height: 1.6;
+}
+
+:root:lang(my) :is(h1, h2) + p {
+  margin-top: 0.75rem;
+}
+
+:root:lang(my) .tab-bar a {
+  line-height: 1.6;
 }
 
 * {
@@ -91,7 +128,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-rounded), "Noto Sans Myanmar", "Myanmar Sangam MN",
+  font-family: var(--font-rounded), var(--font-myanmar), "Noto Sans Myanmar", "Myanmar Sangam MN",
     "Hiragino Maru Gothic ProN", sans-serif;
 }
 

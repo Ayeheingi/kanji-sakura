@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ChapterTitle from "../../components/ChapterTitle";
 import LearnedButton from "../../components/LearnedButton";
+import RememberLevel from "../../components/RememberLevel";
 import SiteHeader from "../../components/SiteHeader";
 import { useText } from "../../components/Text";
 import { normalize, normalizeReading } from "../../data/answers";
@@ -81,6 +82,7 @@ function ChapterWordsContent() {
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={level} />
+      <RememberLevel level={level} />
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
           <Link

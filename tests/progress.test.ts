@@ -1,0 +1,116 @@
+import { expect, test, vi } from "vitest";
+import { countDone, countNew, countReviews, countStreak, type Days } from "../app/data/days";
+import { wordsByLevel } from "../app/data/levelWords";
+import { makeSchedule, newToday, type Plan } from "../app/data/plan";
+import {
+  acceptResult,
+  countKanjiKnown,
+  countLearned,
+  nextChapter,
+  readBefore,
+  saveResult,
+  setLearned,
+  type Progress,
+} from "../app/data/progress";
+import type { Reviews } from "../app/data/reviews";
+import { readSaved, writeSaved } from "../app/data/store";
+
+const today = "2026-12-30";
+const n5 = wordsByLevel.N5;
+const n1 = wordsByLevel.N1;
+const plan: Plan = { level: "N5", perDay: 10, weekdays: [0, 1, 2, 3, 4, 5, 6], exam: "" };
+
+const days = () => readSaved("kanji-sakura-days") as Days;
+const progress = () => readSaved("kanji-sakura-progress") as Progress;
+const reviews = () => readSaved("kanji-sakura-reviews") as Reviews;
+const toDay = (day: number) => vi.setSystemTime(new Date(2026, 11, day, 10));
+
+test("a mark, a kanji answer and an N1 word are one new N5 word", () => {
+  setLearned(n5[0], true);
+  saveResult("kanji-meaning:一", true);
+  saveResult(`word-reading:${n1[0].word}`, true);
+
+  expect(newToday(plan, days(), today)).toBe(1);
+  expect(countDone(days(), today)).toBe(3);
+  expect(countKanjiKnown(progress(), "N5")).toBe(1);
+  expect(countLearned(progress(), n5)).toBe(1);
+
+  const schedule = makeSchedule(plan, progress(), today, newToday(plan, days(), today), 7);
+  expect(schedule.days[0].words).toHaveLength(9);
+});
+
+test("removing a mark corrects today's count", () => {
+  n5.slice(0, 3).forEach((word) => setLearned(word, true));
+  setLearned(n5[0], false);
+  expect(newToday(plan, days(), today)).toBe(2);
+});
+
+test("repeating an answer raises no unique count", () => {
+  for (let time = 0; time < 5; time += 1) {
+    saveResult(`word-reading:${n5[0].word}`, true);
+    saveResult(`word-meaning:${n5[0].word}`, true);
+  }
+  expect(newToday(plan, days(), today)).toBe(1);
+  expect(countDone(days(), today)).toBe(1);
+  expect(reviews()[n5[0].word]).toEqual({ step: 0, due: "2026-12-31" });
+});
+
+test("a guess is practice, and becomes a new word once it is typed", () => {
+  saveResult(`kanji-choice:${n5[0].word}`, true);
+  expect(newToday(plan, days(), today)).toBe(0);
+  saveResult(`word-reading:${n5[0].word}`, true);
+  expect(newToday(plan, days(), today)).toBe(1);
+  expect(countDone(days(), today)).toBe(1);
+});
+
+test("a due review is counted as a review, not as a new word", () => {
+  saveResult(`word-reading:${n5[0].word}`, true);
+  toDay(31);
+  saveResult(`word-reading:${n5[0].word}`, true);
+  expect(countReviews(days(), "2026-12-31")).toBe(1);
+  expect(newToday(plan, days(), "2026-12-31")).toBe(0);
+  expect(reviews()[n5[0].word]).toEqual({ step: 1, due: "2027-01-03" });
+});
+
+test("an accepted answer continues from the step the word had", () => {
+  const { word } = n5[0];
+  const key = `word-meaning:${word}`;
+  writeSaved("kanji-sakura-reviews", { [word]: { step: 4, due: "2026-12-29" } });
+  writeSaved("kanji-sakura-progress", { [key]: true });
+
+  const before = readBefore(key);
+  saveResult(key, false);
+  expect(reviews()[word].step).toBe(0);
+  acceptResult(key, before);
+  expect(reviews()[word]).toEqual({ step: 5, due: "2027-02-28" });
+  expect(progress()[key]).toBe(true);
+  expect(countReviews(days(), today)).toBe(1);
+});
+
+test("a wrong answer that is not accepted starts the word again", () => {
+  const { word } = n5[0];
+  writeSaved("kanji-sakura-reviews", { [word]: { step: 4, due: "2026-12-29" } });
+  saveResult(`word-reading:${word}`, false);
+  expect(reviews()[word]).toEqual({ step: 0, due: "2026-12-31" });
+});
+
+test("saves from before the kinds existed still count", () => {
+  const old: Days = { "2026-12-29": ["x"], [today]: [n5[0].word, n5[1].word, "一"] };
+  expect(countNew(old, today, n5)).toBe(2);
+  expect(countDone(old, today)).toBe(3);
+  expect(countStreak(old, today, plan.weekdays)).toBe(2);
+});
+
+test("a word saved by an old and a new version is counted once", () => {
+  const both: Days = { [today]: [n5[0].word, `new:${n5[0].word}`] };
+  expect(countNew(both, today, n5)).toBe(1);
+  expect(countDone(both, today)).toBe(1);
+});
+
+test("the next chapter is the first one with a word left", () => {
+  expect(nextChapter({}, "N5")).toBe(1);
+  const known = (words: typeof n5) =>
+    Object.fromEntries(words.map(({ word }) => [`known:${word}`, true]));
+  expect(nextChapter(known(n5.filter((word) => word.chapter === 1)), "N5")).toBe(2);
+  expect(nextChapter(known(n5), "N5")).toBeNull();
+});

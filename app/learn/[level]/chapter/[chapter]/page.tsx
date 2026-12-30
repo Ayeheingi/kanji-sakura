@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ChapterTitle from "@/app/components/ChapterTitle";
 import StrokeOrder from "@/app/components/StrokeOrder";
 import LearnedMark from "@/app/components/LearnedMark";
+import RememberLevel from "@/app/components/RememberLevel";
 import SiteHeader from "@/app/components/SiteHeader";
 import Text from "@/app/components/Text";
 import { jlptLevels, type JLPTLevel } from "@/app/data/kanjiData";
@@ -132,6 +133,7 @@ export default async function LearnChapterPage({ params }: Props) {
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={level} />
+      <RememberLevel level={level} />
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
           <Link

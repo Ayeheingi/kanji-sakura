@@ -4,17 +4,18 @@ import Link from "next/link";
 import { jlptLevels } from "../data/kanjiData";
 import { countKanji } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
+import { useCurrentLevel } from "../data/level";
 import { wordLevelCounts } from "../data/levelWords";
 import Icon, { type IconName } from "./Icon";
 import { usePreferences, type AppLanguage } from "./PreferencesProvider";
 import SakuraFlower from "./SakuraFlower";
 import { useText } from "./Text";
 
-const steps: { icon: IconName; href: string }[] = [
+const studySteps = (level: string): { icon: IconName; href: string }[] => [
   { icon: "plan", href: "/plan" },
-  { icon: "learn", href: "/learn?level=N5" },
-  { icon: "practice", href: "/practice?level=N5" },
-  { icon: "quiz", href: "/quiz?mode=word-reading&level=N5" },
+  { icon: "learn", href: `/learn?level=${level}` },
+  { icon: "practice", href: `/practice?level=${level}` },
+  { icon: "quiz", href: `/quiz?mode=word-reading&level=${level}` },
   { icon: "guide", href: "/profile" },
 ];
 
@@ -111,6 +112,7 @@ const guides: Record<AppLanguage, Guide> = {
 };
 
 export default function GuideContent() {
+  const steps = studySteps(useCurrentLevel() || "N5");
   const text = useText();
   const { language } = usePreferences();
   const guide = guides[language];

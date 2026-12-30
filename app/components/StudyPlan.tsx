@@ -9,6 +9,7 @@ import { jlptLevels } from "../data/kanjiData";
 import {
   everyDay,
   makeSchedule,
+  newToday,
   nextExams,
   perDayChoices,
   savePlan,
@@ -160,7 +161,7 @@ function PlanView({ plan, today }: { plan: Plan; today: string }) {
   const text = useText();
   const { language } = usePreferences();
   const progress = useProgress();
-  const done = useDays()[today]?.length ?? 0;
+  const done = newToday(plan, useDays(), today);
   const { days, lastDay, left } = makeSchedule(plan, progress, today, done, 7);
   const todayWords = days[0]?.day === today ? days[0].words : [];
   const coming = days.filter((item) => item.day !== today);

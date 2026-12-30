@@ -4,29 +4,38 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import PracticePanel from "../components/PracticePanel";
+import RememberLevel from "../components/RememberLevel";
 import SiteHeader from "../components/SiteHeader";
 import { useText } from "../components/Text";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import { levelThemes } from "../data/levelThemes";
+import { useCurrentLevel } from "../data/level";
 import type { WordLevel } from "../data/levelWords";
 
-function getSelectedLevel(level?: string | null): WordLevel {
+function getSelectedLevel(
+  level: string | null,
+  current: WordLevel | "",
+): WordLevel {
   if (level && jlptLevels.includes(level as JLPTLevel)) {
     return level as WordLevel;
   }
 
-  return "N5";
+  return current || "N5";
 }
 
 function PracticeContent() {
   const searchParams = useSearchParams();
-  const selectedLevel = getSelectedLevel(searchParams.get("level"));
+  const selectedLevel = getSelectedLevel(
+    searchParams.get("level"),
+    useCurrentLevel(),
+  );
   const theme = levelThemes[selectedLevel];
   const text = useText();
 
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={selectedLevel} />
+      <RememberLevel level={selectedLevel} />
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8">
         <header className="py-8">
           <h1 className={`mt-2 text-4xl font-black md:text-6xl ${theme.text}`}>

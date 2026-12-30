@@ -6,7 +6,13 @@ import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
 import { kanjiList, type KanjiEntry } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
 import type { WordLevel } from "../data/levelWords";
-import { kanjiKey, saveResult } from "../data/progress";
+import {
+  acceptResult,
+  kanjiKey,
+  readBefore,
+  saveResult,
+  type Before,
+} from "../data/progress";
 import type { UiKey } from "../data/uiText";
 import { ChapterOptions, useText } from "./Text";
 
@@ -46,6 +52,7 @@ export default function PracticePanel({ level }: Props) {
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const [before, setBefore] = useState<Before | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
   const visibleCards = useMemo(
@@ -109,6 +116,7 @@ export default function PracticePanel({ level }: Props) {
       total: value.total + 1,
     }));
     if (field === "meaning") {
+      setBefore(readBefore(kanjiKey(current.kanji)));
       saveResult(kanjiKey(current.kanji), correct);
     }
   }
@@ -116,7 +124,7 @@ export default function PracticePanel({ level }: Props) {
   function acceptAnswer() {
     setAccepted(true);
     setScore((value) => ({ ...value, correct: value.correct + 1 }));
-    saveResult(kanjiKey(current.kanji), true);
+    acceptResult(kanjiKey(current.kanji), before);
   }
 
   if (!current) {

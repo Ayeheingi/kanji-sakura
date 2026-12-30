@@ -2,45 +2,55 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import RememberLevel from "../components/RememberLevel";
 import SiteHeader from "../components/SiteHeader";
 import Text, { ChapterOptions, useText } from "../components/Text";
 import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
 import { useDays, useToday, type Days } from "../data/days";
+import { useCurrentLevel } from "../data/level";
 import { lookalikeWords } from "../data/lookalikes";
-import { usePlan, wordsToLearn, type Plan } from "../data/plan";
+import { newToday, usePlan, wordsToLearn, type Plan } from "../data/plan";
 import { dueWords, useReviews, type Reviews } from "../data/reviews";
 import { altReadings } from "../data/altReadings";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
-import { kanjiHref, kanjiList } from "../data/kanjiList";
+import { findKanji, kanjiHref, kanjiList } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
-import { wordsByLevel, type LevelWord, type WordLevel } from "../data/levelWords";
 import {
+  allLevelWords,
+  wordsByLevel,
+  type LevelWord,
+  type WordLevel,
+} from "../data/levelWords";
+import {
+  acceptResult,
   countMistakes,
   kanjiKey,
+  readBefore,
   saveResult,
   useProgress,
   wordKey,
   type Progress,
   type QuizMode,
 } from "../data/progress";
+import {
+  DEFAULT_SIZE,
+  newRound,
+  openRound,
+  questionsAfter,
+  roundLength,
+  saveRound,
+  sizes,
+  sources,
+  type Round,
+  type Settings,
+  type Source,
+} from "../data/quizRound";
 import type { UiKey } from "../data/uiText";
-
-// today = the words of the study plan, due = words to review again
-type Source = "all" | "mistakes" | "today" | "due";
-
-type Settings = {
-  level: WordLevel;
-  mode: QuizMode;
-  chapter: number; // 0 = all chapters
-  shuffled: boolean;
-  source: Source;
-};
 
 type Question = {
   key: string;
   text: string;
-  chapter: number;
   hint?: string;
   choices?: string[];
   answer: string;
@@ -55,6 +65,9 @@ const modes: { value: QuizMode; label: UiKey }[] = [
   { value: "kanji-meaning", label: "modeKanji" },
 ];
 
+// Picking from four can be a guess, so only typed answers move a review on.
+const typedWordModes: QuizMode[] = ["word-reading", "word-meaning"];
+
 type Saved = {
   progress: Progress;
   reviews: Reviews;
@@ -63,14 +76,15 @@ type Saved = {
   today: string;
 };
 
+const wordsByText = new Map(allLevelWords.map((word) => [word.word, word]));
+
 function getWords({ level, source }: Settings, saved: Saved): LevelWord[] {
   if (source === "due") {
     return dueWords(saved.reviews, saved.today);
   }
 
   if (source === "today" && saved.plan) {
-    const done = saved.days[saved.today]?.length ?? 0;
-    const missing = saved.plan.perDay - done;
+    const missing = saved.plan.perDay - newToday(saved.plan, saved.days, saved.today);
     // The target is reached: offer a small extra round.
     const count = missing > 0 ? missing : 5;
     return wordsToLearn(saved.plan, saved.progress).slice(0, count);
@@ -79,52 +93,83 @@ function getWords({ level, source }: Settings, saved: Saved): LevelWord[] {
   return wordsByLevel[level];
 }
 
-function getQuestions(settings: Settings, saved: Saved): Question[] {
-  const { level, mode } = settings;
+// Every question that fits the settings, in the order it will be asked.
+function getKeys(settings: Settings, saved: Saved): string[] {
+  const { level, mode, source, chapter } = settings;
+  const inChapter = (item: { chapter?: number }) =>
+    source !== "all" || chapter === 0 || (item.chapter ?? 1) === chapter;
+  const keys =
+    mode === "kanji-meaning"
+      ? kanjiList
+          .filter((item) => item.level === level && inChapter(item))
+          .map((item) => kanjiKey(item.kanji))
+      : getWords(settings, saved)
+          .filter(inChapter)
+          .map((word) => wordKey(mode, word));
+  const asked =
+    source === "mistakes" ? keys.filter((key) => saved.progress[key] === false) : keys;
 
-  if (mode === "kanji-meaning") {
-    return kanjiList
-      .filter((item) => item.level === level)
-      .map((item) => ({
-        key: kanjiKey(item.kanji),
-        text: item.kanji,
-        chapter: item.chapter,
-        answer: [item.meaning, item.meaningMM].filter(Boolean).join(" / "),
-        href: kanjiHref(item),
-        isCorrect: (answer) =>
-          meaningMatches(answer, [item.meaning, item.meaningMM]),
-      }));
+  return settings.shuffled ? shuffle(asked) : asked;
+}
+
+function getQuestion(key: string | undefined): Question | null {
+  const [mode, item] = (key ?? "").split(":") as [QuizMode, string | undefined];
+  if (!key || !item) {
+    return null;
   }
 
-  return getWords(settings, saved).map((word) => ({
-    key: wordKey(mode, word),
-    text: mode === "kanji-choice" ? word.reading : word.word,
-    hint: mode === "kanji-choice" ? word.meaning : undefined,
-    choices:
-      mode === "kanji-choice"
-        ? shuffle([
-            word.word,
-            ...lookalikeWords(word.word, word.sourceKanji ?? "").slice(0, 3),
-          ])
-        : undefined,
-    chapter: word.chapter ?? 1,
-    answer:
-      mode === "word-reading"
-        ? word.reading
-        : mode === "kanji-choice"
-          ? word.word
-          : word.meaning,
-    href: `/words/${word.slug}`,
-    isCorrect: (answer) =>
-      mode === "kanji-choice"
-        ? answer === word.word
-        : mode === "word-reading"
-        ? readingMatches(
+  if (mode === "kanji-meaning") {
+    const kanji = findKanji(item);
+    return kanji
+      ? {
+          key,
+          text: kanji.kanji,
+          answer: [kanji.meaning, kanji.meaningMM].filter(Boolean).join(" / "),
+          href: kanjiHref(kanji),
+          isCorrect: (answer) =>
+            meaningMatches(answer, [kanji.meaning, kanji.meaningMM]),
+        }
+      : null;
+  }
+
+  const word = wordsByText.get(item);
+  if (!word) {
+    return null;
+  }
+
+  const base = { key, href: `/words/${word.slug}` };
+
+  if (mode === "kanji-choice") {
+    return {
+      ...base,
+      text: word.reading,
+      hint: word.meaning,
+      choices: shuffle([
+        word.word,
+        ...lookalikeWords(word.word, word.sourceKanji ?? "").slice(0, 3),
+      ]),
+      answer: word.word,
+      isCorrect: (answer) => answer === word.word,
+    };
+  }
+
+  return mode === "word-reading"
+    ? {
+        ...base,
+        text: word.word,
+        answer: word.reading,
+        isCorrect: (answer) =>
+          readingMatches(
             answer,
             [word.reading, ...(altReadings[word.word] ?? [])].join("、"),
-          )
-        : meaningMatches(answer, word.meanings),
-  }));
+          ),
+      }
+    : {
+        ...base,
+        text: word.word,
+        answer: word.meaning,
+        isCorrect: (answer) => meaningMatches(answer, word.meanings),
+      };
 }
 
 function shuffle<T>(items: T[]) {
@@ -138,32 +183,26 @@ function shuffle<T>(items: T[]) {
   return result;
 }
 
-function buildRound(settings: Settings, saved: Saved) {
-  const questions = getQuestions(settings, saved).filter((question) =>
-    settings.source === "mistakes"
-      ? saved.progress[question.key] === false
-      : settings.source !== "all" ||
-        settings.chapter === 0 || question.chapter === settings.chapter,
-  );
-
-  return settings.shuffled ? shuffle(questions) : questions;
-}
-
-const sources: Source[] = ["mistakes", "today", "due"];
-
-function getSettings(params: URLSearchParams): Settings {
+function getSettings(params: URLSearchParams, current: WordLevel | ""): Settings {
   const level = params.get("level");
-  const mode = params.get("mode");
+  const mode = modes.find((item) => item.value === params.get("mode"))?.value;
+  const source =
+    params.get("review") === "1"
+      ? "mistakes"
+      : (sources.find((item) => item === params.get("source")) ?? "all");
 
   return {
-    level: jlptLevels.includes(level as JLPTLevel) ? (level as WordLevel) : "N5",
-    mode: modes.find((item) => item.value === mode)?.value ?? "word-reading",
+    level: jlptLevels.includes(level as JLPTLevel)
+      ? (level as WordLevel)
+      : current || "N5",
+    mode:
+      !mode || (source === "due" && !typedWordModes.includes(mode))
+        ? "word-reading"
+        : mode,
     chapter: 0,
     shuffled: true,
-    source:
-      params.get("review") === "1"
-        ? "mistakes"
-        : (sources.find((item) => item === params.get("source")) ?? "all"),
+    source,
+    size: DEFAULT_SIZE,
   };
 }
 
@@ -202,7 +241,7 @@ function Choices<T extends string>({
   );
 }
 
-function QuizContent({ initial }: { initial: Settings }) {
+function QuizContent({ initial, address }: { initial: Settings; address: string }) {
   const text = useText();
   const progress = useProgress();
   const reviews = useReviews();
@@ -210,30 +249,35 @@ function QuizContent({ initial }: { initial: Settings }) {
   const days = useDays();
   const today = useToday();
   const saved = { progress, reviews, plan, days, today };
-  const [settings, setSettings] = useState(initial);
-  const [round, setRound] = useState(() => buildRound(initial, saved));
-  const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState("");
-  const [checked, setChecked] = useState(false);
-  const [accepted, setAccepted] = useState(false);
-  const [score, setScore] = useState({ right: 0, total: 0 });
+  const [round, setRound] = useState<Round>(
+    () => openRound(address, today) ?? newRound(initial, getKeys(initial, saved)),
+  );
 
+  // Leaving or reloading the page must not lose the place.
+  useEffect(() => {
+    if (today) {
+      saveRound({ address, day: today, round });
+    }
+  }, [address, today, round]);
+
+  const { settings, index, answer, checked, accepted, score } = round;
   const { level, mode } = settings;
   const theme = levelThemes[level];
-  const question = round[index];
+  const length = roundLength(round);
+  const key = index < length ? round.keys[round.from + index] : undefined;
+  const question = useMemo(() => getQuestion(key), [key]);
   const correct = accepted || (question?.isCorrect(answer) ?? false);
   const mistakes = countMistakes(progress, level, mode);
   const due = dueWords(reviews, today).length;
+  const left = questionsAfter(round);
+  const nextLength = settings.size ? Math.min(settings.size, left) : left;
+  const modeChoices = modes.filter(
+    (item) => settings.source !== "due" || typedWordModes.includes(item.value),
+  );
 
   function start(changes: Partial<Settings> = {}) {
     const next = { ...settings, ...changes };
-    setSettings(next);
-    setRound(buildRound(next, saved));
-    setIndex(0);
-    setAnswer("");
-    setChecked(false);
-    setAccepted(false);
-    setScore({ right: 0, total: 0 });
+    setRound(newRound(next, getKeys(next, saved)));
   }
 
   function checkAnswer(value = answer) {
@@ -241,34 +285,45 @@ function QuizContent({ initial }: { initial: Settings }) {
       return;
     }
 
-    const correct = question.isCorrect(value);
-    setAnswer(value);
-
-    setChecked(true);
-    setScore((value) => ({
-      right: value.right + (correct ? 1 : 0),
-      total: value.total + 1,
-    }));
-    saveResult(question.key, correct);
+    const right = question.isCorrect(value);
+    setRound({
+      ...round,
+      answer: value,
+      checked: true,
+      before: readBefore(question.key),
+      score: { right: score.right + (right ? 1 : 0), total: score.total + 1 },
+    });
+    saveResult(question.key, right);
   }
 
   // Typed meanings can be right in many ways, so the learner has the last word.
   function acceptAnswer() {
-    setAccepted(true);
-    setScore((value) => ({ ...value, right: value.right + 1 }));
-    saveResult(question.key, true);
+    if (!question) {
+      return;
+    }
+    setRound({
+      ...round,
+      accepted: true,
+      score: { ...score, right: score.right + 1 },
+    });
+    acceptResult(question.key, round.before);
   }
 
   function nextQuestion() {
-    setAccepted(false);
-    setIndex((value) => value + 1);
-    setAnswer("");
-    setChecked(false);
+    setRound({
+      ...round,
+      index: index + 1,
+      answer: "",
+      checked: false,
+      accepted: false,
+      before: null,
+    });
   }
 
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={level} />
+      {settings.source !== "due" ? <RememberLevel level={level} /> : null}
       <div className="mx-auto max-w-4xl px-5 py-6 md:px-8">
         <header className="flex flex-wrap items-center justify-between gap-3 py-4">
           <h1 className={`text-3xl font-black md:text-5xl ${theme.text}`}>
@@ -290,7 +345,8 @@ function QuizContent({ initial }: { initial: Settings }) {
                   ? text("todaysRound")
                   : settings.chapter
                 ? text("chapterN", { n: settings.chapter })
-                : text("allChapters")}
+                : text("allChapters")}{" "}
+            / {settings.size || text("allQuestions")}
           </summary>
           <div className="mt-4 grid gap-5 md:grid-cols-2">
             <Choices
@@ -303,7 +359,7 @@ function QuizContent({ initial }: { initial: Settings }) {
             />
             <Choices
               label={text("quizType")}
-              options={modes.map((item) => ({
+              options={modeChoices.map((item) => ({
                 value: item.value,
                 label: text(item.label),
               }))}
@@ -334,11 +390,21 @@ function QuizContent({ initial }: { initial: Settings }) {
                 start({
                   source: value,
                   mode:
-                    mode === "kanji-meaning" && (value === "due" || value === "today")
+                    (value === "due" && !typedWordModes.includes(mode)) ||
+                    (value === "today" && mode === "kanji-meaning")
                       ? "word-reading"
                       : mode,
                 })
               }
+            />
+            <Choices
+              label={text("roundSize")}
+              options={sizes.map((item) => ({
+                value: String(item),
+                label: item ? String(item) : text("allQuestions"),
+              }))}
+              value={String(settings.size)}
+              onChange={(value) => start({ size: Number(value) })}
             />
             <Choices
               label={text("order")}
@@ -370,7 +436,7 @@ function QuizContent({ initial }: { initial: Settings }) {
           <section className="mt-6">
             <div className="flex min-h-56 flex-col items-center justify-center rounded-3xl bg-white px-6 py-8 text-center">
               <p className="text-sm font-black text-stone-500">
-                {text("nOfTotal", { n: index + 1, total: round.length })}
+                {text("nOfTotal", { n: index + 1, total: length })}
               </p>
               <p className="mt-5 text-5xl font-black leading-tight text-stone-950 md:text-8xl">
                 {question.text}
@@ -421,7 +487,7 @@ function QuizContent({ initial }: { initial: Settings }) {
                 readOnly={checked}
                 autoComplete="off"
                 autoCapitalize="none"
-                onChange={(event) => setAnswer(event.target.value)}
+                onChange={(event) => setRound({ ...round, answer: event.target.value })}
                 onKeyDown={(event) => {
                   if (isSubmitKey(event)) {
                     event.preventDefault();
@@ -500,24 +566,35 @@ function QuizContent({ initial }: { initial: Settings }) {
           <section className="mt-6 rounded-3xl bg-white px-6 py-12 text-center">
             <h2 className="text-3xl font-black text-stone-950">
               {text(
-                round.length
+                length
                   ? "finished"
                   : settings.source === "due"
                     ? "noDue"
                     : "noMistakes",
               )}
             </h2>
-            {round.length ? (
+            {length ? (
               <p className="mt-3 text-xl font-black text-rose-700">
                 {text("score", score)}
               </p>
             ) : null}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {nextLength > 0 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRound(newRound(settings, round.keys, round.from + length))
+                  }
+                  className={`rounded-xl px-5 py-4 font-black ${theme.primaryButton}`}
+                >
+                  {text("nextRound", { n: nextLength })}
+                </button>
+              ) : null}
               {mistakes > 0 ? (
                 <button
                   type="button"
                   onClick={() => start({ source: "mistakes" })}
-                  className={`rounded-xl px-5 py-4 font-black ${theme.primaryButton}`}
+                  className={`rounded-xl px-5 py-4 font-black ${nextLength > 0 ? `border ${theme.outlineButton}` : theme.primaryButton}`}
                 >
                   {text("reviewMistakes", { n: mistakes })}
                 </button>
@@ -539,11 +616,14 @@ function QuizContent({ initial }: { initial: Settings }) {
 
 function QuizFromAddress() {
   const params = useSearchParams();
+  const current = useCurrentLevel();
+  const address = params.toString();
 
   return (
     <QuizContent
-      key={params.toString()}
-      initial={getSettings(new URLSearchParams(params))}
+      key={address}
+      address={address}
+      initial={getSettings(new URLSearchParams(params), current)}
     />
   );
 }

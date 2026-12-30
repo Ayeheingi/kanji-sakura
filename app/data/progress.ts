@@ -1,7 +1,15 @@
-import { clearDays, recordToday } from "./days";
+import { clearDays, forgetToday, recordToday } from "./days";
 import { kanjiList, type KanjiEntry } from "./kanjiList";
 import { wordsByLevel, type LevelWord, type WordLevel } from "./levelWords";
-import { clearReviews, markReview, recordReview } from "./reviews";
+import {
+  clearReviews,
+  isDue,
+  markReview,
+  readReview,
+  recordReview,
+  restoreReview,
+  type Reviews,
+} from "./reviews";
 import { createStore, isRecord } from "./store";
 
 export type QuizMode =
@@ -19,9 +27,40 @@ const store = createStore<Progress>("kanji-sakura-progress", {}, (value) =>
 
 export const useProgress = store.use;
 
+// How a question stood before an answer, so that a result can be taken back.
+export type Before = { result: boolean | null; review: Reviews[string] | null };
+
+const itemOf = (key: string) => key.slice(key.indexOf(":") + 1);
+
+export function readBefore(key: string): Before {
+  return {
+    result: store.read()[key] ?? null,
+    review: readReview(itemOf(key)),
+  };
+}
+
+// The learner's own words were right after all: the wrong result never counts.
+export function acceptResult(key: string, before: Before | null) {
+  if (before) {
+    const next = { ...store.read() };
+    if (before.result === null) {
+      delete next[key];
+    } else {
+      next[key] = before.result;
+    }
+    store.write(next);
+    if (key.startsWith("word-")) {
+      restoreReview(itemOf(key), before.review);
+    }
+  }
+  saveResult(key, true);
+}
+
 export function saveResult(key: string, correct: boolean) {
-  const next = { ...store.read(), [key]: correct };
-  const item = key.slice(key.indexOf(":") + 1);
+  const saved = store.read();
+  const next = { ...saved, [key]: correct };
+  const item = itemOf(key);
+  const wasDue = isDue(item);
 
   if (key.startsWith("word-")) {
     if (correct) {
@@ -32,7 +71,16 @@ export function saveResult(key: string, correct: boolean) {
 
   store.write(next);
   if (correct) {
-    recordToday(item);
+    recordToday(
+      item,
+      key.startsWith("kanji-meaning:")
+        ? "kanji"
+        : !knows(saved, item) && knows(next, item)
+          ? "new"
+          : wasDue && key.startsWith("word-")
+            ? "review"
+            : "practice",
+    );
   }
 }
 
@@ -70,19 +118,33 @@ export function countMistakes(
 
 // A word is learned after one right answer, or when the learner marks it.
 // Taking the mark off also counts, until the next right answer.
-export function isLearned(progress: Progress, word: LevelWord) {
+function knows(progress: Progress, word: string) {
   return (
-    progress[`known:${word.word}`] ??
-    Boolean(
-      progress[wordKey("word-reading", word)] ||
-        progress[wordKey("word-meaning", word)],
-    )
+    progress[`known:${word}`] ??
+    Boolean(progress[`word-reading:${word}`] || progress[`word-meaning:${word}`])
   );
+}
+
+export function isLearned(progress: Progress, word: LevelWord) {
+  return knows(progress, word.word);
 }
 
 export function setLearned(word: LevelWord, learned: boolean) {
   saveResult(`known:${word.word}`, learned);
   markReview(word.word, learned);
+  if (!learned) {
+    forgetToday(word.word);
+  }
+}
+
+// The first chapter that still has a word to learn, or null when none is left.
+export function nextChapter(progress: Progress, level: WordLevel) {
+  const word = wordsByLevel[level].find((item) => !isLearned(progress, item));
+  return word ? (word.chapter ?? 1) : null;
+}
+
+export function countKanjiKnown(progress: Progress, level: WordLevel) {
+  return questionKeys(level, "kanji-meaning").filter((key) => progress[key]).length;
 }
 
 export function countLearned(progress: Progress, words: LevelWord[]) {

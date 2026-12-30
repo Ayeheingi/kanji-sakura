@@ -7,6 +7,7 @@ import LanguageSelector from "./LanguageSelector";
 import Avatar from "./Avatar";
 import Icon, { type IconName } from "./Icon";
 import { useText } from "./Text";
+import { useCurrentLevel } from "../data/level";
 import { useProfile } from "../data/profile";
 import SakuraFlower from "./SakuraFlower";
 import ThemeToggle from "./ThemeToggle";
@@ -15,7 +16,9 @@ type Props = {
   level?: string;
 };
 
-export default function SiteHeader({ level }: Props) {
+export default function SiteHeader({ level: pageLevel }: Props) {
+  const currentLevel = useCurrentLevel();
+  const level = pageLevel || currentLevel;
   const { t } = usePreferences();
   const text = useText();
   const profile = useProfile();

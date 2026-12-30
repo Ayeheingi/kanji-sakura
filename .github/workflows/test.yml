@@ -1,0 +1,27 @@
+name: Test
+
+on:
+  push:
+    branches-ignore:
+      - gh-pages
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build:test
+      - run: npx playwright install --with-deps chromium
+      # Version 14 of the emulator runs on the Java that GitHub provides.
+      - run: npx --yes firebase-tools@14 emulators:exec --project kanji-sakura --only auth,firestore "npm run test:e2e"

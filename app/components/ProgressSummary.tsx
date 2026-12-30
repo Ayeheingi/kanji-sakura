@@ -8,6 +8,7 @@ import { levelThemes } from "../data/levelThemes";
 import { wordLevelCounts, wordsByLevel } from "../data/levelWords";
 import {
   clearProgress,
+  countKanjiKnown,
   countLearned,
   countMistakes,
   useProgress,
@@ -54,6 +55,12 @@ export default function ProgressSummary() {
                 max={total}
                 className="sakura-progress mt-2 block h-3 w-full"
               />
+              <p className="mt-2 text-sm font-bold leading-6 text-stone-600">
+                {text("kanjiKnown", {
+                  n: countKanjiKnown(progress, level),
+                  total: countKanji(level),
+                })}
+              </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   href={`/quiz?mode=word-reading&level=${level}`}

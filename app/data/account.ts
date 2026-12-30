@@ -21,6 +21,9 @@ import { isRecord, onEdit, readSaved, writeSaved } from "./store";
 const EDIT_DELAY = 3_000;
 const OPEN_DELAY = 60_000;
 
+// Never sent to the account, but still about the learner.
+const deviceOnly = ["kanji-sakura-quiz", "kanji-sakura-level"];
+
 const OWNER_KEY = "kanji-sakura-sync-owner";
 const baseKey = (name: string) => `kanji-sakura-sync-${name}`;
 const partDoc = (uid: string, name: string) => doc(db, "users", uid, "saves", name);
@@ -50,6 +53,7 @@ function forgetSync() {
 
 function clearDevice() {
   savedParts.forEach(({ key }) => writeSaved(key, null));
+  deviceOnly.forEach((key) => writeSaved(key, null));
   forgetSync();
 }
 

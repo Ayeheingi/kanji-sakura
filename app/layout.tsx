@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { M_PLUS_Rounded_1c } from "next/font/google";
+import { M_PLUS_Rounded_1c, Noto_Sans_Myanmar } from "next/font/google";
 import AccountSync from "./components/AccountSync";
 import AppUpdate from "./components/AppUpdate";
 import OfflineSetup from "./components/OfflineSetup";
@@ -13,6 +13,17 @@ const rounded = M_PLUS_Rounded_1c({
   // The Japanese letters are split over 120 files: load only those on screen.
   preload: false,
 });
+
+// Without its own font, Burmese looks different on every phone.
+const myanmar = Noto_Sans_Myanmar({
+  variable: "--font-myanmar",
+  weight: ["500", "800"],
+  subsets: ["myanmar"],
+  preload: false,
+});
+
+// Runs before the page is drawn, so a dark app never opens white.
+const applyTheme = `try{var t=localStorage.getItem("kanji-sakura-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}catch(e){}`;
 
 export const metadata: Metadata = {
   title: {
@@ -62,8 +73,12 @@ export default function RootLayout({
   return (
     <html
       lang="ja"
-      className={`${rounded.variable} h-full antialiased`}
+      className={`${rounded.variable} ${myanmar.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <OfflineSetup />
         <AccountSync />

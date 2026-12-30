@@ -16,6 +16,7 @@ const settings: Settings = {
   shuffled: true,
   source: "all",
   size: 10,
+  kanji: "",
 };
 const keys = Array.from({ length: 23 }, (_, index) => `word-reading:${index}`);
 

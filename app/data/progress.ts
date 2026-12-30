@@ -17,7 +17,20 @@ export type QuizMode =
   | "word-reading"
   | "word-meaning"
   | "kanji-choice"
-  | "kanji-meaning";
+  | "kanji-meaning"
+  | "reading-choice"
+  | "meaning-choice"
+  | "sentence-fill";
+
+export const quizModes: QuizMode[] = [
+  "word-reading",
+  "word-meaning",
+  "reading-choice",
+  "meaning-choice",
+  "kanji-choice",
+  "sentence-fill",
+  "kanji-meaning",
+];
 
 // The latest result of each question: true = right, false = wrong.
 export type Progress = Record<string, boolean>;
@@ -111,10 +124,11 @@ export function questionKeys(level: WordLevel, mode: QuizMode) {
 export function countMistakes(
   progress: Progress,
   level: WordLevel,
-  mode: QuizMode,
+  mode: QuizMode | "mixed",
 ) {
-  return questionKeys(level, mode).filter((key) => progress[key] === false)
-    .length;
+  return (mode === "mixed" ? quizModes : [mode])
+    .flatMap((item) => questionKeys(level, item))
+    .filter((key) => progress[key] === false).length;
 }
 
 // A word is learned after its lesson, after one right answer, or when the

@@ -16,7 +16,7 @@ type Props = {
   level?: string;
 };
 
-const studyPaths = ["/learn", "/study", "/words", "/practice", "/quiz", "/plan", "/guide"];
+const studyPaths = ["/learn", "/study", "/words", "/practice", "/quiz", "/plan", "/guide", "/chapter"];
 
 export default function SiteHeader({ level: pageLevel }: Props) {
   const currentLevel = useCurrentLevel();
@@ -30,11 +30,11 @@ export default function SiteHeader({ level: pageLevel }: Props) {
   const tabs: { href: string; paths: string[]; icon: IconName; label: string }[] = [
     { href: "/", paths: [], icon: "home", label: t("home") },
     { href: studyHref, paths: studyPaths, icon: "learn", label: t("learn") },
-    { href: "/review", paths: ["/review"], icon: "review", label: text("reviewTitle") },
+    { href: "/review", paths: ["/review", "/today"], icon: "review", label: text("reviewTitle") },
     { href: "/search", paths: ["/search"], icon: "search", label: t("search") },
     {
       href: "/profile",
-      paths: ["/profile", "/account", "/summary"],
+      paths: ["/profile", "/account", "/summary", "/saved"],
       icon: "profile",
       label: text("profileTab"),
     },

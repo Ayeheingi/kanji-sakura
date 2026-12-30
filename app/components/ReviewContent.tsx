@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useDays, useToday } from "../data/days";
+import { newWords, useDays, useToday } from "../data/days";
 import { useCurrentLevel } from "../data/level";
-import { newWordsOf } from "../data/plan";
+import { allLevelWords } from "../data/levelWords";
 import { countMistakes, useProgress, type QuizMode } from "../data/progress";
 import { dueWords, useReviews } from "../data/reviews";
 import type { UiKey } from "../data/uiText";
@@ -13,7 +13,10 @@ import { useText } from "./Text";
 const modes: { mode: QuizMode; label: UiKey }[] = [
   { mode: "word-reading", label: "modeReading" },
   { mode: "word-meaning", label: "modeMeaning" },
+  { mode: "reading-choice", label: "modeReadingChoice" },
+  { mode: "meaning-choice", label: "modeMeaningChoice" },
   { mode: "kanji-choice", label: "modeChoice" },
+  { mode: "sentence-fill", label: "modeSentence" },
   { mode: "kanji-meaning", label: "modeKanji" },
 ];
 
@@ -26,7 +29,7 @@ export default function ReviewContent() {
   const today = useToday();
   const level = useCurrentLevel() || "N5";
   const due = dueWords(useReviews(), today).length;
-  const learned = newWordsOf(level, days, today).length;
+  const learned = newWords(days, today, allLevelWords).length;
   const mistakes = modes
     .map((item) => ({ ...item, count: countMistakes(progress, level, item.mode) }))
     .filter(({ count }) => count > 0);
@@ -48,10 +51,16 @@ export default function ReviewContent() {
         <section className={card}>
           <h2 className="text-xl font-black">{text("todayStudied", { n: learned })}</h2>
           <Link
-            href={`/quiz?mode=word-reading&level=${level}&source=today`}
-            className="mt-3 inline-block rounded-full bg-rose-700 px-5 py-3 text-sm font-black text-white hover:bg-rose-800"
+            href="/today"
+            className="mr-2 mt-3 inline-block rounded-full bg-rose-700 px-5 py-3 text-sm font-black text-white hover:bg-rose-800"
           >
-            {text("quizToday")}
+            {text("summaryTitle")}
+          </Link>
+          <Link
+            href={`/quiz?mode=mixed&level=${level}&source=today`}
+            className="mt-3 inline-block rounded-full border border-rose-200 px-5 py-3 text-sm font-black hover:bg-rose-50"
+          >
+            {text("startExercises")}
           </Link>
         </section>
       ) : null}

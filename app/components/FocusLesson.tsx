@@ -22,6 +22,7 @@ import ReportButton from "./ReportButton";
 import WordStateMark from "./WordStateMark";
 import RememberLevel from "./RememberLevel";
 import SiteHeader from "./SiteHeader";
+import Speak from "./Speak";
 import StrokeOrder from "./StrokeOrder";
 import { useText } from "./Text";
 import ViewSwitch from "./ViewSwitch";
@@ -112,14 +113,18 @@ function KanjiLesson({ item }: { item: KanjiEntry }) {
                 </div>
                 <div className="flex shrink-0 flex-col gap-2">
                   <LearnedButton word={word} />
+                  <Speak say={word.reading} />
                   <BookmarkButton item={wordItem(word)} />
                 </div>
               </div>
               {sentence ? (
                 <div className="mt-3 border-t border-rose-100 pt-3">
-                  <p lang="ja" className="text-lg font-bold leading-8 text-stone-950">
-                    {sentence.ja}
-                  </p>
+                  <div className="flex items-start justify-between gap-3">
+                    <p lang="ja" className="text-lg font-bold leading-8 text-stone-950">
+                      {sentence.ja}
+                    </p>
+                    <Speak say={sentence.ja} className="shrink-0" />
+                  </div>
                   <div className="mt-1">
                     <Hidden hide={hideReadings}>
                       <p lang="ja" className="text-sm font-bold text-rose-700">
@@ -266,11 +271,19 @@ export default function FocusLesson() {
             <p className="mt-2 leading-7 text-stone-700">{text("nowRecall")}</p>
             <div className="mt-5 grid gap-3">
               <Link
-                href={`/quiz?mode=word-reading&level=${item.level}&source=today`}
+                href="/today"
                 className="rounded-full bg-rose-700 px-6 py-4 font-black text-white hover:bg-rose-800"
               >
-                {text("quizToday")}
+                {text("summaryTitle")}
               </Link>
+              {ended === "chapter" ? (
+                <Link
+                  href={`/chapter?level=${item.level}&chapter=${item.chapter}`}
+                  className="rounded-full bg-white px-6 py-4 font-black text-rose-800"
+                >
+                  {text("chapterPractice")}
+                </Link>
+              ) : null}
               {following ? (
                 <button
                   type="button"

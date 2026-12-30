@@ -12,13 +12,13 @@ import {
   countLearned,
   countMistakes,
   useProgress,
-  type QuizMode,
+  quizModes,
 } from "../data/progress";
 import { useReviews } from "../data/reviews";
 import { countRemembered } from "../data/wordState";
 import { useText } from "./Text";
 
-const modes: QuizMode[] = ["word-reading", "word-meaning", "kanji-choice", "kanji-meaning"];
+const modes = quizModes;
 
 export default function ProgressSummary() {
   const text = useText();

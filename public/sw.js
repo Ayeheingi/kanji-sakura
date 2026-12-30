@@ -10,6 +10,8 @@ const CORE_PAGES = [
   "study/",
   "review/",
   "saved/",
+  "today/",
+  "chapter/",
   "words/",
   "words/chapter/",
   "practice/",

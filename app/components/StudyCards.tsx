@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { addDays, countDone, countReviews, countStreak, useDays, useToday } from "../data/days";
+import { addDays, countDone, countReviews, countStreak, newWords, useDays, useToday } from "../data/days";
 import { formatDay } from "../data/dates";
 import { daysUntil, everyDay, newToday, usePlan } from "../data/plan";
+import { allLevelWords } from "../data/levelWords";
 import { dueWords, useReviews } from "../data/reviews";
 import Icon from "./Icon";
 import { usePreferences } from "./PreferencesProvider";
@@ -38,6 +39,7 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
 
   const done = newToday(plan, days, today);
   const reviewed = countReviews(days, today);
+  const studied = newWords(days, today, allLevelWords).length > 0;
   const reached = done >= plan.perDay;
   const resting =
     today !== "" &&
@@ -84,11 +86,11 @@ export function TodayCard({ onPlanPage = false }: { onPlanPage?: boolean }) {
           {text("startLesson")}
         </Link>
         <Link
-          href={`/quiz?mode=word-reading&level=${plan.level}&source=today`}
+          href={studied ? "/today" : `/quiz?mode=word-reading&level=${plan.level}&source=today`}
           className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white px-5 py-3 text-sm font-black text-stone-950 hover:bg-rose-50"
         >
-          <Icon name="quiz" className="h-5 w-5" />
-          {text(reached ? "quizMore" : "quizToday")}
+          <Icon name={studied ? "words" : "quiz"} className="h-5 w-5" />
+          {text(studied ? "summaryTitle" : "quizToday")}
         </Link>
         {!onPlanPage ? (
           <Link

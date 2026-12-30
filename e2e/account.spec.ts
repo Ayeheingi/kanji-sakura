@@ -147,7 +147,7 @@ test("place, bookmarks and settings reach a second device, and a report is sent"
 test("without the newest rules the rest is saved and signing out works", async ({ browser }) => {
   const page = await (await browser.newContext()).newPage();
   await page.route(/127\.0\.0\.1:8080/, async (route) => {
-    if (/saves\/(lesson|bookmarks|settings)/.test(route.request().postData() ?? "")) {
+    if (/saves\/(lesson|bookmarks|settings|difficult|tests)/.test(route.request().postData() ?? "")) {
       await route.fulfill({
         status: 403,
         json: { error: { code: 403, message: "no", status: "PERMISSION_DENIED" } },

@@ -677,11 +677,6 @@ export const uiText = {
     ja: "今日の単語をクイズ",
     my: "ဒီနေ့စကားလုံးတွေ ဖြေမယ်",
   },
-  quizMore: {
-    en: "Learn a few more",
-    ja: "もう少し学ぶ",
-    my: "နောက်ထပ် နည်းနည်း လေ့လာမယ်",
-  },
   schedule: {
     en: "Coming days",
     ja: "これからの予定",
@@ -1171,6 +1166,246 @@ export const uiText = {
     en: "Sign in to send a report.",
     ja: "知らせるにはログインしてください。",
     my: "ပို့ဖို့ အကောင့်ဝင်ပါ။",
+  },
+  modeMixed: {
+    en: "Mixed",
+    ja: "いろいろ",
+    my: "အစုံ",
+  },
+  modeReadingChoice: {
+    en: "Pick the reading",
+    ja: "読み方を選ぶ",
+    my: "အသံထွက် ရွေးရန်",
+  },
+  modeMeaningChoice: {
+    en: "Pick the meaning",
+    ja: "意味を選ぶ",
+    my: "အဓိပ္ပာယ် ရွေးရန်",
+  },
+  modeSentence: {
+    en: "Fill the sentence",
+    ja: "文を完成させる",
+    my: "ဝါကျ ဖြည့်ရန်",
+  },
+  pickReading: {
+    en: "Which reading is right?",
+    ja: "正しい読み方はどれですか。",
+    my: "ဘယ်အသံထွက် မှန်လဲ။",
+  },
+  pickMeaning: {
+    en: "What does it mean?",
+    ja: "どんな意味ですか。",
+    my: "ဘာအဓိပ္ပာယ်လဲ။",
+  },
+  pickWord: {
+    en: "Which word fits?",
+    ja: "どの言葉が入りますか。",
+    my: "ဘယ်စကားလုံး ဝင်မလဲ။",
+  },
+  source_studied: {
+    en: "Studied words",
+    ja: "学習した単語",
+    my: "လေ့လာပြီး စကားလုံးများ",
+  },
+  source_difficult: {
+    en: "Difficult words",
+    ja: "難しい単語",
+    my: "ခက်တဲ့ စကားလုံးများ",
+  },
+  source_saved: {
+    en: "Saved words",
+    ja: "保存した単語",
+    my: "မှတ်သားထားတဲ့ စကားလုံးများ",
+  },
+  source_picked: {
+    en: "Chosen kanji",
+    ja: "選んだ漢字",
+    my: "ရွေးထားတဲ့ Kanji များ",
+  },
+  source_test: {
+    en: "Chapter test",
+    ja: "章のテスト",
+    my: "အခန်းပြီး စာမေးပွဲ",
+  },
+  nothingToAsk: {
+    en: "Nothing to practise here yet. Study a kanji first.",
+    ja: "まだ練習するものがありません。先に漢字を学習しましょう。",
+    my: "လေ့ကျင့်စရာ မရှိသေးပါ။ Kanji တစ်လုံး အရင် လေ့လာပါ။",
+  },
+  testRules: {
+    en: "Chapter test. 80% or more is a pass. A skipped question counts as wrong.",
+    ja: "章のテストです。80％以上で合格です。とばした問題は間違いになります。",
+    my: "အခန်းပြီး စာမေးပွဲပါ။ ၈၀% နဲ့ အထက်ရရင် အောင်ပါတယ်။ ကျော်လိုက်တဲ့မေးခွန်းကို အမှားလို့ ရေတွက်ပါတယ်။",
+  },
+  testPassed: {
+    en: "You passed the chapter test!",
+    ja: "章のテストに合格しました！",
+    my: "အခန်းပြီး စာမေးပွဲ အောင်ပါပြီ!",
+  },
+  testAgain: {
+    en: "Not yet. Practise and try again.",
+    ja: "まだ合格ではありません。練習してからまた挑戦しましょう。",
+    my: "မအောင်သေးပါ။ လေ့ကျင့်ပြီး ထပ်ဖြေကြည့်ပါ။",
+  },
+  testNote: {
+    en: "Best result: {n}%. Keep doing your reviews: they are what makes the words stay.",
+    ja: "最高記録：{n}％。復習を続けると、言葉が長く記憶に残ります。",
+    my: "အကောင်းဆုံးရလဒ် {n}%။ ပြန်နွှေးတာကို ဆက်လုပ်ပါ။ အဲဒါမှ ကြာကြာ မှတ်မိမှာပါ။",
+  },
+  wrongList: {
+    en: "To look at again ({n})",
+    ja: "もう一度見るもの（{n}）",
+    my: "ပြန်ကြည့်ရန် ({n})",
+  },
+  retryWrong: {
+    en: "Try the wrong ones again",
+    ja: "間違えた問題をもう一度",
+    my: "မှားတာတွေ ပြန်ဖြေမယ်",
+  },
+  chapterPractice: {
+    en: "Chapter practice",
+    ja: "章の練習",
+    my: "အခန်း လေ့ကျင့်ခန်း",
+  },
+  listen: {
+    en: "Listen (computer voice)",
+    ja: "聞く（合成音声）",
+    my: "နားထောင်မယ် (ကွန်ပျူတာအသံ)",
+  },
+  summaryTitle: {
+    en: "Today's summary",
+    ja: "今日のまとめ",
+    my: "ဒီနေ့ အနှစ်ချုပ်",
+  },
+  summaryIntro: {
+    en: "Try to remember first, then tap to check.",
+    ja: "まず思い出してから、押して確かめましょう。",
+    my: "အရင် ပြန်စဉ်းစားပြီးမှ နှိပ်ပြီး စစ်ကြည့်ပါ။",
+  },
+  summaryEmpty: {
+    en: "Nothing studied today yet. What you study today will wait here.",
+    ja: "今日はまだ学習していません。学習したものがここに並びます。",
+    my: "ဒီနေ့ မလေ့လာရသေးပါ။ လေ့လာပြီးတာတွေ ဒီမှာ ပေါ်လာပါမယ်။",
+  },
+  showAll: {
+    en: "Show all",
+    ja: "全部見る",
+    my: "အကုန် ပြမယ်",
+  },
+  hideAll: {
+    en: "Hide all",
+    ja: "全部かくす",
+    my: "အကုန် ဖျောက်မယ်",
+  },
+  onlyHard: {
+    en: "Only difficult ({n})",
+    ja: "難しいものだけ（{n}）",
+    my: "ခက်တာပဲ ({n})",
+  },
+  markGood: {
+    en: "Remembered",
+    ja: "覚えていた",
+    my: "မှတ်မိတယ်",
+  },
+  markHard: {
+    en: "Difficult",
+    ja: "難しい",
+    my: "ခက်တယ်",
+  },
+  summaryDone: {
+    en: "{n} remembered, {total} difficult",
+    ja: "覚えていた：{n}、難しい：{total}",
+    my: "မှတ်မိတာ {n} ခု၊ ခက်တာ {total} ခု",
+  },
+  reviewHard: {
+    en: "Go over the difficult ones",
+    ja: "難しいものを復習する",
+    my: "ခက်တာတွေ ပြန်ကြည့်မယ်",
+  },
+  startExercises: {
+    en: "Start today's exercises",
+    ja: "今日の練習を始める",
+    my: "ဒီနေ့ လေ့ကျင့်ခန်း စမယ်",
+  },
+  repeatSummary: {
+    en: "Start this list again",
+    ja: "もう一度最初から",
+    my: "ဒီစာရင်း ပြန်စမယ်",
+  },
+  chapterStudiedOf: {
+    en: "{n} of {total} kanji studied",
+    ja: "{total}字のうち{n}字を学習",
+    my: "Kanji {total} လုံးမှာ {n} လုံး လေ့လာပြီး",
+  },
+  chapterWordsOf: {
+    en: "{n} of {total} words studied",
+    ja: "{total}語のうち{n}語を学習",
+    my: "စကားလုံး {total} လုံးမှာ {n} လုံး လေ့လာပြီး",
+  },
+  practiceStudied: {
+    en: "Practise studied words ({n})",
+    ja: "学習した単語を練習（{n}）",
+    my: "လေ့လာပြီးတာတွေ လေ့ကျင့်မယ် ({n})",
+  },
+  practiceDifficult: {
+    en: "Difficult ({n})",
+    ja: "難しい（{n}）",
+    my: "ခက်တာများ ({n})",
+  },
+  practiceSaved: {
+    en: "Saved ({n})",
+    ja: "保存した（{n}）",
+    my: "မှတ်သားထားတာများ ({n})",
+  },
+  practiceAll: {
+    en: "The whole chapter ({n})",
+    ja: "章のすべて（{n}）",
+    my: "တစ်ခန်းလုံး ({n})",
+  },
+  practicePicked: {
+    en: "Practise chosen kanji ({n})",
+    ja: "選んだ漢字を練習（{n}）",
+    my: "ရွေးထားတဲ့ Kanji လေ့ကျင့်မယ် ({n})",
+  },
+  pickKanjiHere: {
+    en: "Or choose kanji yourself",
+    ja: "自分で漢字を選ぶ",
+    my: "ကိုယ်တိုင် Kanji ရွေးမယ်",
+  },
+  testReady: {
+    en: "You studied the whole chapter. Take the chapter test.",
+    ja: "この章を全部学習しました。テストを受けましょう。",
+    my: "ဒီအခန်း အကုန် လေ့လာပြီးပါပြီ။ စာမေးပွဲ ဖြေကြည့်ပါ။",
+  },
+  testLater: {
+    en: "The chapter test opens when all kanji are studied. {n} left.",
+    ja: "全部学習するとテストが受けられます。あと{n}字です。",
+    my: "Kanji အကုန် လေ့လာပြီးရင် စာမေးပွဲ ဖြေလို့ရပါမယ်။ {n} လုံး ကျန်ပါတယ်။",
+  },
+  testBest: {
+    en: "Chapter test: best {n}%",
+    ja: "章のテスト：最高{n}％",
+    my: "အခန်းပြီး စာမေးပွဲ အကောင်းဆုံး {n}%",
+  },
+  takeTest: {
+    en: "Take the chapter test",
+    ja: "章のテストを受ける",
+    my: "အခန်းပြီး စာမေးပွဲ ဖြေမယ်",
+  },
+  dueInChapter: {
+    en: "To review today: {n}",
+    ja: "今日の復習：{n}",
+    my: "ဒီနေ့ ပြန်နွှေးရန် {n} လုံး",
+  },
+  previousChapter: {
+    en: "Previous chapter",
+    ja: "前の章",
+    my: "ရှေ့အခန်း",
+  },
+  nextChapter: {
+    en: "Next chapter",
+    ja: "次の章",
+    my: "နောက်အခန်း",
   },
 } satisfies Record<string, Record<AppLanguage, string>>;
 

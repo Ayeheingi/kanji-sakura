@@ -1,26 +1,36 @@
-import type { Before, QuizMode } from "./progress";
+import { quizModes, type Before, type QuizMode } from "./progress";
 import { wordLevels, type WordLevel } from "./levelWords";
 import { createStore, isRecord } from "./store";
 
-// today = the words of the study plan, due = words to review again
-export type Source = "all" | "mistakes" | "today" | "due";
+// today = the words studied today, or the next ones of the study plan
+// due = words to review again, picked = the kanji in `kanji`
+// test = the test at the end of a chapter
+export type Source =
+  | "all"
+  | "studied"
+  | "difficult"
+  | "saved"
+  | "mistakes"
+  | "today"
+  | "due"
+  | "picked"
+  | "test";
+
+export type RoundMode = QuizMode | "mixed";
 
 export type Settings = {
   level: WordLevel;
-  mode: QuizMode;
+  mode: RoundMode;
   chapter: number; // 0 = all chapters
   shuffled: boolean;
   source: Source;
   size: number; // questions in one round, 0 = all of them
+  kanji: string; // for "picked"
 };
 
-export const quizModes: QuizMode[] = [
-  "word-reading",
-  "word-meaning",
-  "kanji-choice",
-  "kanji-meaning",
+export const sources: Source[] = [
+  "all", "studied", "difficult", "saved", "mistakes", "today", "due", "picked", "test",
 ];
-export const sources: Source[] = ["all", "mistakes", "today", "due"];
 export const sizes = [5, 10, 20, 50, 0];
 export const DEFAULT_SIZE = 10;
 
@@ -34,6 +44,7 @@ export type Round = {
   checked: boolean;
   accepted: boolean;
   before: Before | null; // to take back a wrong result
+  wrong: string[]; // questions of this round that were not known
 };
 
 export type SavedRound = { address: string; day: string; round: Round };
@@ -49,6 +60,7 @@ export function newRound(settings: Settings, keys: string[], from = 0): Round {
     checked: false,
     accepted: false,
     before: null,
+    wrong: [],
   };
 }
 
@@ -70,11 +82,14 @@ function isRound(value: unknown): value is Round {
   const { settings, score } = value;
   return (
     wordLevels.includes(settings.level as WordLevel) &&
-    quizModes.includes(settings.mode as QuizMode) &&
+    (settings.mode === "mixed" || quizModes.includes(settings.mode as QuizMode)) &&
     sources.includes(settings.source as Source) &&
     sizes.includes(settings.size as number) &&
     isCount(settings.chapter) &&
     typeof settings.shuffled === "boolean" &&
+    typeof settings.kanji === "string" &&
+    Array.isArray(value.wrong) &&
+    value.wrong.every((key) => typeof key === "string") &&
     Array.isArray(value.keys) &&
     value.keys.every((key) => typeof key === "string") &&
     isCount(value.from) &&

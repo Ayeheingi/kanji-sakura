@@ -6,6 +6,7 @@ import ReportButton from "@/app/components/ReportButton";
 import WordStateMark from "@/app/components/WordStateMark";
 import LearnedButton from "@/app/components/LearnedButton";
 import StrokeOrder from "@/app/components/StrokeOrder";
+import Speak from "@/app/components/Speak";
 import SiteHeader from "@/app/components/SiteHeader";
 import ChapterTitle from "@/app/components/ChapterTitle";
 import Text from "@/app/components/Text";
@@ -82,7 +83,7 @@ export default async function WordDetailPage({ params }: Props) {
               </div>
 
               <h1 className={`mt-4 text-4xl font-black ${theme.text}`}>
-                {word.reading}
+                {word.reading} <Speak say={word.reading} className="align-middle" />
               </h1>
               <p className="mt-3 text-lg leading-8 text-stone-700">
                 <Meaning of={word.meanings} />

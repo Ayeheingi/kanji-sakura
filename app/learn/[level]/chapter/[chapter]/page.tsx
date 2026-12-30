@@ -159,6 +159,12 @@ export default async function LearnChapterPage({ params }: Props) {
           </p>
           <div className="mt-5 max-w-2xl">
             <ViewSwitch view="book" level={level} chapter={currentChapter.chapter} />
+            <Link
+              href={`/chapter?level=${level}&chapter=${currentChapter.chapter}`}
+              className="mt-3 inline-block rounded-full bg-rose-700 px-6 py-3 font-black text-white hover:bg-rose-800"
+            >
+              <Text k="chapterPractice" />
+            </Link>
           </div>
         </header>
 

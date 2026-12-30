@@ -1,3 +1,4 @@
+import { share, type TestResult } from "./chapterTests";
 import { isRecord } from "./store";
 
 export type Saved = Record<string, unknown>;
@@ -77,5 +78,16 @@ export const savedParts: {
         : remote,
   },
   { name: "bookmarks", key: "kanji-sakura-bookmarks", resolve: keepAccount },
+  { name: "difficult", key: "kanji-sakura-difficult", resolve: keepAccount },
+  {
+    name: "tests",
+    key: "kanji-sakura-tests",
+    resolve: (local, remote) =>
+      isRecord(local) &&
+      isRecord(remote) &&
+      share(local as TestResult) > share(remote as TestResult)
+        ? local
+        : remote,
+  },
   { name: "settings", key: "kanji-sakura-settings", resolve: keepAccount },
 ];

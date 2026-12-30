@@ -26,11 +26,12 @@ const OPEN_DELAY = 60_000;
 const deviceOnly = [
   "kanji-sakura-quiz",
   "kanji-sakura-level",
+  "kanji-sakura-summary",
 ];
 
 // Refused until the owner publishes the newest firestore.rules. That must not
 // stop a learner from saving the rest, signing out or deleting the account.
-const newParts = ["lesson", "bookmarks", "settings"];
+const newParts = ["lesson", "bookmarks", "settings", "difficult", "tests"];
 const isRefused = (error: unknown) =>
   isRecord(error) && error.code === "permission-denied";
 

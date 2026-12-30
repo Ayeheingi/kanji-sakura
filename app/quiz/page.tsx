@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import BookmarkButton from "../components/BookmarkButton";
+import Meaning from "../components/Meaning";
 import RememberLevel from "../components/RememberLevel";
 import SiteHeader from "../components/SiteHeader";
+import WordFacts from "../components/WordFacts";
 import Text, { ChapterOptions, useText } from "../components/Text";
-import { isSubmitKey, meaningMatches, readingMatches } from "../data/answers";
-import { useDays, useToday, type Days } from "../data/days";
+import { useBookmarks, type Bookmarks } from "../data/bookmarks";
+import { isSubmitKey } from "../data/answers";
+import { isPassed, saveTest, share, testKey, TEST_SIZE, useTests } from "../data/chapterTests";
+import { newWords, useDays, useToday, type Days } from "../data/days";
 import { useCurrentLevel } from "../data/level";
-import { lookalikeWords } from "../data/lookalikes";
+import { difficultWords, useDifficult, type Difficult } from "../data/difficult";
+import { wordItem } from "../data/itemKeys";
 import { newToday, newWordsOf, usePlan, wordsToLearn, type Plan } from "../data/plan";
 import { dueWords, useReviews, type Reviews } from "../data/reviews";
-import { altReadings } from "../data/altReadings";
+import { canAsk, findWord, getQuestion, mixedKeys } from "../data/questions";
 import { jlptLevels, type JLPTLevel } from "../data/kanjiData";
 import { findKanji, kanjiHref, kanjiList } from "../data/kanjiList";
 import { levelThemes } from "../data/levelThemes";
@@ -25,7 +31,10 @@ import {
 import {
   acceptResult,
   countMistakes,
+  isLearned,
   kanjiKey,
+  questionKeys,
+  quizModes,
   readBefore,
   saveResult,
   useProgress,
@@ -43,33 +52,37 @@ import {
   sizes,
   sources,
   type Round,
+  type RoundMode,
   type Settings,
   type Source,
 } from "../data/quizRound";
-import { pickMeaning, useSettings, type MeaningChoice } from "../data/settings";
+import { useSettings } from "../data/settings";
 import type { UiKey } from "../data/uiText";
 
-type Question = {
-  key: string;
-  text: string;
-  hint?: string;
-  choices?: string[];
-  answer: string;
-  href: string;
-  isCorrect: (answer: string) => boolean;
-};
-
-const modes: { value: QuizMode; label: UiKey }[] = [
+const modes: { value: RoundMode; label: UiKey }[] = [
+  { value: "mixed", label: "modeMixed" },
   { value: "word-reading", label: "modeReading" },
   { value: "word-meaning", label: "modeMeaning" },
+  { value: "reading-choice", label: "modeReadingChoice" },
+  { value: "meaning-choice", label: "modeMeaningChoice" },
   { value: "kanji-choice", label: "modeChoice" },
+  { value: "sentence-fill", label: "modeSentence" },
   { value: "kanji-meaning", label: "modeKanji" },
 ];
 
 // Picking from four can be a guess, so only typed answers move a review on.
-const typedWordModes: QuizMode[] = ["word-reading", "word-meaning"];
+const typedWordModes: RoundMode[] = ["word-reading", "word-meaning"];
+
+const choiceTitles: Partial<Record<QuizMode, UiKey>> = {
+  "reading-choice": "pickReading",
+  "meaning-choice": "pickMeaning",
+  "kanji-choice": "pickKanji",
+  "sentence-fill": "pickWord",
+};
 
 type Saved = {
+  difficult: Difficult;
+  bookmarks: Bookmarks;
   progress: Progress;
   reviews: Reviews;
   plan: Plan | null;
@@ -77,11 +90,30 @@ type Saved = {
   today: string;
 };
 
-const wordsByText = new Map(allLevelWords.map((word) => [word.word, word]));
+function getWords({ level, mode, source, kanji }: Settings, saved: Saved): LevelWord[] {
+  const words = wordsByLevel[level];
 
-function getWords({ level, source }: Settings, saved: Saved): LevelWord[] {
+  switch (source) {
+    case "studied":
+      return words.filter((word) => isLearned(saved.progress, word));
+    case "difficult":
+      return difficultWords(saved.difficult, saved.progress, words);
+    case "saved":
+      return words.filter(
+        (word) =>
+          wordItem(word) in saved.bookmarks || `kanji:${word.sourceKanji}` in saved.bookmarks,
+      );
+    case "picked":
+      return words.filter((word) => kanji.includes(word.sourceKanji ?? "-"));
+  }
+
   if (source === "due") {
     return dueWords(saved.reviews, saved.today);
+  }
+
+  // The daily exercises ask only what was studied today, at any level.
+  if (source === "today" && mode === "mixed") {
+    return newWords(saved.days, saved.today, allLevelWords);
   }
 
   if (source === "today") {
@@ -101,87 +133,39 @@ function getWords({ level, source }: Settings, saved: Saved): LevelWord[] {
     return wordsToLearn(saved.plan, saved.progress).slice(0, count);
   }
 
-  return wordsByLevel[level];
+  return words;
 }
 
 // Every question that fits the settings, in the order it will be asked.
 function getKeys(settings: Settings, saved: Saved): string[] {
   const { level, mode, source, chapter } = settings;
   const inChapter = (item: { chapter?: number }) =>
-    source !== "all" || chapter === 0 || (item.chapter ?? 1) === chapter;
-  const keys =
+    source === "today" || source === "due" || chapter === 0 || (item.chapter ?? 1) === chapter;
+
+  if (source === "mistakes") {
+    const wrong = (mode === "mixed" ? quizModes : [mode])
+      .flatMap((item) => questionKeys(level, item))
+      .filter((key) => saved.progress[key] === false);
+    return settings.shuffled ? shuffle(wrong) : wrong;
+  }
+
+  if (mode === "mixed") {
+    const words = getWords(settings, saved).filter(inChapter);
+    const keys = mixedKeys(settings.shuffled ? shuffle(words) : words);
+    // A test asks each word once.
+    return source === "test" ? keys.slice(0, Math.min(words.length, TEST_SIZE)) : keys;
+  }
+
+  const asked =
     mode === "kanji-meaning"
       ? kanjiList
           .filter((item) => item.level === level && inChapter(item))
           .map((item) => kanjiKey(item.kanji))
       : getWords(settings, saved)
-          .filter(inChapter)
+          .filter((word) => inChapter(word) && canAsk(mode, word))
           .map((word) => wordKey(mode, word));
-  const asked =
-    source === "mistakes" ? keys.filter((key) => saved.progress[key] === false) : keys;
 
   return settings.shuffled ? shuffle(asked) : asked;
-}
-
-function getQuestion(key: string | undefined, language: MeaningChoice): Question | null {
-  const [mode, item] = (key ?? "").split(":") as [QuizMode, string | undefined];
-  if (!key || !item) {
-    return null;
-  }
-
-  if (mode === "kanji-meaning") {
-    const kanji = findKanji(item);
-    return kanji
-      ? {
-          key,
-          text: kanji.kanji,
-          answer: pickMeaning([kanji.meaning, kanji.meaningMM], language).join(" / "),
-          href: kanjiHref(kanji),
-          isCorrect: (answer) =>
-            meaningMatches(answer, [kanji.meaning, kanji.meaningMM]),
-        }
-      : null;
-  }
-
-  const word = wordsByText.get(item);
-  if (!word) {
-    return null;
-  }
-
-  const meaning = pickMeaning(word.meanings, language).join("; ");
-  const base = { key, href: `/words/${word.slug}` };
-
-  if (mode === "kanji-choice") {
-    return {
-      ...base,
-      text: word.reading,
-      hint: meaning,
-      choices: shuffle([
-        word.word,
-        ...lookalikeWords(word.word, word.sourceKanji ?? "").slice(0, 3),
-      ]),
-      answer: word.word,
-      isCorrect: (answer) => answer === word.word,
-    };
-  }
-
-  return mode === "word-reading"
-    ? {
-        ...base,
-        text: word.word,
-        answer: word.reading,
-        isCorrect: (answer) =>
-          readingMatches(
-            answer,
-            [word.reading, ...(altReadings[word.word] ?? [])].join("、"),
-          ),
-      }
-    : {
-        ...base,
-        text: word.word,
-        answer: meaning,
-        isCorrect: (answer) => meaningMatches(answer, word.meanings),
-      };
 }
 
 function shuffle<T>(items: T[]) {
@@ -208,13 +192,16 @@ function getSettings(params: URLSearchParams, current: WordLevel | ""): Settings
       ? (level as WordLevel)
       : current || "N5",
     mode:
-      !mode || (source === "due" && !typedWordModes.includes(mode))
-        ? "word-reading"
-        : mode,
-    chapter: 0,
+      source === "test"
+        ? "mixed"
+        : !mode || (source === "due" && !typedWordModes.includes(mode))
+          ? "word-reading"
+          : mode,
+    chapter: Number(params.get("chapter")) || 0,
     shuffled: true,
     source,
-    size: DEFAULT_SIZE,
+    size: source === "test" ? TEST_SIZE : DEFAULT_SIZE,
+    kanji: params.get("kanji") ?? "",
   };
 }
 
@@ -260,7 +247,10 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   const plan = usePlan();
   const days = useDays();
   const today = useToday();
-  const saved = { progress, reviews, plan, days, today };
+  const difficult = useDifficult();
+  const bookmarks = useBookmarks();
+  const tests = useTests();
+  const saved = { progress, reviews, plan, days, today, difficult, bookmarks };
   const [round, setRound] = useState<Round>(
     () => openRound(address, today) ?? newRound(initial, getKeys(initial, saved)),
   );
@@ -273,7 +263,9 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   }, [address, today, round]);
 
   const { settings, index, answer, checked, accepted, score } = round;
-  const { level, mode } = settings;
+  const { level, mode, source, chapter } = settings;
+  const isTest = source === "test";
+  const readySource = source === "due" || source === "today" || source === "picked" || isTest;
   const theme = levelThemes[level];
   const length = roundLength(round);
   const key = index < length ? round.keys[round.from + index] : undefined;
@@ -285,7 +277,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   const left = questionsAfter(round);
   const nextLength = settings.size ? Math.min(settings.size, left) : left;
   const modeChoices = modes.filter(
-    (item) => settings.source !== "due" || typedWordModes.includes(item.value),
+    (item) => source !== "due" || typedWordModes.includes(item.value),
   );
 
   function start(changes: Partial<Settings> = {}) {
@@ -305,6 +297,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
       checked: true,
       before: readBefore(question.key),
       score: { right: score.right + (right ? 1 : 0), total: score.total + 1 },
+      wrong: right ? round.wrong : [...round.wrong, question.key],
     });
     saveResult(question.key, right);
   }
@@ -318,13 +311,23 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
       ...round,
       accepted: true,
       score: { ...score, right: score.right + 1 },
+      wrong: round.wrong.filter((item) => item !== question.key),
     });
     acceptResult(question.key, round.before);
   }
 
   function nextQuestion() {
+    // In a test, a question left out was not known.
+    const missed = isTest && !checked && question;
+    const total = missed ? score.total + 1 : score.total;
+
+    if (isTest && index + 1 === length) {
+      saveTest(testKey(level, chapter), { right: score.right, total, day: today });
+    }
     setRound({
       ...round,
+      score: { ...score, total },
+      wrong: missed ? [...round.wrong, question.key] : round.wrong,
       index: index + 1,
       answer: "",
       checked: false,
@@ -336,7 +339,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
   return (
     <main className={`min-h-screen ${theme.page}`}>
       <SiteHeader level={level} />
-      {settings.source !== "due" ? <RememberLevel level={level} /> : null}
+      {source !== "due" ? <RememberLevel level={level} /> : null}
       <div className="mx-auto max-w-4xl px-5 py-6 md:px-8">
         <header className="flex flex-wrap items-center justify-between gap-3 py-4">
           <h1 className={`text-3xl font-black md:text-5xl ${theme.text}`}>
@@ -347,18 +350,26 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
           </div>
         </header>
 
+        {isTest ? (
+          <p className={`rounded-2xl border p-4 font-bold leading-7 ${theme.panel}`}>
+            {text("chapterN", { n: chapter })}: {text("testRules")}
+          </p>
+        ) : (
         <details className={`rounded-2xl border p-4 ${theme.panel}`}>
           <summary className="cursor-pointer font-black text-stone-950">
             {level} / {text(modes.find((item) => item.value === mode)!.label)} /{" "}
-            {settings.source === "mistakes"
+            {source === "mistakes"
               ? text("mistakesOnly", { n: mistakes })
-              : settings.source === "due"
+              : source === "due"
                 ? text("dueToday", { n: due })
-                : settings.source === "today"
+                : source === "today"
                   ? text("todaysRound")
-                  : settings.chapter
-                ? text("chapterN", { n: settings.chapter })
-                : text("allChapters")}{" "}
+                  : [
+                      source === "all" ? "" : text(`source_${source}`),
+                      chapter ? text("chapterN", { n: chapter }) : text("allChapters"),
+                    ]
+                      .filter(Boolean)
+                      .join(" / ")}{" "}
             / {settings.size || text("allQuestions")}
           </summary>
           <div className="mt-4 grid gap-5 md:grid-cols-2">
@@ -379,7 +390,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               value={mode}
               onChange={(value) =>
                 start(
-                  settings.source === "mistakes" || value === "kanji-meaning"
+                  source === "mistakes" || value === "kanji-meaning"
                     ? { mode: value, source: "all" }
                     : { mode: value },
                 )
@@ -389,22 +400,25 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               label={text("questions")}
               options={[
                 { value: "all", label: text("allQuestions") },
+                { value: "studied", label: text("source_studied") },
+                { value: "difficult", label: text("source_difficult") },
+                { value: "saved", label: text("source_saved") },
                 {
                   value: "mistakes",
                   label: text("mistakesOnly", { n: mistakes }),
                 },
                 { value: "due", label: text("dueToday", { n: due }) },
-                ...(plan
+                ...(plan || source === "today"
                   ? [{ value: "today" as const, label: text("todaysRound") }]
                   : []),
               ]}
-              value={settings.source}
+              value={source}
               onChange={(value: Source) =>
                 start({
                   source: value,
                   mode:
                     (value === "due" && !typedWordModes.includes(mode)) ||
-                    (value === "today" && mode === "kanji-meaning")
+                    (value !== "all" && value !== "mistakes" && mode === "kanji-meaning")
                       ? "word-reading"
                       : mode,
                 })
@@ -428,7 +442,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               value={settings.shuffled ? "shuffled" : "order"}
               onChange={(value) => start({ shuffled: value === "shuffled" })}
             />
-            {settings.source === "all" ? (
+            {!readySource && source !== "mistakes" ? (
               <label className="block text-sm font-black text-stone-500 md:col-span-2">
                 {text("chooseChapter")}
                 <select
@@ -444,6 +458,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
             ) : null}
           </div>
         </details>
+        )}
 
         {question ? (
           <section className="mt-6">
@@ -451,7 +466,14 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               <p className="text-sm font-black text-stone-500">
                 {text("nOfTotal", { n: index + 1, total: length })}
               </p>
-              <p className="mt-5 text-5xl font-black leading-tight text-stone-950 md:text-8xl">
+              <p
+                lang="ja"
+                className={`mt-5 font-black text-stone-950 ${
+                  question.mode === "sentence-fill"
+                    ? "text-2xl leading-relaxed md:text-4xl"
+                    : "text-5xl leading-tight md:text-8xl"
+                }`}
+              >
                 {question.text}
               </p>
               {question.hint ? (
@@ -465,15 +487,23 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               {question.choices ? (
                 <fieldset disabled={checked}>
                   <legend className="text-sm font-black text-stone-500">
-                    {text("pickKanji")}
+                    {text(choiceTitles[question.mode] ?? "pickKanji")}
                   </legend>
-                  <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div
+                    className={`mt-3 grid gap-3 ${question.mode === "meaning-choice" ? "" : "grid-cols-2"}`}
+                  >
                     {question.choices.map((choice) => (
                       <button
                         key={choice}
                         type="button"
                         onClick={() => checkAnswer(choice)}
-                        className={`rounded-2xl border-2 px-2 py-4 text-3xl font-black transition ${
+                        className={`min-h-16 rounded-2xl border-2 px-3 py-3 font-black transition ${
+                          question.mode === "meaning-choice"
+                            ? "text-base leading-7"
+                            : question.mode === "reading-choice"
+                              ? "text-xl"
+                              : "text-3xl"
+                        } ${
                           checked && choice === question.answer
                             ? "border-emerald-500 bg-emerald-50 text-emerald-800"
                             : checked && choice === answer
@@ -492,7 +522,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                 htmlFor="quiz-answer"
                 className="block text-sm font-black text-stone-500"
               >
-                {text(mode === "word-reading" ? "typeReading" : "typeMeaning")}
+                {text(question.mode === "word-reading" ? "typeReading" : "typeMeaning")}
               </label>
               <input
                 id="quiz-answer"
@@ -533,7 +563,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                 ) : null}
               </div>
 
-              {checked && !correct && (mode === "word-meaning" || mode === "kanji-meaning") ? (
+              {checked && !correct && (question.mode === "word-meaning" || question.mode === "kanji-meaning") ? (
                 <button
                   type="button"
                   onClick={acceptAnswer}
@@ -566,30 +596,105 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
               </div>
 
               {checked ? (
-                <Link
-                  href={question.href}
-                  className={`mt-4 inline-block rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
-                >
-                  {text(mode === "kanji-meaning" ? "kanjiDetail" : "wordDetail")}
-                </Link>
+                <div className="mt-4 flex items-start justify-between gap-3 border-t border-rose-100 pt-4">
+                  <div className="min-w-0">
+                    {question.word ? <WordFacts word={question.word} /> : null}
+                    <Link
+                      href={question.href}
+                      className={`mt-3 inline-block rounded-lg border px-3 py-2 text-sm font-black ${theme.outlineButton}`}
+                    >
+                      {text(question.word ? "wordDetail" : "kanjiDetail")}
+                    </Link>
+                  </div>
+                  <BookmarkButton item={question.item} className="shrink-0" />
+                </div>
               ) : null}
             </div>
           </section>
         ) : (
           <section className="mt-6 rounded-3xl bg-white px-6 py-12 text-center">
-            <h2 className="text-3xl font-black text-stone-950">
+            <h2 className="text-3xl font-black leading-relaxed text-stone-950">
               {text(
-                length
-                  ? "finished"
-                  : settings.source === "due"
+                !length
+                  ? source === "due"
                     ? "noDue"
-                    : "noMistakes",
+                    : source === "mistakes"
+                      ? "noMistakes"
+                      : "nothingToAsk"
+                  : !isTest
+                    ? "finished"
+                    : isPassed(score)
+                      ? "testPassed"
+                      : "testAgain",
               )}
             </h2>
             {length ? (
               <p className="mt-3 text-xl font-black text-rose-700">
                 {text("score", score)}
               </p>
+            ) : null}
+            {isTest && length ? (
+              <p className="mx-auto mt-3 max-w-md leading-7 text-stone-700">
+                {text("testNote", {
+                  n: Math.round(share(tests[testKey(level, chapter)] ?? score) * 100),
+                })}
+              </p>
+            ) : null}
+            {!length && source !== "due" && source !== "mistakes" ? (
+              <Link
+                href={`/study?level=${level}${chapter ? `&chapter=${chapter}` : ""}`}
+                className={`mt-6 inline-block rounded-xl px-5 py-4 font-black ${theme.primaryButton}`}
+              >
+                {text("startLesson")}
+              </Link>
+            ) : null}
+            {round.wrong.length ? (
+              <div className="mt-6 text-left">
+                <h3 className="font-black text-stone-950">
+                  {text("wrongList", { n: round.wrong.length })}
+                </h3>
+                <ul className="mt-3 grid gap-2">
+                  {[...new Set(round.wrong.map((item) => item.slice(item.indexOf(":") + 1)))].map(
+                    (item) => {
+                      const word = findWord(item);
+                      const kanji = mode === "kanji-meaning" ? findKanji(item) : undefined;
+                      const href = kanji ? kanjiHref(kanji) : word ? `/words/${word.slug}` : "/search";
+                      return (
+                        <li key={item}>
+                          <Link
+                            href={href}
+                            className="block rounded-2xl bg-rose-50 px-4 py-3 leading-7 hover:bg-rose-100"
+                          >
+                            <span className="text-xl font-black">{item}</span>{" "}
+                            {!kanji && word ? (
+                              <span className="font-bold text-rose-700">{word.reading}</span>
+                            ) : null}
+                            <span className="block text-stone-700">
+                              <Meaning
+                                of={kanji ? [kanji.meaningMM, kanji.meaning] : (word?.meanings ?? [])}
+                              />
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    },
+                  )}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRound(
+                      newRound(
+                        { ...settings, source: isTest ? "studied" : source },
+                        shuffle(round.wrong),
+                      ),
+                    )
+                  }
+                  className={`mt-4 w-full rounded-xl px-5 py-4 font-black ${theme.primaryButton}`}
+                >
+                  {text("retryWrong")}
+                </button>
+              </div>
             ) : null}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               {nextLength > 0 ? (
@@ -598,12 +703,12 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                   onClick={() =>
                     setRound(newRound(settings, round.keys, round.from + length))
                   }
-                  className={`rounded-xl px-5 py-4 font-black ${theme.primaryButton}`}
+                  className={`rounded-xl px-5 py-4 font-black ${round.wrong.length ? `border ${theme.outlineButton}` : theme.primaryButton}`}
                 >
                   {text("nextRound", { n: nextLength })}
                 </button>
               ) : null}
-              {mistakes > 0 ? (
+              {mistakes > 0 && !round.wrong.length && !isTest ? (
                 <button
                   type="button"
                   onClick={() => start({ source: "mistakes" })}
@@ -612,13 +717,23 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                   {text("reviewMistakes", { n: mistakes })}
                 </button>
               ) : null}
-              <button
-                type="button"
-                onClick={() => start({ source: "all" })}
-                className={`rounded-xl border px-5 py-4 font-black ${theme.outlineButton}`}
-              >
-                {text("again")}
-              </button>
+              {chapter ? (
+                <Link
+                  href={`/chapter?level=${level}&chapter=${chapter}`}
+                  className={`rounded-xl border px-5 py-4 font-black ${theme.outlineButton}`}
+                >
+                  {text("chapterPractice")}
+                </Link>
+              ) : null}
+              {length || source === "due" || source === "mistakes" ? (
+                <button
+                  type="button"
+                  onClick={() => start(source === "due" || source === "mistakes" ? { source: "all" } : {})}
+                  className={`rounded-xl border px-5 py-4 font-black ${theme.outlineButton}`}
+                >
+                  {text("again")}
+                </button>
+              ) : null}
             </div>
           </section>
         )}

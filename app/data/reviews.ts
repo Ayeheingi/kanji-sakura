@@ -46,6 +46,11 @@ export function recordReview(word: string, correct: boolean) {
   }
 }
 
+// The learner could not remember it: the word starts again from the first step.
+export function failReview(word: string) {
+  recordReview(word, false);
+}
+
 export function startReview(word: string) {
   if (!store.read()[word]) {
     store.write({ ...store.read(), [word]: plan(0, dayKey(new Date())) });

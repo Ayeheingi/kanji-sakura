@@ -204,9 +204,8 @@ test("a lesson counts words, keeps its place and offers recall", async ({ page }
   await page.getByRole("button", { name: "I studied this, next" }).click();
   await page.getByRole("button", { name: "I studied this, next" }).click();
   await expect(kanji).toContainText("Goal reached");
-  await page.getByRole("link", { name: "Quiz on today's words" }).click();
-  await expect(page.getByText("1 of 6", { exact: true })).toBeVisible();
-  await expect(question(page)).toHaveText(/一人|一番|二つ|二階|三つ|三角/);
+  await page.getByRole("link", { name: "Today's summary" }).click();
+  await expect(page.locator("main ul li")).toHaveCount(6);
 
   await page.goto("/review");
   await expect(page.getByText("Studied today: 6 words")).toBeVisible();
@@ -296,4 +295,117 @@ test("a guest is asked to sign in before reporting a mistake", async ({ page }) 
   await page.goto("/words/n5-3");
   await page.getByRole("button", { name: "Report a mistake in 二つ" }).click();
   await expect(page.getByText("Sign in to send a report.")).toBeVisible();
+});
+
+const studied = (words: string[]) => ({
+  "kanji-sakura-progress": Object.fromEntries(words.map((word) => [`studied:${word}`, true])),
+  "kanji-sakura-days": { [dayBefore(0)]: words.map((word) => `new:${word}`) },
+  "kanji-sakura-reviews": Object.fromEntries(
+    words.map((word) => [word, { step: 1, due: dayBefore(-3) }]),
+  ),
+});
+const saved = (page: Page, name: string) =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(`kanji-sakura-${key}`) ?? "{}"), name);
+
+test("the summary covers answers and keeps the difficult ones", async ({ page }) => {
+  await withSaves(page, studied(["一人", "一番", "二つ"]));
+  await page.goto("/today");
+  const rows = page.locator("main ul li");
+  await expect(rows).toHaveCount(3);
+  await expect(page.getByText("ひとり", { exact: true })).toHaveCount(0);
+
+  // One by one, all, and covered again.
+  await page.getByRole("button", { name: "一人: Show (Reading)" }).click();
+  await expect(page.getByText("ひとり", { exact: true })).toBeVisible();
+  await expect(page.getByText("ふたつ", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(page.getByText("ふたつ", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Hide all" }).click();
+  await expect(page.getByText("ひとり", { exact: true })).toHaveCount(0);
+
+  // Looking at an answer is not remembering it.
+  const before = await saved(page, "reviews");
+  expect(before["一人"].step).toBe(1);
+  expect(Object.keys(await saved(page, "difficult"))).toEqual([]);
+
+  await rows.filter({ hasText: "一人" }).getByRole("button", { name: "Remembered" }).click();
+  await rows.filter({ hasText: "一番" }).getByRole("button", { name: "Remembered" }).click();
+  await rows.filter({ hasText: "二つ" }).getByRole("button", { name: "Difficult" }).click();
+  await expect(page.getByText("2 remembered, 1 difficult")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("2 remembered, 1 difficult")).toBeVisible();
+  const after = await saved(page, "reviews");
+  expect([after["一人"].step, after["二つ"].step]).toEqual([1, 0]);
+
+  await page.getByRole("button", { name: "Go over the difficult ones" }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("二つ");
+
+  await page.getByRole("button", { name: "1 kanji", exact: true }).or(page.getByRole("button", { name: "2 kanji", exact: true })).click();
+  await expect(rows).toHaveCount(2);
+});
+
+test("daily exercises ask only today's words and offer the wrong ones again", async ({ page }) => {
+  await withSaves(page, studied(["一人", "二つ"]));
+  await page.goto("/today");
+  await page.getByRole("link", { name: "Start today's exercises" }).click();
+  await expect(page.getByText("1 of 8", { exact: true })).toBeVisible();
+  const words: string[] = [];
+  for (let turn = 0; turn < 8; turn += 1) {
+    await page.locator("fieldset button").first().click();
+    words.push((await page.locator('main a:has-text("About this word")').getAttribute("href"))!);
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
+  expect(new Set(words)).toEqual(
+    new Set([wordOf("N5", "一人"), wordOf("N5", "二つ")].map(({ slug }) => `/words/${slug}/`)),
+  );
+  await expect(page.getByRole("heading", { name: /^To look at again/ })).toBeVisible();
+  await page.getByRole("button", { name: "Try the wrong ones again" }).click();
+  await expect(page.locator("fieldset button")).toHaveCount(4);
+  // Picking from four never moves a review on.
+  expect((await saved(page, "reviews"))["一人"].step).toBe(1);
+});
+
+test("chapter practice starts with studied words, and the test opens at the end", async ({
+  page,
+}) => {
+  const chapter = wordsByLevel.N5.filter((word) => word.chapter === 1).map(({ word }) => word);
+  await withSaves(page, studied(chapter.slice(0, 4)));
+  await page.goto("/chapter?level=N5&chapter=1");
+  await expect(page.getByText("2 of 14 kanji studied")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Take the chapter test" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Practise studied words (4)" }).click();
+  await expect(page.getByText("1 of 10", { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(() => [
+      ...new Set(
+        JSON.parse(localStorage.getItem("kanji-sakura-quiz")!).round.keys.map((key: string) =>
+          key.slice(key.indexOf(":") + 1),
+        ),
+      ),
+    ]),
+  ).toHaveLength(4);
+
+  await page.goto("/chapter?level=N5&chapter=1");
+  await page.getByText("Or choose kanji yourself").click();
+  await page.getByRole("button", { name: "五", exact: true }).click();
+  await page.getByRole("link", { name: "Practise chosen kanji (2)" }).click();
+  await expect(page.getByText("1 of 8", { exact: true })).toBeVisible();
+});
+
+test("a chapter test records its best result and is not mastery", async ({ page }) => {
+  const chapter = wordsByLevel.N5.filter((word) => word.chapter === 1).map(({ word }) => word);
+  await withSaves(page, studied(chapter));
+  await page.goto("/chapter?level=N5&chapter=1");
+  await page.getByRole("link", { name: "Take the chapter test" }).click();
+  await expect(page.getByText("1 of 20", { exact: true })).toBeVisible();
+  for (let turn = 0; turn < 20; turn += 1) {
+    await page.getByRole("button", { name: "Skip" }).click();
+  }
+  await expect(page.getByText("Not yet. Practise and try again.")).toBeVisible();
+  expect(await saved(page, "tests")).toMatchObject({ "N5-1": { right: 0, total: 20 } });
+  const steps = Object.values(await saved(page, "reviews")).map(
+    (review) => (review as { step: number }).step,
+  );
+  expect(new Set(steps)).toEqual(new Set([1]));
 });

@@ -5,9 +5,9 @@ import { kanjiList } from "../app/data/kanjiList";
 import { allLevelWords, wordLevels, wordsByLevel } from "../app/data/levelWords";
 
 test("no kanji or word is lost or repeated", () => {
-  expect(kanjiList).toHaveLength(1977);
-  expect(allLevelWords).toHaveLength(3954);
-  expect(new Set(allLevelWords.map(({ word }) => word)).size).toBe(3954);
+  expect(kanjiList).toHaveLength(2098);
+  expect(allLevelWords).toHaveLength(4190);
+  expect(new Set(allLevelWords.map(({ word }) => word)).size).toBe(4190);
 });
 
 test("every word is complete and contains its kanji", () => {

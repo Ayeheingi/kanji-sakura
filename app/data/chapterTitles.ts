@@ -30,6 +30,8 @@ export const chapterTitles: Partial<
     {"en":"Buying and using","ja":"買い物と物","my":"ဝယ်ယူခြင်းနှင့် ပစ္စည်းများ"},
     {"en":"Buildings and rooms","ja":"建物と部屋","my":"အဆောက်အအုံနှင့် အခန်း"},
     {"en":"Work and groups","ja":"仕事と活動","my":"အလုပ်နှင့် လှုပ်ရှားမှု"},
+    {"en":"Seasons and outdoors","ja":"季節と自然","my":"ရာသီနှင့် သဘာဝ"},
+    {"en":"Town and people","ja":"町と人","my":"မြို့နှင့် လူများ"},
   ],
   N3: [
     {"en":"Daily routine","ja":"毎日の生活","my":"နေ့စဉ်ဘဝ"},
@@ -52,6 +54,10 @@ export const chapterTitles: Partial<
     {"en":"Reports and contact","ja":"報告と連絡","my":"အစီရင်ခံခြင်းနှင့် ဆက်သွယ်ခြင်း"},
     {"en":"Money and industry","ja":"お金と産業","my":"ငွေကြေးနှင့် စက်မှုလုပ်ငန်း"},
     {"en":"Law and conflict","ja":"法律と争い","my":"ဥပဒေနှင့် ပဋိပက္ခ"},
+    {"en":"Nature and animals","ja":"自然と動物","my":"သဘာဝနှင့် တိရစ္ဆာန်"},
+    {"en":"People at work and school","ja":"仕事と学校の人","my":"အလုပ်နှင့် ကျောင်း"},
+    {"en":"Talking and deciding","ja":"話し合いと社会","my":"ဆွေးနွေးခြင်းနှင့် လူမှုရေး"},
+    {"en":"How things are","ja":"ようすと物","my":"အခြေအနေနှင့် အရာဝတ္ထု"},
   ],
   N2: [
     {"en":"Tickets and invitations","ja":"切符と招待","my":"လက်မှတ်နှင့် ဖိတ်ကြားခြင်း"},
@@ -75,6 +81,7 @@ export const chapterTitles: Partial<
     {"en":"Strong feelings","ja":"強い気持ち","my":"ပြင်းထန်သော ခံစားချက်"},
     {"en":"Government","ja":"政府と社会","my":"အစိုးရနှင့် လူ့အဖွဲ့အစည်း"},
     {"en":"Crime and war","ja":"事件と戦い","my":"ရာဇဝတ်မှုနှင့် စစ်ပွဲ"},
+    {"en":"Words worth knowing","ja":"覚えたい言葉","my":"မှတ်သားသင့်သော စကားလုံးများ"},
   ],
   N1: [
     {"en":"Hands at work","ja":"手の動き","my":"လက်ဖြင့် လုပ်ဆောင်မှု"},
@@ -98,5 +105,6 @@ export const chapterTitles: Partial<
     {"en":"Work and duties","ja":"仕事と務め","my":"အလုပ်နှင့် တာဝန်"},
     {"en":"Law and crime","ja":"法律と犯罪","my":"ဥပဒေနှင့် ရာဇဝတ်မှု"},
     {"en":"Ships and places","ja":"船と場所","my":"သင်္ဘောနှင့် နေရာ"},
+    {"en":"Rare but useful","ja":"少し難しい漢字","my":"ရှားပါးသော ခန်းဂျိများ"},
   ],
 };

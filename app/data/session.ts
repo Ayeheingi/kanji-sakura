@@ -6,9 +6,10 @@ import type { WordLevel } from "./levelWords";
 import type { Mistakes } from "./mistakes";
 import { openMistakes } from "./mistakes";
 import { newToday, targetOn, type Plan } from "./plan";
-import { isLearned, type Progress } from "./progress";
+import { isLearned, mixedModes, type Progress } from "./progress";
 import { dueWords, type Reviews } from "./reviews";
-import { skillNames, type Skills } from "./skills";
+import { practiceState, type Practice, type PracticeName } from "./practice";
+import { type Skill, type Skills } from "./skills";
 import { createStore } from "./store";
 import { studiedToday, type Summary } from "./summary";
 import { allLevelWords } from "./levelWords";
@@ -46,6 +47,7 @@ export const isDone = (step: Step) => step.done >= step.total;
 // Reviews in one day. What is left stays for tomorrow, so a pause never ends in
 // a mountain of work.
 const REVIEWS: Record<SessionKind, number> = { quick: 10, normal: 20, deep: 40 };
+const ROUND = 10;
 const RECALL = 10;
 const WRITING = 5;
 const RELATED = 3;
@@ -62,17 +64,27 @@ export type SessionData = {
   tests: TestResults;
   summary: Summary;
   explored: Record<string, number>;
+  practice: Practice;
 };
 
 export function dailyTarget({ plan }: SessionData, today: string) {
   return plan ? targetOn(plan, today) : NEW_WITHOUT_PLAN;
 }
 
-const askedOn = (skills: Skills, item: string, day: number, names = skillNames) =>
-  names.some((name) => skills[item]?.[name]?.[2] === day);
+const askedOn = (skills: Skills, item: string, day: number, skill: Skill) =>
+  skills[item]?.[skill]?.[2] === day;
 
-// The steps of today, worked out from what was really done. Nothing is kept
-// about the session itself, so it can be left and taken up again anywhere.
+// Only the round of the step itself moves it on, not any quiz about the words.
+// Before it begins: the questions a mixed round about these words will have.
+function roundSoFar(practice: Practice, name: PracticeName, words: number) {
+  const round = practice[name];
+  return practiceState(round) === "NOT_STARTED"
+    ? { done: 0, total: Math.min(ROUND, words * mixedModes.length) }
+    : { done: round!.answered.length, total: round!.keys.length };
+}
+
+// The steps of today, worked out from what was really done, so the session can
+// be left and taken up again. Practice rounds are kept in practice.ts.
 export function sessionSteps(kind: SessionKind, data: SessionData, today: string): Step[] {
   const { days, progress, reviews, skills, summary } = data;
   const level = data.plan?.level ?? data.level;
@@ -97,11 +109,7 @@ export function sessionSteps(kind: SessionKind, data: SessionData, today: string
       const words = inLevel.length ? inLevel : known;
       steps.push({
         name: "recall",
-        done: Math.min(
-          RECALL,
-          words.filter((word) => askedOn(skills, `word:${word.word}`, day)).length,
-        ),
-        total: Math.min(RECALL, words.length),
+        ...roundSoFar(data.practice, "recall", words.length),
         href: `/quiz?mode=mixed&level=${words[0].level}&source=studied`,
       });
     }
@@ -133,11 +141,9 @@ export function sessionSteps(kind: SessionKind, data: SessionData, today: string
       total: rows.length,
       href: "/today",
     });
-    const wanted = Math.min(words.length, 10);
     steps.push({
       name: "exercises",
-      done: Math.min(wanted, words.filter((item) => askedOn(skills, item, day)).length),
-      total: wanted,
+      ...roundSoFar(data.practice, "exercises", words.length),
       href: `/quiz?mode=mixed&level=${level}&source=today`,
     });
   }
@@ -169,7 +175,7 @@ export function sessionSteps(kind: SessionKind, data: SessionData, today: string
         name: "writing",
         done: Math.min(
           WRITING,
-          Object.keys(skills).filter((item) => askedOn(skills, item, day, ["writing"])).length,
+          Object.keys(skills).filter((item) => askedOn(skills, item, day, "writing")).length,
         ),
         total: Math.min(WRITING, kanji.length),
         href: "/write?today=1",

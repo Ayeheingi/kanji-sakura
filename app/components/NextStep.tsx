@@ -9,6 +9,7 @@ import { isKanjiStudied, kanjiOf, lessonStart, usePlaces } from "../data/lesson"
 import type { WordLevel } from "../data/levelWords";
 import { useMistakes } from "../data/mistakes";
 import { usePlan } from "../data/plan";
+import { usePractice } from "../data/practice";
 import { useProgress } from "../data/progress";
 import { useReviews } from "../data/reviews";
 import {
@@ -48,6 +49,7 @@ export default function NextStep({ level: current }: { level: WordLevel }) {
     tests: useTests(),
     summary: useSummary(today),
     explored: useExplored(),
+    practice: usePractice(today),
   };
   const steps = sessionSteps(kind, data, today);
   const next = steps.find((step) => !isDone(step));
@@ -131,7 +133,9 @@ export default function NextStep({ level: current }: { level: WordLevel }) {
                   </span>
                   <span className="min-w-0 flex-1">{text(`step_${step.name}`)}</span>
                   <span className="shrink-0 text-sm font-black text-stone-600">
-                    {isDone(step) ? text("stepDone") : text("stepOf", { n: step.done, total: step.total })}
+                    {isDone(step)
+                      ? text("stepDone")
+                      : text(step.done ? "stepGoing" : "stepOf", { n: step.done, total: step.total })}
                   </span>
                 </>
               );

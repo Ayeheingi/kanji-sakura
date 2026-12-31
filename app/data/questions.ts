@@ -3,7 +3,7 @@ import { altReadings } from "./altReadings";
 import { findKanji, kanjiHref } from "./kanjiList";
 import { allLevelWords, wordsByLevel, type LevelWord } from "./levelWords";
 import { lookalikeWords } from "./lookalikes";
-import type { QuizMode } from "./progress";
+import { mixedModes, type QuizMode } from "./progress";
 import { sentences } from "./sentences";
 import { pickMeaning, type MeaningChoice } from "./settings";
 
@@ -181,12 +181,6 @@ export function getQuestion(
   }
 }
 
-const mixedModes: QuizMode[] = [
-  "meaning-choice",
-  "reading-choice",
-  "kanji-choice",
-  "sentence-fill",
-];
 
 export const canAsk = (mode: QuizMode, word: LevelWord) =>
   mode !== "sentence-fill" || word.word in sentences;

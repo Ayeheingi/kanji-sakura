@@ -94,6 +94,20 @@ export function newWords<T extends { word: string }>(days: Days, day: string, wo
   return learned.size ? words.filter(({ word }) => learned.has(word)) : [];
 }
 
+// A word that was learned on an earlier day is not new any more, even when it was
+// forgotten since. Practice says nothing: a right guess does not teach a word.
+export function metBefore(word: string) {
+  const today = dayKey(new Date());
+  return Object.entries(store.read()).some(
+    ([day, items]) =>
+      day < today &&
+      items.some((entry) => {
+        const { kind, item } = readEntry(entry);
+        return kind !== "kanji" && kind !== "practice" && item === word;
+      }),
+  );
+}
+
 export function recordToday(item: string, kind: DayKind) {
   const days = store.read();
   const today = dayKey(new Date());

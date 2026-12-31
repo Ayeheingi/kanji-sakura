@@ -17,7 +17,7 @@ import { auth, db } from "./firebase";
 import { merge, savedParts, type Saved } from "./merge";
 import { NAME_LENGTH } from "./profile";
 import { deleteReports } from "./reports";
-import { isRecord, onEdit, readSaved, writeSaved } from "./store";
+import { baseKey, isRecord, loadSaved, onEdit, readSaved, writeSaved } from "./store";
 
 const EDIT_DELAY = 3_000;
 const OPEN_DELAY = 60_000;
@@ -28,6 +28,7 @@ const deviceOnly = [
   "kanji-sakura-level",
   "kanji-sakura-summary",
   "kanji-sakura-explored",
+  "kanji-sakura-practice",
 ];
 
 // Refused until the owner publishes the newest firestore.rules. That must not
@@ -40,15 +41,30 @@ const isRefused = (error: unknown) =>
   isRecord(error) && error.code === "permission-denied";
 
 const OWNER_KEY = "kanji-sakura-sync-owner";
-const baseKey = (name: string) => `kanji-sakura-sync-${name}`;
 const partDoc = (uid: string, name: string) => doc(db, "users", uid, "saves", name);
 
-function parse(text: unknown): Saved {
+function parse(text: unknown): Saved | null {
   try {
     const value: unknown = JSON.parse(String(text));
-    return isRecord(value) ? value : {};
+    return isRecord(value) ? value : null;
   } catch {
-    return {};
+    return null;
+  }
+}
+
+class AccountGone extends Error {}
+
+// Asks Firebase whether the account is still there.
+async function accountExists(user: User) {
+  try {
+    await user.reload();
+    return true;
+  } catch (error) {
+    const code = isRecord(error) ? error.code : "";
+    if (code === "auth/user-not-found" || code === "auth/user-token-expired") {
+      return false;
+    }
+    throw new Error("The account could not be checked");
   }
 }
 
@@ -62,7 +78,7 @@ async function alone(work: () => Promise<void>) {
 }
 
 function forgetSync() {
-  savedParts.forEach(({ name }) => writeSaved(baseKey(name), null));
+  savedParts.forEach(({ key }) => writeSaved(baseKey(key), null));
   writeSaved(OWNER_KEY, null);
 }
 
@@ -72,17 +88,28 @@ function clearDevice() {
   forgetSync();
 }
 
-async function syncPart(uid: string, { name, key, resolve }: (typeof savedParts)[number]) {
-  const local = readSaved(key);
-  const base = readSaved(baseKey(name));
+// Tells whether this device could keep the result.
+async function syncPart(
+  uid: string,
+  { name, key, resolve }: (typeof savedParts)[number],
+  exists: () => Promise<boolean>,
+) {
+  const local = loadSaved(key);
+  const base = readSaved(baseKey(key));
   const ref = partDoc(uid, name);
 
   const merged = await runTransaction(db, async (transaction) => {
     const saved = await transaction.get(ref);
-    const remote = saved.exists() ? parse(saved.data().text) : {};
-    const next = merge(base, local, remote, resolve);
+    const remote = saved.exists() ? parse(saved.data().text) : null;
+    // An entry counts as removed only when both sides could be read. A side that
+    // is missing or damaged says nothing, so the other one is kept whole.
+    const next = merge(local && remote ? base : {}, local ?? {}, remote ?? {}, resolve);
 
-    if (JSON.stringify(next) !== JSON.stringify(remote)) {
+    if (JSON.stringify(next) !== JSON.stringify(remote ?? {})) {
+      // Another device may have deleted the account: never fill it again.
+      if (!saved.exists() && !(await exists())) {
+        throw new AccountGone();
+      }
       transaction.set(ref, {
         text: JSON.stringify(next),
         updated: serverTimestamp(),
@@ -92,10 +119,17 @@ async function syncPart(uid: string, { name, key, resolve }: (typeof savedParts)
   });
 
   // The learner may have answered something while this was on its way.
-  if (auth.currentUser?.uid === uid) {
-    writeSaved(baseKey(name), merged);
-    writeSaved(key, merge(local, readSaved(key), merged, (here) => here));
+  if (auth.currentUser?.uid !== uid) {
+    return true;
   }
+  const before = local ?? {};
+  // The save first: were only the shared copy kept, the next sync would take
+  // everything that is missing here for removed.
+  const kept = writeSaved(key, merge(before, loadSaved(key) ?? before, merged, (here) => here));
+  if (kept && !writeSaved(baseKey(key), merged)) {
+    writeSaved(baseKey(key), null);
+  }
+  return kept;
 }
 
 async function syncNow(user: User) {
@@ -109,11 +143,22 @@ async function syncNow(user: User) {
         clearDevice();
       }
       writeSaved(OWNER_KEY, { uid: user.uid });
+      let check: Promise<boolean> | null = null;
+      const exists = () => (check ??= accountExists(user));
       // One part that fails must not hold back the others.
       const results = await Promise.allSettled(
-        savedParts.map((part) => syncPart(user.uid, part)),
+        savedParts.map((part) => syncPart(user.uid, part, exists)),
       );
+      const gone = results.find(
+        (result) => result.status === "rejected" && result.reason instanceof AccountGone,
+      );
+      if (gone) {
+        throw new AccountGone();
+      }
       for (const [index, result] of results.entries()) {
+        if (result.status === "fulfilled" && !result.value) {
+          complete = false; // no room on this device
+        }
         if (result.status === "rejected") {
           if (!isRefused(result.reason) || !newParts.includes(savedParts[index].name)) {
             throw result.reason;
@@ -124,6 +169,12 @@ async function syncNow(user: User) {
     });
     setSyncState(complete ? "saved" : "failed");
   } catch (error) {
+    if (error instanceof AccountGone) {
+      // Deleted on another device. What was learned stays here, as for a guest.
+      forgetSync();
+      writeAccount(null);
+      await signOut(auth);
+    }
     setSyncState("failed");
     throw error;
   }
@@ -246,7 +297,7 @@ export async function removeAccount() {
     throw Object.assign(new Error(), { code: "auth/requires-recent-login" });
   }
 
-  await alone(async () => {
+  const remove = alone(async () => {
     await deleteReports(user.uid).catch((error) => {
       if (!isRefused(error)) {
         throw error;
@@ -257,6 +308,13 @@ export async function removeAccount() {
     await batch.commit();
     await deleteUser(user);
   });
+  try {
+    await remove;
+  } catch (error) {
+    // Stopped halfway: the account is still there, so it gets its data back.
+    await syncNow(user).catch(() => {});
+    throw error;
+  }
   writeAccount(null);
   forgetSync();
 }

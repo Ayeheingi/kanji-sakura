@@ -678,3 +678,73 @@ test("every number on the numbers page counts one thing", async ({ page }) => {
   await expect(number("Mastered")).toHaveText("0");
   await expect(page.getByText("0 strong, 1 going well, 0 to practise")).toBeVisible();
 });
+
+const inLesson = (page: Page, text: string) => page.locator("main ol li", { hasText: text });
+const answerRight = async (page: Page, level: WordLevel) => {
+  const word = (await question(page).textContent())!;
+  await page.locator("#quiz-answer").fill(wordOf(level, word).reading);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/^Correct/)).toBeVisible();
+};
+
+test("one answer in an ordinary quiz fills no daily goal and completes no practice", async ({ page }) => {
+  await withSaves(page, plan("N1"));
+  await page.goto("/quiz?mode=word-reading&level=N1");
+  await page.locator("summary").click();
+  await page.getByRole("group", { name: "Questions in one round" }).getByRole("button", { name: "5", exact: true }).click();
+  await expect(page.getByText("1 of 5", { exact: true })).toBeVisible();
+  await answerRight(page, "N1");
+
+  await page.goto("/");
+  await expect(inLesson(page, "New words")).toContainText("0 of 10");
+  await expect(inLesson(page, "Today's exercises")).toHaveCount(0);
+  await page.goto("/plan");
+  await expect(page.getByText("0 of 10 new words today").first()).toBeVisible();
+  await page.goto("/profile");
+  await expect(page.getByText("1 of 1,906 words")).toBeVisible();
+});
+
+test("the round of today's words fills the daily goal", async ({ page }) => {
+  await withSaves(page, plan("N1"));
+  await page.goto("/quiz?mode=word-reading&level=N1&source=today");
+  await answerRight(page, "N1");
+  await page.goto("/plan");
+  await expect(page.getByText("1 of 10 new words today").first()).toBeVisible();
+});
+
+test("today's exercises are done after the last answer, and survive a reload and other quizzes", async ({ page }) => {
+  await withSaves(page, { ...plan("N5"), ...studied(["一人", "二つ"]) });
+  const step = inLesson(page, "Today's exercises");
+
+  // Both words answered in another quiz: the exercises have not begun.
+  await page.goto("/quiz?mode=word-reading&level=N5&source=all");
+  await page.locator("#quiz-answer").fill("ん");
+  await page.keyboard.press("Enter");
+  await page.goto("/");
+  await expect(step).toContainText("0 of 8");
+
+  const pick = () => page.locator("fieldset button").first().click();
+  await step.getByRole("link").click();
+  await expect(page.getByText("1 of 8", { exact: true })).toBeVisible();
+  await pick();
+  await page.goto("/");
+  await expect(step).toContainText("1 of 8, in progress");
+
+  await step.getByRole("link").click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  for (let turn = 2; turn <= 8; turn += 1) {
+    await expect(page.getByText(`${turn} of 8`, { exact: true })).toBeVisible();
+    await pick();
+    if (turn === 5) {
+      await page.reload();
+    }
+    if (turn === 7) {
+      await page.goto("/");
+      await expect(step).toContainText("7 of 8, in progress");
+      await step.getByRole("link").click();
+    }
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
+  await page.goto("/");
+  await expect(step).toContainText("Done");
+});

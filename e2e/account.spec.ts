@@ -1,5 +1,5 @@
-import { expect, test, type Browser } from "@playwright/test";
-import { wordsByLevel } from "../app/data/levelWords";
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import { allLevelWords, wordsByLevel } from "../app/data/levelWords";
 
 const firestore =
   "http://127.0.0.1:8080/v1/projects/kanji-sakura/databases/(default)/documents";
@@ -220,4 +220,221 @@ test("a report is accepted only from its writer and in the right form", async ({
   expect(await send("cara", { note: "x".repeat(501) })).toBe(403);
   expect(await send("cara", { part: "spam" })).toBe(403);
   expect(await send("cara", { item: "page:二つ" }, "cara_page:二つ")).toBe(403);
+});
+
+// What the account holds, read past the rules.
+async function inAccount(uid: string, part: string) {
+  const answer = await fetch(`${firestore}/users/${uid}/saves/${part}`, {
+    headers: { Authorization: "Bearer owner" },
+  });
+  const { fields } = await answer.json();
+  return fields ? Object.keys(JSON.parse(fields.text.stringValue)).length : 0;
+}
+
+const learned = (from: number, to: number) =>
+  Object.fromEntries(allLevelWords.slice(from, to).map(({ word }) => [`studied:${word}`, true]));
+
+async function openWith(browser: Browser, email: string, isNew: boolean, progress = {}) {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/guide");
+  await page.evaluate((saved) => {
+    localStorage.setItem("kanji-sakura-progress", JSON.stringify(saved));
+  }, progress);
+  await page.goto(`/account${isNew ? "?new=1" : ""}`);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/^Password/).fill("sakura-test-1");
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL(/profile/);
+  await expect(page.getByText("Saved in your account")).toBeVisible();
+  return page;
+}
+
+const onDevice = (page: Page) =>
+  page.evaluate(() => {
+    try {
+      return Object.keys(JSON.parse(localStorage.getItem("kanji-sakura-progress") ?? "{}")).length;
+    } catch {
+      return -1;
+    }
+  });
+const uidOf = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("kanji-sakura-account")!).uid as string);
+const deleteAccount = async (page: Page) => {
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+};
+
+test("a device without room never erases the account", async ({ browser }) => {
+  const email = `full-${Date.now()}@example.com`;
+  const first = await openWith(browser, email, true, learned(0, 2000));
+  const uid = await uidOf(first);
+  const full = await openWith(browser, email, false);
+  expect(await onDevice(full)).toBe(2000);
+
+  await first.evaluate((saved) => {
+    localStorage.setItem("kanji-sakura-progress", JSON.stringify(saved));
+  }, learned(0, 4300));
+  await first.reload();
+  await expect.poll(() => inAccount(uid, "progress")).toBe(4300);
+
+  // Room for one longer copy, not for two.
+  const grows = JSON.stringify(learned(0, 4300)).length - JSON.stringify(learned(0, 2000)).length;
+  await full.evaluate((room) => {
+    let count = 0;
+    for (let size = 20_000; size >= 100; ) {
+      try {
+        localStorage.setItem(`junk${count}`, "x".repeat(size));
+        count += 1;
+      } catch {
+        size = Math.floor(size / 2);
+      }
+    }
+    for (let freed = 0, at = 0; freed < room; at += 1) {
+      freed += localStorage.getItem(`junk${at}`)?.length ?? room;
+      localStorage.removeItem(`junk${at}`);
+    }
+  }, Math.round(grows * 1.35));
+
+  for (let round = 0; round < 3; round += 1) {
+    const synced = full.waitForResponse(/documents:commit|:batchGet/);
+    await full.reload();
+    await synced;
+    await full.waitForTimeout(1500);
+    expect(await inAccount(uid, "progress")).toBe(4300);
+  }
+  await first.reload();
+  await expect(first.getByText("Saved in your account")).toBeVisible();
+  expect(await onDevice(first)).toBe(4300);
+});
+
+test("without any room the account stays whole too", async ({ browser }) => {
+  const email = `none-${Date.now()}@example.com`;
+  const first = await openWith(browser, email, true, learned(0, 100));
+  const uid = await uidOf(first);
+  const full = await openWith(browser, email, false);
+  await first.evaluate((saved) => {
+    localStorage.setItem("kanji-sakura-progress", JSON.stringify(saved));
+  }, learned(0, 1500));
+  await first.reload();
+  await expect.poll(() => inAccount(uid, "progress")).toBe(1500);
+  await full.evaluate(() => {
+    for (let size = 100_000, at = 0; size >= 1; at += 1) {
+      try {
+        localStorage.setItem(`junk${at}`, "x".repeat(size));
+      } catch {
+        size = Math.floor(size / 2);
+      }
+    }
+  });
+  for (let round = 0; round < 2; round += 1) {
+    await full.reload();
+    await expect(full.getByText(/^Saved on this device/)).toBeVisible();
+    expect(await onDevice(full)).toBe(100);
+    expect(await inAccount(uid, "progress")).toBe(1500);
+  }
+  // With room again, everything arrives.
+  await full.evaluate(() => {
+    Object.keys(localStorage).filter((key) => key.startsWith("junk")).forEach((key) => localStorage.removeItem(key));
+  });
+  await full.reload();
+  await expect(full.getByText("Saved in your account")).toBeVisible();
+  expect(await onDevice(full)).toBe(1500);
+});
+
+for (const damage of ['{"studied:', "[]", null]) {
+  test(`a save that is ${damage === null ? "missing" : `damaged (${damage})`} comes back from the account`, async ({ browser }) => {
+    const page = await openWith(browser, `damaged-${Date.now()}-${Math.random()}@example.com`, true, learned(0, 50));
+    const uid = await uidOf(page);
+    await page.evaluate((text) => {
+      if (text === null) {
+        localStorage.removeItem("kanji-sakura-progress");
+      } else {
+        localStorage.setItem("kanji-sakura-progress", text);
+      }
+    }, damage);
+    await page.reload();
+    await expect(page.getByText("Saved in your account")).toBeVisible();
+    await expect.poll(() => onDevice(page)).toBe(50);
+    expect(await inAccount(uid, "progress")).toBe(50);
+  });
+}
+
+test("a word marked over a damaged save is added to the account", async ({ browser }) => {
+  const page = await openWith(browser, `over-${Date.now()}@example.com`, true, learned(0, 50));
+  const uid = await uidOf(page);
+  await page.route(/127\.0\.0\.1:8080/, (route) => route.abort());
+  await page.goto(`/words/${allLevelWords[60].slug}`);
+  await page.evaluate(() => localStorage.setItem("kanji-sakura-progress", '{"studied:'));
+  await page.reload();
+  await page.getByRole("button", { name: "Mark as learned" }).click();
+  await page.unroute(/127\.0\.0\.1:8080/);
+  await page.goto("/profile");
+  await expect(page.getByText("Saved in your account")).toBeVisible();
+  await expect.poll(() => onDevice(page)).toBe(51);
+  expect(await inAccount(uid, "progress")).toBe(51);
+});
+
+test("a damaged copy in the account is replaced, not obeyed", async ({ browser }) => {
+  const page = await openWith(browser, `remote-${Date.now()}@example.com`, true, learned(0, 50));
+  const uid = await uidOf(page);
+  await fetch(`${firestore}/users/${uid}/saves/progress`, {
+    method: "PATCH",
+    headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { text: { stringValue: "{broken" } } }),
+  });
+  await page.reload();
+  await expect(page.getByText("Saved in your account")).toBeVisible();
+  expect(await onDevice(page)).toBe(50);
+  expect(await inAccount(uid, "progress")).toBe(50);
+});
+
+test("deleting an account that stops halfway loses nothing", async ({ browser }) => {
+  const page = await openWith(browser, `half-${Date.now()}@example.com`, true, learned(0, 50));
+  const uid = await uidOf(page);
+  await page.route(/accounts:delete/, (route) => route.abort());
+  await deleteAccount(page);
+  await expect(page.locator("main [role=alert]")).toBeVisible();
+  expect(await onDevice(page)).toBe(50);
+  await expect.poll(() => inAccount(uid, "progress")).toBe(50);
+
+  await page.unroute(/accounts:delete/);
+  await page.reload();
+  await expect(page.getByText("Saved in your account")).toBeVisible();
+  expect(await onDevice(page)).toBe(50);
+  await deleteAccount(page);
+  await expect(page.getByText("Saved in your account")).toHaveCount(0);
+  await expect.poll(() => inAccount(uid, "progress")).toBe(0);
+  expect(await onDevice(page)).toBe(50);
+});
+
+test("another open device keeps its words and never fills a deleted account", async ({ browser }) => {
+  const email = `gone-${Date.now()}@example.com`;
+  const first = await openWith(browser, email, true, learned(0, 50));
+  const uid = await uidOf(first);
+  const other = await openWith(browser, email, false);
+  await other.goto(`/words/${allLevelWords[60].slug}`);
+  await expect(other.getByRole("button", { name: "Mark as learned" })).toBeVisible();
+
+  await deleteAccount(first);
+  await expect(first.getByText("Saved in your account")).toHaveCount(0);
+  await expect.poll(() => inAccount(uid, "progress")).toBe(0);
+
+  await other.getByRole("button", { name: "Mark as learned" }).click();
+  await expect
+    .poll(() => other.evaluate(() => localStorage.getItem("kanji-sakura-account")), { timeout: 15_000 })
+    .toBe("null");
+  expect(await onDevice(other)).toBe(51);
+  expect(await inAccount(uid, "progress")).toBe(0);
+});
+
+test("clearing the progress still clears it everywhere", async ({ browser }) => {
+  const email = `clear-${Date.now()}@example.com`;
+  const first = await openWith(browser, email, true, learned(0, 50));
+  const uid = await uidOf(first);
+  const other = await openWith(browser, email, false);
+  await first.evaluate(() => localStorage.setItem("kanji-sakura-progress", "{}"));
+  await first.reload();
+  await expect.poll(() => inAccount(uid, "progress")).toBe(0);
+  await other.reload();
+  await expect.poll(() => onDevice(other)).toBe(0);
 });

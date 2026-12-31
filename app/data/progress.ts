@@ -1,6 +1,7 @@
-import { clearDays, forgetToday, recordToday } from "./days";
+import { clearDays, forgetToday, metBefore, recordToday } from "./days";
 import { kanjiList, type KanjiEntry } from "./kanjiList";
 import { wordsByLevel, type LevelWord, type WordLevel } from "./levelWords";
+import { clearPractice } from "./practice";
 import {
   clearReviews,
   isDue,
@@ -45,6 +46,13 @@ export const quizModes: QuizMode[] = [
   "kanji-choice",
   "sentence-fill",
   "kanji-meaning",
+];
+
+export const mixedModes: QuizMode[] = [
+  "meaning-choice",
+  "reading-choice",
+  "kanji-choice",
+  "sentence-fill",
 ];
 
 // The latest result of each question: true = right, false = wrong.
@@ -92,7 +100,7 @@ export function readBefore(key: string): Before {
 }
 
 // The learner's own words were right after all: the wrong result never counts.
-export function acceptResult(key: string, before: Before | null) {
+export function acceptResult(key: string, before: Before | null, daily = false) {
   if (before) {
     const next = { ...store.read() };
     if (before.result === null) {
@@ -107,7 +115,7 @@ export function acceptResult(key: string, before: Before | null) {
       restoreReview(itemOf(key), before.review);
     }
   }
-  saveResult(key, true);
+  saveResult(key, true, "", daily);
 }
 
 function recordEvidence(key: string, correct: boolean, given: string) {
@@ -127,7 +135,10 @@ export function saveWriting(kanji: string, correct: boolean) {
   }
 }
 
-export function saveResult(key: string, correct: boolean, given = "") {
+// The daily count of new words takes a word in once, on the day it is learned:
+// in a lesson, by marking it, or in the round of today's words (`daily`). A right
+// answer in any other quiz makes the word learned too, but is only practice.
+export function saveResult(key: string, correct: boolean, given = "", daily = false) {
   const saved = store.read();
   const next = { ...saved, [key]: correct };
   const item = itemOf(key);
@@ -136,6 +147,9 @@ export function saveResult(key: string, correct: boolean, given = "") {
   if (key.startsWith("word-")) {
     if (correct) {
       delete next[`known:${item}`];
+    } else if (knows(saved, item)) {
+      // Forgotten is not unlearned: the word comes back as a review.
+      next[`studied:${item}`] = true;
     }
     recordReview(item, correct);
   }
@@ -147,7 +161,10 @@ export function saveResult(key: string, correct: boolean, given = "") {
       item,
       key.startsWith("kanji-meaning:")
         ? "kanji"
-        : !knows(saved, item) && knows(next, item)
+        : (daily || key.startsWith("known:")) &&
+            !knows(saved, item) &&
+            knows(next, item) &&
+            !metBefore(item)
           ? "new"
           : wasDue && key.startsWith("word-")
             ? "review"
@@ -162,6 +179,7 @@ export function clearProgress() {
   clearReviews();
   clearMistakes();
   clearSkills();
+  clearPractice();
 }
 
 // Keys use the text itself, so they stay right when chapters are reordered.
@@ -224,11 +242,12 @@ export function studyWords(words: LevelWord[]) {
     next[`studied:${word}`] = true;
   });
   store.write(next);
-  added.forEach(({ word }) => {
-    recordToday(word, "new");
-    startReview(word);
+  const fresh = added.filter(({ word }) => !metBefore(word));
+  added.forEach((item) => {
+    recordToday(item.word, fresh.includes(item) ? "new" : "practice");
+    startReview(item.word);
   });
-  return added.length;
+  return fresh.length;
 }
 
 export function setLearned(word: LevelWord, learned: boolean) {

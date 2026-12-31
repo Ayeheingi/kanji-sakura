@@ -6,6 +6,7 @@ import {
   acceptResult,
   countKanjiKnown,
   countLearned,
+  isLearned,
   readBefore,
   saveResult,
   setLearned,
@@ -47,8 +48,8 @@ test("removing a mark corrects today's count", () => {
 
 test("repeating an answer raises no unique count", () => {
   for (let time = 0; time < 5; time += 1) {
-    saveResult(`word-reading:${n5[0].word}`, true);
-    saveResult(`word-meaning:${n5[0].word}`, true);
+    saveResult(`word-reading:${n5[0].word}`, true, "", true);
+    saveResult(`word-meaning:${n5[0].word}`, true, "", true);
   }
   expect(newToday(plan, days(), today)).toBe(1);
   expect(countDone(days(), today)).toBe(1);
@@ -58,7 +59,7 @@ test("repeating an answer raises no unique count", () => {
 test("a guess is practice, and becomes a new word once it is typed", () => {
   saveResult(`kanji-choice:${n5[0].word}`, true);
   expect(newToday(plan, days(), today)).toBe(0);
-  saveResult(`word-reading:${n5[0].word}`, true);
+  saveResult(`word-reading:${n5[0].word}`, true, "", true);
   expect(newToday(plan, days(), today)).toBe(1);
   expect(countDone(days(), today)).toBe(1);
 });
@@ -119,4 +120,37 @@ test("a lesson never lowers a review step the word already had", () => {
   setLearned(n5[0], true);
   studyWords([n5[0]]);
   expect(reviews()[n5[0].word].step).toBe(2);
+});
+
+test("a right answer in an ordinary quiz makes a word learned, not one of today's new words", () => {
+  const word = n5[3];
+  saveResult(`word-reading:${word.word}`, true);
+  expect(isLearned(progress(), word)).toBe(true);
+  expect(newToday(plan, days(), today)).toBe(0);
+  expect(days()[today]).toEqual([`practice:${word.word}`]);
+});
+
+test("a forgotten word stays learned and is never new again", () => {
+  const word = n5[4];
+  saveResult(`word-reading:${word.word}`, true, "", true);
+  vi.setSystemTime(new Date(2026, 11, 31, 10));
+  saveResult(`word-reading:${word.word}`, false);
+  expect(isLearned(progress(), word)).toBe(true);
+  saveResult(`word-reading:${word.word}`, true, "", true);
+  expect(newToday(plan, days(), "2026-12-31")).toBe(0);
+});
+
+test("a word forgotten before this version does not count as new again", () => {
+  const word = n5[5];
+  writeSaved("kanji-sakura-progress", { [`word-reading:${word.word}`]: false });
+  writeSaved("kanji-sakura-days", { "2026-12-01": [`new:${word.word}`] });
+  saveResult(`word-reading:${word.word}`, true, "", true);
+  expect(newToday(plan, days(), today)).toBe(0);
+});
+
+test("a right guess on an earlier day leaves the word new for its lesson", () => {
+  const word = n5[6];
+  writeSaved("kanji-sakura-days", { "2026-12-01": [`practice:${word.word}`] });
+  expect(studyWords([word])).toBe(1);
+  expect(newToday(plan, days(), today)).toBe(1);
 });

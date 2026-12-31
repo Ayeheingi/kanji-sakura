@@ -2217,6 +2217,11 @@ export const uiText = {
     ja: "{n} / {total}",
     my: "{n} / {total}",
   },
+  stepGoing: {
+    en: "{n} of {total}, in progress",
+    ja: "{n} / {total} 進行中",
+    my: "{n} / {total} လုပ်နေဆဲ",
+  },
   stepDone: {
     en: "Done",
     ja: "完了",

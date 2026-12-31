@@ -47,6 +47,7 @@ export type Round = {
   accepted: boolean;
   before: Before | null; // to take back a wrong result
   wrong: string[]; // questions of this round that were not known
+  retry?: boolean; // asks the wrong ones of the round before again
 };
 
 export type SavedRound = { address: string; day: string; round: Round };

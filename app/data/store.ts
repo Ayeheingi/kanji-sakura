@@ -15,14 +15,21 @@ export function onEdit(listener: (key: string) => void) {
   };
 }
 
-export function readSaved(key: string): Record<string, unknown> {
+// null = nothing there, or damaged. That is not the same as an empty save, which
+// says that the learner removed everything.
+export function loadSaved(key: string): Record<string, unknown> | null {
   try {
-    const value: unknown = JSON.parse(window.localStorage.getItem(key) ?? "{}");
-    return isRecord(value) ? value : {};
+    const value: unknown = JSON.parse(window.localStorage.getItem(key) ?? "null");
+    return isRecord(value) ? value : null;
   } catch {
-    return {};
+    return null;
   }
 }
+
+export const readSaved = (key: string) => loadSaved(key) ?? {};
+
+// What this device and the account had in common after the last sync.
+export const baseKey = (key: string) => key.replace("kanji-sakura-", "kanji-sakura-sync-");
 
 export function writeSaved(key: string, value: Record<string, unknown> | null) {
   try {
@@ -66,6 +73,11 @@ export function createStore<T>(key: string, empty: T, clean: (value: unknown) =>
   }
 
   function write(next: T) {
+    // Starting again after a lost or damaged save: the account must not take
+    // what is missing here for something the learner removed.
+    if (loadSaved(key) === null) {
+      writeSaved(baseKey(key), null);
+    }
     try {
       window.localStorage.setItem(key, JSON.stringify(next));
     } catch {

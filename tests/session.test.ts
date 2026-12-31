@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { achievements } from "../app/data/achievements";
-import { addDays, countStreak, dayNumber } from "../app/data/days";
+import { addDays, countStreak } from "../app/data/days";
 import { wordsByLevel } from "../app/data/levelWords";
 import {
   changeDay, makeSchedule, readPlan, realPace, savePlan, targetOn, withTargets, wordsPerDayFor, type Plan,
@@ -68,7 +68,7 @@ const empty: Summary = {
 };
 const data = (changes: Partial<SessionData> = {}): SessionData => ({
   plan: { ...old, perDay: 5 }, level: "N5", days: {}, progress: {}, reviews: {}, skills: {}, mistakes: {},
-  tests: {}, summary: forToday(empty, today), explored: {}, ...changes,
+  tests: {}, summary: forToday(empty, today), explored: {}, practice: { day: today }, ...changes,
 });
 const names = (kind: "quick" | "normal" | "deep", from: SessionData) =>
   sessionSteps(kind, from, today).filter((step) => !isDone(step)).map(({ name }) => name);
@@ -85,10 +85,9 @@ test("the day goes from review to lesson, summary and exercises", () => {
   expect(names("deep", data({ days, progress }))).toEqual(["summary", "exercises", "writing", "relations"]);
 
   const marks = Object.fromEntries(studied.map(({ word }) => [`word:${word}`, "good" as const]));
-  const skills = Object.fromEntries(
-    studied.map(({ word }) => [`word:${word}`, { reading: [1, 0, dayNumber(today), 1] as [number, number, number, 1] }]),
-  );
-  expect(names("normal", data({ days, progress, skills, summary: { ...empty, marks } }))).toEqual([]);
+  const keys = studied.map(({ word }) => `word-reading:${word}`);
+  const practice = { day: today, exercises: { keys, answered: keys } };
+  expect(names("normal", data({ days, progress, practice, summary: { ...empty, marks } }))).toEqual([]);
 });
 
 test("many waiting reviews never become one mountain", () => {

@@ -46,6 +46,7 @@ import {
   wordKey,
   type QuizMode,
 } from "../data/progress";
+import { recordPractice, type PracticeName } from "../data/practice";
 import {
   DEFAULT_SIZE,
   newRound,
@@ -78,6 +79,12 @@ const modes: { value: RoundMode; label: UiKey }[] = [
 // Picking from four can be a guess, so only typed answers move a review on.
 // "mixed" asks the reading or the meaning, whichever the learner knows less.
 const dueModes: RoundMode[] = ["mixed", "word-reading", "word-meaning"];
+
+// The rounds that are a step of the day.
+const practiceOf: Partial<Record<Source, PracticeName>> = {
+  today: "exercises",
+  studied: "recall",
+};
 
 const choiceTitles: Partial<Record<QuizMode, UiKey>> = {
   "reading-choice": "pickReading",
@@ -337,7 +344,18 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
       score: { right: score.right + (right ? 1 : 0), total: score.total + 1 },
       wrong: right ? round.wrong : [...round.wrong, question.key],
     });
-    saveResult(question.key, right, value);
+    saveResult(question.key, right, value, source === "today");
+
+    const practice = practiceOf[source];
+    if (practice && today) {
+      recordPractice(
+        practice,
+        today,
+        round.keys.slice(round.from, round.from + length),
+        question.key,
+        round.retry,
+      );
+    }
   }
 
   // Typed meanings can be right in many ways, so the learner has the last word.
@@ -351,7 +369,7 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
       score: { ...score, right: score.right + 1 },
       wrong: round.wrong.filter((item) => item !== question.key),
     });
-    acceptResult(question.key, round.before);
+    acceptResult(question.key, round.before, source === "today");
   }
 
   function nextQuestion() {
@@ -734,12 +752,13 @@ function QuizContent({ initial, address }: { initial: Settings; address: string 
                 <button
                   type="button"
                   onClick={() =>
-                    setRound(
-                      newRound(
+                    setRound({
+                      ...newRound(
                         { ...settings, source: isTest ? "studied" : source },
                         shuffle(round.wrong),
                       ),
-                    )
+                      retry: true,
+                    })
                   }
                   className={`mt-4 w-full rounded-xl px-5 py-4 font-black ${theme.primaryButton}`}
                 >
